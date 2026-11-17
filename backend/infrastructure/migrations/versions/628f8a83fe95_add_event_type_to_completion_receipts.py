@@ -24,3 +24,4 @@ def upgrade() -> None:
 def downgrade() -> None:
     """Downgrade schema."""
     op.drop_column('completion_receipts', 'event_type')
+    
