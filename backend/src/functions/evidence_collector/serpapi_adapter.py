@@ -11,7 +11,7 @@ import logging
 import time
 from datetime import UTC, datetime
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import quote_plus, urlparse
 
 import httpx
 
@@ -150,8 +150,12 @@ class SerpApiAdapter:
             place_items = places_data
         elif isinstance(places_data, dict):
             place_items = places_data.get("places", []) or places_data.get("local_results", [])
+            if not place_items and places_data.get("title"):
+                place_items = [places_data]
 
         for idx, place in enumerate(place_items):
+            if not isinstance(place, dict):
+                continue
             title = str(place.get("title") or "").strip()
             address = str(place.get("address") or "").strip()
             rating = place.get("rating")
@@ -170,10 +174,15 @@ class SerpApiAdapter:
                 details_parts.append(f"Reviews: {reviews}")
 
             excerpt_text = " | ".join(details_parts)
+            links_obj = place.get("links")
+            links_website = (
+                links_obj.get("website") if isinstance(links_obj, dict) else None
+            )
             place_link = (
                 place.get("link")
                 or place.get("website")
-                or f"https://www.google.com/maps/search/?api=1&query={title.replace(' ', '+')}"
+                or links_website
+                or f"https://www.google.com/maps/search/?api=1&query={quote_plus(title)}"
             )
             canonical_link = normalize_url(place_link)
             publisher = self._extract_publisher(place_link)
@@ -225,9 +234,10 @@ class SerpApiAdapter:
             "engine": engine,
             "q": query,
             "api_key": self._api_key,
-            "num": limit,
             **(extra_params or {}),
         }
+        if engine == "google":
+            params["num"] = limit
         if location:
             params["location"] = location
 
@@ -277,19 +287,33 @@ class SerpApiAdapter:
                 self._cost_per_query_minor,
             )
 
-            results: list[RawObservation] = []
+            organic_obs: list[RawObservation] = []
+            place_obs: list[RawObservation] = []
 
             # 1. Parse organic results
             organic_raw = data.get("organic_results", [])
             if isinstance(organic_raw, list):
-                results.extend(self._parse_organic_results(organic_raw, retrieved_at))
+                organic_obs.extend(self._parse_organic_results(organic_raw, retrieved_at))
 
-            # 2. Parse place or local results
-            local_raw = data.get("local_results") or data.get("places_results")
+            # 2. Parse place or local results (including google_maps place_results)
+            local_raw = (
+                data.get("local_results")
+                or data.get("places_results")
+                or data.get("place_results")
+            )
             if local_raw:
-                results.extend(self._parse_place_results(local_raw, retrieved_at))
+                place_obs.extend(self._parse_place_results(local_raw, retrieved_at))
 
-            return results[:limit]
+            if len(organic_obs) + len(place_obs) <= limit:
+                return organic_obs + place_obs
+
+            if place_obs and limit > 0:
+                reserved_places = max(1, min(len(place_obs), limit // 2))
+                kept_places = place_obs[:reserved_places]
+                remaining_slots = max(0, limit - len(kept_places))
+                return organic_obs[:remaining_slots] + kept_places
+
+            return organic_obs[:limit]
 
         except httpx.TimeoutException as e:
             elapsed_ms = (time.perf_counter() - start_time) * 1000.0

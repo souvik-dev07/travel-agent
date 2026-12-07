@@ -51,6 +51,7 @@ class ExtractedFrame(BaseModel):
     brightness: float = Field(ge=0.0, le=255.0, description="Average pixel luminance")
     is_blurry: bool = False
     is_duplicate: bool = False
+    frame_source: Literal["video_frame", "still_image", "thumbnail"] = "video_frame"
     file_path: str | None = None
     s3_key: str | None = None
     image_bytes: bytes | None = Field(default=None, exclude=True, repr=False)
@@ -170,12 +171,13 @@ class MediaClue(BaseModel):
     """A single piece of evidence extracted from a specific media timestamp."""
     model_config = ConfigDict(frozen=True)
 
-    clue_type: Literal["visual", "audio", "text_ocr", "text_asr", "metadata"]
+    clue_type: Literal["visual", "audio", "text_ocr", "thumbnail_ocr", "text_asr", "metadata"]
     source_frame_index: int | None = None
     source_timestamp_seconds: float | None = None
     text_content: str
     confidence: float = Field(ge=0.0, le=1.0)
     language: str | None = None
+    provenance: str | None = None
 
 
 class FusedMediaClues(BaseModel):
@@ -215,6 +217,7 @@ class MediaAnalyzed(BaseModel):
     uncertainty: UncertaintyFlags = Field(default_factory=UncertaintyFlags)
     processing_time_ms: int = 0
     models_used: dict[str, str] = Field(default_factory=dict)
+    source_metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class LocationCandidate(BaseModel):
@@ -310,3 +313,5 @@ class MediaLocationGraph(BaseModel):
     ambiguous_locations: list[LocationCandidate] = Field(default_factory=list)
     inaccessible_locations: list[LocationCandidate] = Field(default_factory=list)
     public_media_urls: dict[str, str] = Field(default_factory=dict)
+    queries_attempted: int = 0
+    geocoder_provider: str = "none"

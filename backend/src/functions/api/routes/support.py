@@ -3,15 +3,29 @@
 from __future__ import annotations
 
 import logging
+import re
 import uuid
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+from middleware.rate_limit import public_request_rate_limiter
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/v1/support", tags=["support"])
+_CONTROL_CHARS_RE = re.compile(r"[\r\n\x00-\x1f\x7f]")
+
+
+def _sanitize_log(value: str) -> str:
+    return _CONTROL_CHARS_RE.sub(" ", value).strip()
+
+
+router = APIRouter(
+    prefix="/api/v1/support",
+    tags=["support"],
+    dependencies=[Depends(public_request_rate_limiter)],
+)
 
 
 class ContactInquiryRequest(BaseModel):
@@ -19,7 +33,7 @@ class ContactInquiryRequest(BaseModel):
 
     name: str = Field(..., min_length=2, max_length=120)
     email: EmailStr
-    inquiry_type: str = Field(default="Bespoke Corridor Curation")
+    inquiry_type: str = Field(default="Bespoke Corridor Curation", max_length=80)
     corridor: str | None = Field(default=None, max_length=100)
     message: str = Field(..., min_length=10, max_length=5000)
 
@@ -44,11 +58,9 @@ async def submit_contact_inquiry(
     received_at = datetime.now(UTC)
 
     logger.info(
-        "Contact inquiry received: id=%s name='%s' email='%s' type='%s'",
+        "Contact inquiry received: id=%s type='%s'",
         inquiry_id,
-        request.name,
-        request.email,
-        request.inquiry_type,
+        _sanitize_log(request.inquiry_type),
     )
 
     return ContactInquiryResponse(

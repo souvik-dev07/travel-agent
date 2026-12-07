@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -32,6 +33,27 @@ from functions.orchestrator.execution.models import (
 )
 
 logger = logging.getLogger(__name__)
+
+_SECRET_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"Bearer\s+[A-Za-z0-9._~+/=-]+", re.IGNORECASE), "Bearer [REDACTED]"),
+    (re.compile(r"Authorization:\s*\S+(?:\s+\S+)?", re.IGNORECASE), "Authorization: [REDACTED]"),
+    (re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"), "[REDACTED_AWS_KEY]"),
+    (re.compile(r"\b(?:AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{16,})\b"), "[REDACTED_API_KEY]"),
+    (
+        re.compile(
+            r"(?i)\b(aws_secret_access_key|api_key|apikey|token|secret|password)\s*[=:]\s*['\"]?[^\s'\",;]+"
+        ),
+        r"\1=[REDACTED]",
+    ),
+)
+
+
+def _sanitize_failure_reason(reason: str) -> str:
+    """Redact credentials/tokens and normalize failure text before persisting or emitting events."""
+    cleaned = " ".join(str(reason or "").split()).strip()
+    for pattern, repl in _SECRET_PATTERNS:
+        cleaned = pattern.sub(repl, cleaned)
+    return (cleaned or "Workflow execution failed")[:400]
 
 DEFAULT_RUNNER_LEASE_SECONDS: float = 25.0
 DEFAULT_MAX_STEPS: int = 25
@@ -773,6 +795,7 @@ class GraphRunnerService:
     ) -> None:
         """Records terminal failure outbox event and job timeline event."""
         now = datetime.now(UTC)
+        safe_reason = _sanitize_failure_reason(reason)
         session.add(
             OutboxEventModel(
                 id=uuid.uuid4(),
@@ -781,8 +804,8 @@ class GraphRunnerService:
                 task_id=None,
                 kind="EXECUTION_FAILED",
                 event_type="EXECUTION_FAILED",
-                payload_ref={"execution_id": str(execution_id), "reason": reason},
-                payload={"execution_id": str(execution_id), "reason": reason},
+                payload_ref={"execution_id": str(execution_id), "reason": safe_reason},
+                payload={"execution_id": str(execution_id), "reason": safe_reason},
                 due_at=now,
                 attempts=0,
                 created_at=now,
@@ -792,5 +815,5 @@ class GraphRunnerService:
             session,
             execution_id=execution_id,
             event_type="EXECUTION_FAILED",
-            safe_payload={"status": "FAILED", "reason": reason},
+            safe_payload={"status": "FAILED", "reason": safe_reason},
         )

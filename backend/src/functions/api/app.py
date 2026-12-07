@@ -1,6 +1,10 @@
 # backend/src/functions/api/app.py
 """Main FastAPI application entrypoint."""
 
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -16,6 +20,29 @@ from functions.api.routes.support import router as support_router
 from functions.api.routes.trips import router as trips_router
 from functions.api.routes.v1.media import router as media_router  # Phase 9/11 Media Location API
 from functions.optimizer.handler import router as optimizer_router  # Phase 10 Route Optimizer API
+from functions.orchestrator.graphs.trip_planner.providers import schedule_itinerary_model_warmup
+
+
+@asynccontextmanager
+async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
+    runner = None
+    warmup_task = schedule_itinerary_model_warmup()
+    if settings.ENVIRONMENT == "local" and settings.ENABLE_LOCAL_OUTBOX_RUNNER:
+        from functions.orchestrator.execution.local_runner import LocalOutboxRunner
+
+        runner = LocalOutboxRunner()
+        runner.start()
+    try:
+        yield
+    finally:
+        if runner is not None:
+            await runner.stop()
+        if warmup_task is not None and not warmup_task.done():
+            warmup_task.cancel()
+            try:
+                await warmup_task
+            except asyncio.CancelledError:
+                pass
 
 
 def create_app() -> FastAPI:
@@ -24,6 +51,7 @@ def create_app() -> FastAPI:
         description="India-first travel planning, optimization, and comparison platform",
         version="0.1.0",
         debug=settings.DEBUG,
+        lifespan=_lifespan,
     )
 
     # CORS configuration for Next.js frontend

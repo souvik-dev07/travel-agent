@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
-from contracts.trips import TripBrief
+from contracts.money import Money
+from contracts.trips import TransportMode, TripBrief, is_placeholder_coordinates
 
 
 class Product(StrEnum):
@@ -32,6 +33,15 @@ class RouteDestination(ApiSchema):
     parking_lat: float | None = None
     parking_lng: float | None = None
     stop_type: str = Field(default="DESTINATION")
+
+    @model_validator(mode="after")
+    def validate_destination_coordinates(self) -> RouteDestination:
+        if is_placeholder_coordinates(self.lat, self.lng):
+            label = self.name.strip() or "Destination"
+            raise ValueError(
+                f"Unresolved location coordinates: destination '{label}' could not be resolved."
+            )
+        return self
 
 
 class RouteRequest(ApiSchema):
@@ -56,6 +66,27 @@ class RouteRequest(ApiSchema):
         if value.tzinfo is None or value.utcoffset() is None:
             raise ValueError("start_datetime must include a timezone")
         return value
+
+    @model_validator(mode="after")
+    def validate_route_coordinates(self) -> RouteRequest:
+        if is_placeholder_coordinates(self.origin_lat, self.origin_lng):
+            origin_label = self.origin_name.strip() or "Origin"
+            raise ValueError(
+                f"Unresolved location coordinates: origin '{origin_label}' could not be resolved."
+            )
+        for idx, waypoint in enumerate(self.detour_waypoints):
+            if not isinstance(waypoint, dict):
+                continue
+            if is_placeholder_coordinates(
+                waypoint.get("lat"),
+                waypoint.get("lng"),
+                waypoint.get("confidence"),
+            ):
+                label = str(waypoint.get("name") or f"Waypoint #{idx + 1}").strip()
+                raise ValueError(
+                    f"Unresolved location coordinates: waypoint '{label}' could not be resolved."
+                )
+        return self
 
 
 class CreateTripRequest(ApiSchema):
@@ -90,10 +121,44 @@ class PlanRequest(CompositionOptions):
     workflow: Literal["TRAVEL"] = "TRAVEL"
 
 
+class MediaTripSeed(ApiSchema):
+    """Starting point, dates, and transport preferences for destination-less media trips."""
+
+    origin_name: str = Field(min_length=1, max_length=200)
+    origin_lat: float = Field(ge=-90, le=90)
+    origin_lng: float = Field(ge=-180, le=180)
+    start_date: date
+    end_date: date
+    adults: int = Field(default=1, ge=1, le=20)
+    rooms: int = Field(default=1, ge=1, le=10)
+    preferred_modes: list[TransportMode] = Field(
+        default_factory=lambda: [TransportMode.CAR_PETROL],
+        min_length=1,
+    )
+    target_budget: Money | None = None
+    dietary_preferences: list[str] = Field(default_factory=list)
+    accessibility_requirements: list[str] = Field(default_factory=list)
+    hard_constraints: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_seed(self) -> MediaTripSeed:
+        if self.end_date < self.start_date:
+            raise ValueError(
+                f"end_date ({self.end_date}) cannot precede start_date ({self.start_date})"
+            )
+        if is_placeholder_coordinates(self.origin_lat, self.origin_lng):
+            origin_label = self.origin_name.strip() or "Origin"
+            raise ValueError(
+                f"Unresolved location coordinates: origin '{origin_label}' could not be resolved."
+            )
+        return self
+
+
 class MediaDiscoveryRequest(CompositionOptions):
     products: list[Product] = Field(default_factory=lambda: [Product.MEDIA], min_length=1)
     media_url: HttpUrl
     trip_id: UUID | None = None
+    trip_seed: MediaTripSeed | None = None
 
 
 class RouteOptimizationRequest(CompositionOptions):

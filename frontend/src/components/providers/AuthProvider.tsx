@@ -13,6 +13,7 @@ export interface AuthUser {
 
 interface AuthContextType {
   user: AuthUser | null;
+  token: string | null;
   isLoading: boolean;
   login: () => void;
   logout: () => Promise<void>;
@@ -21,6 +22,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
+  token: null,
   isLoading: true,
   login: () => {},
   logout: async () => {},
@@ -36,6 +38,7 @@ const DEMO_USER: AuthUser = {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -43,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then(async (response) => {
         const data = (await response.json()) as {
           user?: (AuthUser & { auth_mode?: string }) | null;
+          token?: string | null;
         };
         setUser(
           response.ok && data.user
@@ -53,8 +57,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               }
             : null
         );
+        setToken(response.ok && data.token ? data.token : null);
       })
-      .catch(() => setUser(null))
+      .catch(() => {
+        setUser(null);
+        setToken(null);
+      })
       .finally(() => setIsLoading(false));
   }, []);
 
@@ -71,10 +79,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     setUser(null);
+    setToken(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout, simulateLogin }}>
+    <AuthContext.Provider value={{ user, token, isLoading, login, logout, simulateLogin }}>
       {children}
     </AuthContext.Provider>
   );

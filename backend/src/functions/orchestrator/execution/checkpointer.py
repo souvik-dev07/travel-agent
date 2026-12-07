@@ -27,6 +27,37 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 logger = logging.getLogger(__name__)
 
+# Explicit allowlist for legacy checkpoints that serialized Pydantic/enum contracts
+# directly via msgpack before ProductOutputs switched to JSON-safe dicts.
+ALLOWED_CHECKPOINT_MSGPACK_MODULES: tuple[tuple[str, str], ...] = (
+    # Legacy media discovery checkpoints (contracts.media)
+    ("contracts.media", "AsrObservation"),
+    ("contracts.media", "AsrSegment"),
+    ("contracts.media", "ExtractedAudio"),
+    ("contracts.media", "ExtractedFrame"),
+    ("contracts.media", "FusedMediaClues"),
+    ("contracts.media", "LocationCandidate"),
+    ("contracts.media", "LocationVerificationStatus"),
+    ("contracts.media", "MediaAnalyzed"),
+    ("contracts.media", "MediaClue"),
+    ("contracts.media", "MediaExtractionRequest"),
+    ("contracts.media", "MediaExtractionResult"),
+    ("contracts.media", "MediaExtractionStatus"),
+    ("contracts.media", "MediaLocationGraph"),
+    ("contracts.media", "MediaMetadata"),
+    ("contracts.media", "MediaSourceType"),
+    ("contracts.media", "NearbyExperiencePreview"),
+    ("contracts.media", "OcrObservation"),
+    ("contracts.media", "OcrWord"),
+    ("contracts.media", "UncertaintyFlags"),
+    ("contracts.media", "VerifiedPlace"),
+    # Legacy route optimizer checkpoints
+    ("contracts.routing", "TimeWindow"),
+    ("functions.optimizer.solver", "OptimizedRoute"),
+    ("functions.optimizer.solver", "ScheduledLeg"),
+    ("functions.optimizer.solver", "ScheduledStop"),
+)
+
 
 class TransactionBoundCheckpointer(BaseCheckpointSaver[Any]):
     """LangGraph checkpointer that buffers writes and flushes atomically.
@@ -42,7 +73,12 @@ class TransactionBoundCheckpointer(BaseCheckpointSaver[Any]):
         session_factory: async_sessionmaker[AsyncSession] | None = None,
         serde: SerializerProtocol | None = None,
     ) -> None:
-        super().__init__(serde=serde or JsonPlusSerializer())
+        super().__init__(
+            serde=serde
+            or JsonPlusSerializer(
+                allowed_msgpack_modules=ALLOWED_CHECKPOINT_MSGPACK_MODULES,
+            )
+        )
         self._session_factory = session_factory
         # Invocation-scoped in-memory buffers mapped by thread_id
         self._checkpoints: dict[str, dict[str, Checkpoint]] = collections.defaultdict(dict)

@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 import logging
+import math
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -44,6 +46,48 @@ DEFAULT_COST_PER_CALL_MINOR: int = 50
 
 # Advance guard safety margin when checking deadlines before dispatching external operations.
 DEADLINE_ADVANCE_GUARD_SECONDS: int = 20
+
+
+def _has_gps_observation_for_destination(
+    observations: list[RawObservation],
+    destination_name: str,
+) -> bool:
+    """Return True if any observation has finite GPS coordinates and mentions destination_name."""
+    clean_dest = destination_name.strip()
+    if not clean_dest:
+        return False
+    variants: list[str] = [clean_dest]
+    for inner in re.findall(r"\(([^)]+)\)", clean_dest):
+        if len(inner.strip()) >= 3:
+            variants.append(inner.strip())
+    base = re.sub(r"\s*\([^)]*\)", "", clean_dest).strip()
+    if len(base) >= 3:
+        variants.append(base)
+    if "," in base and len(base.split(",", 1)[0].strip()) >= 3:
+        variants.append(base.split(",", 1)[0].strip())
+    patterns = [re.compile(rf"(?<!\w){re.escape(v)}(?!\w)", re.IGNORECASE) for v in variants]
+    for obs in observations:
+        artifact = obs.artifact_ref if isinstance(obs.artifact_ref, dict) else {}
+        gps = artifact.get("gps")
+        if not isinstance(gps, dict):
+            continue
+        raw_lat = gps.get("latitude") if gps.get("latitude") is not None else gps.get("lat")
+        raw_lng = gps.get("longitude") if gps.get("longitude") is not None else gps.get("lng")
+        if raw_lat is None or raw_lng is None:
+            continue
+        try:
+            lat = float(raw_lat)
+            lng = float(raw_lng)
+        except (TypeError, ValueError):
+            continue
+        if not (math.isfinite(lat) and math.isfinite(lng)):
+            continue
+        if not (-90.0 <= lat <= 90.0 and -180.0 <= lng <= 180.0):
+            continue
+        excerpt = obs.excerpt_text or ""
+        if any(pat.search(excerpt) for pat in patterns):
+            return True
+    return False
 
 
 @dataclass(frozen=True)
@@ -473,57 +517,74 @@ class EvidenceCollectorService:
 
         try:
             # 3. Process search queries with durable pre call budget reservations (AC 14)
-            for q in queries:
-                # Check deadline before dispatch
+            async def _can_continue_search() -> bool:
                 now = datetime.now(UTC)
                 stmt = select(ExecutionModel).where(ExecutionModel.id == envelope.execution_id)
                 res = await self._session.execute(stmt)
                 exec_model = res.scalar_one_or_none()
-                if exec_model:
-                    if exec_model.status == "CANCELLED" or exec_model.cancelled_at is not None:
-                        logger.info("Parent execution cancelled; halting collection loop")
-                        break
-                    if (
-                        exec_model.deadline_at
-                        and (now + timedelta(seconds=DEADLINE_ADVANCE_GUARD_SECONDS)) >= exec_model.deadline_at
-                    ):
-                        logger.warning("Execution deadline approaching; halting collection loop")
-                        break
+                if not exec_model:
+                    return True
+                if exec_model.status == "CANCELLED" or exec_model.cancelled_at is not None:
+                    logger.info("Parent execution cancelled; halting collection loop")
+                    return False
+                if (
+                    exec_model.deadline_at
+                    and (now + timedelta(seconds=DEADLINE_ADVANCE_GUARD_SECONDS))
+                    >= exec_model.deadline_at
+                ):
+                    logger.warning("Execution deadline approaching; halting collection loop")
+                    return False
+                return True
 
-                # Missing configuration must produce explicit failure or unavailable result
+            async def _execute_search_call(
+                query_text: str,
+                *,
+                engine: str = "google",
+                extra_params: dict[str, Any] | None = None,
+            ) -> bool:
+                nonlocal calls_made, cost_spent, budget_exhausted
+                if not await _can_continue_search():
+                    return False
+
                 if isinstance(active_adapter, SerpApiAdapter) and not active_adapter._api_key:
                     logger.warning(
                         "SERPAPI_API_KEY is not configured; search provider unavailable for query '%s'",
-                        q,
+                        query_text,
                     )
                     unavailable_sources.append({
                         "source_type": "SEARCH",
-                        "query": q,
+                        "query": query_text,
                         "status": "UNAVAILABLE",
                         "error": "SERPAPI_API_KEY is not configured; live search requires valid credentials",
                     })
-                    continue
+                    return True
 
-                # Atomically reserve budget in executions.budget
                 has_budget = await self.reserve_budget(envelope.execution_id, cost_per_call)
                 if not has_budget:
                     budget_exhausted = True
                     logger.info("Budget exhausted for execution %s; stopping queries", envelope.execution_id)
-                    break
+                    return False
 
-                # Execute provider call outside database transaction
                 call_success = False
                 try:
-                    results = await active_adapter.search(q, limit=5)
+                    if isinstance(active_adapter, SerpApiAdapter):
+                        results = await active_adapter.search(
+                            query_text,
+                            limit=5,
+                            engine=engine,
+                            extra_params=extra_params,
+                        )
+                    else:
+                        results = await active_adapter.search(query_text, limit=5)
                     collected_observations.extend(results)
                     calls_made += 1
                     cost_spent += cost_per_call
                     call_success = True
                 except SerpApiAdapterError as e:
-                    logger.warning("SerpApi search failed for query '%s': %s", q, e)
+                    logger.warning("SerpApi search failed for query '%s': %s", query_text, e)
                     unavailable_sources.append({
                         "source_type": "SEARCH",
-                        "query": q,
+                        "query": query_text,
                         "status": "UNAVAILABLE",
                         "error": str(e),
                     })
@@ -533,6 +594,36 @@ class EvidenceCollectorService:
                         cost_per_call,
                         success=call_success,
                     )
+                return True
+
+            for q in queries:
+                if not await _execute_search_call(q):
+                    break
+
+            # 3b. Ensure each destination has GPS-backed place evidence via google_maps when needed
+            raw_destinations = db_payload.get("destinations")
+            target_destinations: list[str] = []
+            if isinstance(raw_destinations, list):
+                target_destinations = [str(d).strip() for d in raw_destinations if str(d).strip()]
+            elif db_payload.get("destination"):
+                dest_str = str(db_payload["destination"]).strip()
+                if dest_str:
+                    target_destinations = [dest_str]
+
+            if (
+                isinstance(active_adapter, SerpApiAdapter)
+                and active_adapter._api_key
+                and not budget_exhausted
+            ):
+                for dest_name in target_destinations:
+                    if _has_gps_observation_for_destination(collected_observations, dest_name):
+                        continue
+                    if not await _execute_search_call(
+                        f"{dest_name} attractions",
+                        engine="google_maps",
+                        extra_params={"type": "search"},
+                    ):
+                        break
 
             # 4. Process web page extractions if provided
             if target_urls:

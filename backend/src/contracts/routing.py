@@ -72,8 +72,10 @@ class RouteMatrix(BaseModel):
 
 class TimeWindow(BaseModel):
     """Represents a time constraint window for a location (e.g. opening hours)."""
-    start_minute: int = Field(ge=0, le=1439, description="Start time in minutes from midnight")
-    end_minute: int = Field(ge=0, le=1439, description="End time in minutes from midnight")
+    start_minute: int = Field(ge=0, le=10080, description="Start time in minutes from trip-day midnight")
+    end_minute: int = Field(ge=0, le=10080, description="End time in minutes from trip-day midnight")
+    is_closed: bool = False
+    closure_reason: str | None = None
 
 
 # ============================================================================

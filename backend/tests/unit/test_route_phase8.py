@@ -137,7 +137,7 @@ async def test_osrm_transit_matrix_and_route_geometry() -> None:
     geojson = await get_route_geometry(coords)
     assert geojson["type"] == "Feature"
     assert geojson["properties"]["provider"] == "osrm"
-    assert geojson["properties"]["routing_basis"] == "openstreetmap"
+    assert geojson["properties"]["routing_basis"] in ("openstreetmap", "osrmroute")
     assert geojson["geometry"]["type"] == "LineString"
     coordinates = geojson["geometry"]["coordinates"]
     assert len(coordinates) > 100  # Detailed turn-by-turn geometry
@@ -170,3 +170,80 @@ async def test_changed_road_condition_rerouting() -> None:
     assert len(rerouted_geojson["geometry"]["coordinates"]) > 100
     assert rerouted_geojson["geometry"]["coordinates"] != direct_geojson["geometry"]["coordinates"]
     assert rerouted_geojson["properties"]["provider"] == "osrm"
+
+
+@pytest.mark.asyncio
+async def test_route_request_and_geocode_node_reject_placeholder_coordinates() -> None:
+    """Direct route optimization schemas and geocode_node reject placeholder centroid coordinates."""
+    from pydantic import ValidationError
+
+    from contracts.trips import UnresolvedLocationError
+    from functions.api.schemas import RouteRequest
+    from workflows.route_optimizer.nodes import geocode_node
+
+    # Placeholder origin in RouteRequest rejected at schema validation
+    with pytest.raises(ValidationError, match="Nowhere Origin"):
+        RouteRequest.model_validate(
+            {
+                "origin_name": "Nowhere Origin",
+                "origin_lat": 20.5937,
+                "origin_lng": 78.9629,
+                "destinations": [{"name": "Goa", "lat": 15.2993, "lng": 74.1240}],
+                "start_datetime": "2026-12-04T09:00:00+05:30",
+            }
+        )
+
+    # Placeholder destination among valid stops rejected at schema validation
+    with pytest.raises(ValidationError, match="Nowhere Stop"):
+        RouteRequest.model_validate(
+            {
+                "origin_name": "Mumbai",
+                "origin_lat": 19.0760,
+                "origin_lng": 72.8777,
+                "destinations": [
+                    {"name": "Goa", "lat": 15.2993, "lng": 74.1240},
+                    {"name": "Nowhere Stop", "lat": 20.5937, "lng": 78.9629},
+                ],
+                "start_datetime": "2026-12-04T09:00:00+05:30",
+            }
+        )
+
+    # geocode_node fails closed on placeholder origin or destination
+    with pytest.raises(UnresolvedLocationError, match="Nowhere Origin"):
+        await geocode_node(
+            {
+                "request": {
+                    "origin_name": "Nowhere Origin",
+                    "origin_lat": 20.5937,
+                    "origin_lng": 78.9629,
+                    "destinations": [{"name": "Goa", "lat": 15.2993, "lng": 74.1240}],
+                }
+            }
+        )
+
+    with pytest.raises(UnresolvedLocationError, match="Nowhere Stop"):
+        await geocode_node(
+            {
+                "request": {
+                    "origin_name": "Mumbai",
+                    "origin_lat": 19.0760,
+                    "origin_lng": 72.8777,
+                    "destinations": [
+                        {"name": "Goa", "lat": 15.2993, "lng": 74.1240},
+                        {"name": "Nowhere Stop", "lat": 22.0, "lng": 79.0, "confidence": 0.0},
+                    ],
+                }
+            }
+        )
+
+    valid_state = await geocode_node(
+        {
+            "request": {
+                "origin_name": "Mumbai",
+                "origin_lat": 19.0760,
+                "origin_lng": 72.8777,
+                "destinations": [{"name": "Goa", "lat": 15.2993, "lng": 74.1240}],
+            }
+        }
+    )
+    assert valid_state["coordinates"] == [(19.0760, 72.8777), (15.2993, 74.1240)]

@@ -10,13 +10,15 @@ Orchestrates:
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 import math
 import os
 import re
 import uuid
-from datetime import UTC, datetime, time
+from collections.abc import Callable
+from datetime import UTC, datetime, time, timedelta
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any, TypedDict, cast
@@ -39,15 +41,33 @@ from contracts.decision import (
 )
 from contracts.money import BudgetCategory, BudgetLine, BudgetSummary, Currency
 from contracts.routing import RoadBudgetCalculator, RoadSegment, VehicleFuelProfile
-from contracts.trips import TransportMode, TripBrief
+from contracts.travel_offers import ProviderAvailabilityStatus, ProviderDiagnostic
+from contracts.trips import (
+    TransportMode,
+    TripBrief,
+    UnresolvedLocationError,
+    is_placeholder_coordinates,
+)
 from functions.decision_router.client import RemoteLayaDecisionAdapter
 from functions.decision_router.fixtures import FixtureLayaDecisionAdapter
 from functions.evidence_collector.models import SourceObservationModel
+from functions.optimizer.routing import (
+    get_route_geometry,
+    get_transit_matrix,
+    validate_route_geometry,
+)
 from functions.optimizer.solver import ItineraryScheduler
 from functions.orchestrator.decision.policy import LayaPolicyValidator
 from functions.orchestrator.decision.repository import (
     LayaDecisionRepository,
     compute_canonical_replay_digest,
+)
+from functions.orchestrator.graphs.trip_planner.providers import (
+    GeminiItinerarySynthesizer,
+    IrctcDevTrainAdapter,
+    OpenFuelPriceAdapter,
+    SerpApiFlightAdapter,
+    SerpApiHotelAdapter,
 )
 
 logger = logging.getLogger(__name__)
@@ -60,6 +80,7 @@ class TripPlanningState(TypedDict, total=False):
     version: int
     end_node_index: int
     brief: dict[str, Any]
+    media_context: dict[str, Any] | None
     discovered_places: list[dict[str, Any]]
     optimized_schedule: dict[str, Any]
     budget_lines: list[dict[str, Any]]
@@ -78,10 +99,22 @@ class TripPlanningState(TypedDict, total=False):
     static_search_completed: bool
     required_evidence_satisfied: bool
     remaining_search_budget: int
+    flight_options: list[dict[str, Any]]
+    train_options: list[dict[str, Any]]
+    hotel_options: list[dict[str, Any]]
+    fuel_price_quote: dict[str, Any] | None
+    provider_diagnostics: list[dict[str, Any]]
+    agentic_itinerary: dict[str, Any] | None
     _laya_adapter: LayaDecisionPort
     _db_session: Any
     _session_factory: Any
     _offline_fixture_mode: bool
+    _flight_adapter: Any
+    _train_adapter: Any
+    _hotel_adapter: Any
+    _fuel_adapter: Any
+    _itinerary_synthesizer: Any
+    _routing_transport: Any
 
 
 class TripPlanningNode(StrEnum):
@@ -93,7 +126,9 @@ class TripPlanningNode(StrEnum):
     AWAIT_EVIDENCE_RESULTS = "await_evidence_results"
     ESCALATE_DYNAMIC_EVIDENCE = "escalate_dynamic_evidence"
     SOLVE_SCHEDULE = "solve_schedule"
+    FETCH_TRAVEL_OFFERS = "fetch_travel_offers"
     COMPUTE_BUDGET = "compute_budget"
+    SYNTHESIZE_AGENTIC_ITINERARY = "synthesize_agentic_itinerary"
     SYNTHESIZE_PROPOSAL = "synthesize_proposal"
 
 
@@ -103,6 +138,15 @@ class TripPlanningNode(StrEnum):
 def parse_and_validate_brief_node(state: TripPlanningState) -> dict[str, Any]:
     """Validates the input brief against the canonical TripBrief domain contract."""
     brief_data = state["brief"]
+    if isinstance(brief_data, dict) and is_placeholder_coordinates(
+        brief_data.get("origin_lat"),
+        brief_data.get("origin_lng"),
+        brief_data.get("origin_confidence"),
+    ):
+        origin_label = str(brief_data.get("origin_name") or "Origin").strip()
+        raise UnresolvedLocationError(
+            f"Unresolved location coordinates: origin '{origin_label}' could not be resolved."
+        )
     try:
         brief = TripBrief.model_validate(brief_data)
         return {
@@ -110,6 +154,8 @@ def parse_and_validate_brief_node(state: TripPlanningState) -> dict[str, Any]:
             "status": "in_progress",
             "brief": brief.model_dump(mode="json"),
         }
+    except UnresolvedLocationError:
+        raise
     except Exception as e:
         return {
             "status": "failed",
@@ -139,65 +185,481 @@ def discover_candidates_node(state: TripPlanningState) -> dict[str, Any]:
     }
 
 
-def solve_schedule_node(state: TripPlanningState) -> dict[str, Any]:
-    """Applies OR-Tools scheduling solver to generate optimal sequence and timestamps."""
+async def solve_schedule_node(state: TripPlanningState) -> dict[str, Any]:
+    """Applies OR-Tools scheduling solver with live OSRMRoute matrices & geometry for car/bike trips."""
     brief = TripBrief.model_validate(state["brief"])
     places = state.get("discovered_places", [])
 
-    start_dt = datetime.combine(brief.start_date, time(hour=9, minute=0), tzinfo=UTC)
-
-    schedule = ItineraryScheduler.solve_schedule(
-        origin_name=brief.origin_name,
-        origin_lat=brief.origin_lat,
-        origin_lng=brief.origin_lng,
-        stops=places,
-        start_datetime=start_dt,
-        end_node_index=state.get("end_node_index"),
+    unresolved: list[str] = []
+    if is_placeholder_coordinates(brief.origin_lat, brief.origin_lng):
+        origin_label = brief.origin_name.strip() or "Origin"
+        unresolved.append(f"origin '{origin_label}'")
+    stops_to_check = (
+        places
+        if places
+        else [
+            {
+                "name": dest.name,
+                "lat": dest.latitude,
+                "lng": dest.longitude,
+                "confidence": dest.confidence,
+            }
+            for dest in brief.destinations
+        ]
     )
+    for idx, stop in enumerate(stops_to_check):
+        if isinstance(stop, dict) and is_placeholder_coordinates(
+            stop.get("lat"),
+            stop.get("lng"),
+            stop.get("confidence"),
+        ):
+            stop_name = str(stop.get("name") or f"Destination #{idx + 1}").strip()
+            unresolved.append(f"destination '{stop_name}'")
+    if unresolved:
+        raise UnresolvedLocationError(
+            f"Unresolved location coordinates: could not resolve {', '.join(unresolved)}."
+        )
+
+    start_dt = datetime.combine(brief.start_date, time(hour=9, minute=0), tzinfo=UTC)
+    end_node_index = state.get("end_node_index")
+    primary_mode = brief.preferred_modes[0] if brief.preferred_modes else TransportMode.CAR_PETROL
+    uses_road_routing = primary_mode in (
+        TransportMode.CAR_PETROL,
+        TransportMode.MOTORCYCLE_PETROL,
+    )
+    routing_transport = state.get("_routing_transport")
+    diagnostics = list(state.get("provider_diagnostics", []))
+    schedule = None
+
+    if uses_road_routing and places and (
+        routing_transport is not None or not state.get("_offline_fixture_mode")
+    ):
+        coords = [(brief.origin_lat, brief.origin_lng)] + [
+            (float(p["lat"]), float(p["lng"])) for p in places
+        ]
+        try:
+            transit_matrix, distance_matrix = await get_transit_matrix(
+                coords,
+                route_options={"mode": "driving"},
+                transport=routing_transport,
+            )
+            schedule = ItineraryScheduler.solve_schedule(
+                origin_name=brief.origin_name,
+                origin_lat=brief.origin_lat,
+                origin_lng=brief.origin_lng,
+                stops=places,
+                start_datetime=start_dt,
+                transit_matrix=transit_matrix,
+                distance_matrix=distance_matrix,
+                end_node_index=end_node_index,
+            )
+            stop_coords = [(stop.latitude, stop.longitude) for stop in schedule.stops]
+            geometry = await get_route_geometry(
+                stop_coords,
+                route_options={"mode": "driving"},
+                transport=routing_transport,
+            )
+            is_valid_geom, geom_reason = validate_route_geometry(geometry, stop_coords)
+            props = geometry.get("properties")
+            routing_basis = (
+                str(props.get("routing_basis") or "osrm")
+                if isinstance(props, dict)
+                else "osrm"
+            )
+            updated_legs = (
+                [leg.model_copy(update={"mode": "motorcycle"}) for leg in schedule.legs]
+                if primary_mode == TransportMode.MOTORCYCLE_PETROL
+                else schedule.legs
+            )
+            schedule = schedule.model_copy(
+                update={
+                    "legs": updated_legs,
+                    "geometry_geojson": geometry if is_valid_geom else None,
+                    "routing_provider": routing_basis,
+                }
+            )
+            total_km = sum(leg.distance_km for leg in schedule.legs)
+            diagnostics.append(
+                ProviderDiagnostic(
+                    provider="osrmroute",
+                    status=(
+                        ProviderAvailabilityStatus.AVAILABLE
+                        if is_valid_geom
+                        else ProviderAvailabilityStatus.ERROR
+                    ),
+                    message=(
+                        f"Computed {len(schedule.legs)} road leg(s) via OSRMRoute "
+                        f"({total_km:.1f} km, {schedule.total_travel_minutes} min)."
+                        if is_valid_geom
+                        else f"OSRMRoute geometry rejected: {geom_reason}"
+                    ),
+                ).model_dump(mode="json")
+            )
+        except Exception as exc:
+            logger.warning("OSRMRoute failed, falling back to haversine matrix: %s", exc)
+            diagnostics.append(
+                ProviderDiagnostic(
+                    provider="osrmroute",
+                    status=ProviderAvailabilityStatus.ERROR,
+                    message=f"OSRMRoute unavailable; fell back to estimated road distances ({exc}).",
+                ).model_dump(mode="json")
+            )
+            schedule = None
+
+    if schedule is None:
+        schedule = ItineraryScheduler.solve_schedule(
+            origin_name=brief.origin_name,
+            origin_lat=brief.origin_lat,
+            origin_lng=brief.origin_lng,
+            stops=places,
+            start_datetime=start_dt,
+            end_node_index=end_node_index,
+        )
+        if primary_mode == TransportMode.MOTORCYCLE_PETROL:
+            schedule = schedule.model_copy(
+                update={
+                    "legs": [
+                        leg.model_copy(update={"mode": "motorcycle"}) for leg in schedule.legs
+                    ]
+                }
+            )
 
     return {
         "current_step": "schedule_optimized",
         "optimized_schedule": schedule.model_dump(mode="json"),
+        "provider_diagnostics": diagnostics,
     }
 
 
+def _destination_stay_windows(brief: TripBrief) -> list[tuple[str, str, str]]:
+    """Compute sequential (destination_name, check_in_iso, check_out_iso) windows."""
+    windows: list[tuple[str, str, str]] = []
+    cursor = brief.start_date
+    for dest in brief.destinations:
+        nights = max(1, int(dest.stay_days))
+        check_in = cursor
+        check_out = cursor + timedelta(days=nights)
+        if check_out > brief.end_date and brief.end_date > check_in:
+            check_out = brief.end_date
+        if check_out <= check_in:
+            check_out = check_in + timedelta(days=1)
+        windows.append((dest.name, check_in.isoformat(), check_out.isoformat()))
+        cursor = check_out
+    return windows
+
+
+async def _no_offer_batches() -> list[tuple[list[Any], Any]]:
+    return []
+
+
+async def _no_fuel_quote() -> tuple[None, None]:
+    return None, None
+
+
+async def fetch_travel_offers_node(state: TripPlanningState) -> dict[str, Any]:
+    """Fetch live hotel offers plus mode-gated flights, trains, or live fuel prices."""
+    brief = TripBrief.model_validate(state["brief"])
+    primary_mode = brief.preferred_modes[0] if brief.preferred_modes else TransportMode.CAR_PETROL
+    wants_flights = TransportMode.FLIGHT in brief.preferred_modes
+    wants_trains = TransportMode.TRAIN in brief.preferred_modes
+    wants_fuel = primary_mode in (TransportMode.CAR_PETROL, TransportMode.MOTORCYCLE_PETROL)
+
+    hotel_adapter = state.get("_hotel_adapter") or SerpApiHotelAdapter()
+    windows = _destination_stay_windows(brief)
+    hotel_coros = [
+        hotel_adapter.search_hotels(
+            dest_name,
+            check_in_date=check_in,
+            check_out_date=check_out,
+            adults=brief.adults,
+            limit=8,
+        )
+        for dest_name, check_in, check_out in windows
+    ]
+
+    if wants_flights:
+        flight_adapter = state.get("_flight_adapter") or SerpApiFlightAdapter()
+        flight_coros = [
+            flight_adapter.search_flights(
+                brief.origin_name,
+                dest_name,
+                outbound_date=check_in,
+                adults=brief.adults,
+                limit=8,
+            )
+            for dest_name, check_in, _ in windows
+        ]
+        flight_task: Any = asyncio.gather(*flight_coros)
+    else:
+        flight_task = _no_offer_batches()
+
+    if wants_trains:
+        train_adapter = state.get("_train_adapter") or IrctcDevTrainAdapter()
+        train_coros = [
+            train_adapter.search_trains(
+                brief.origin_name,
+                dest_name,
+                outbound_date=check_in,
+                limit=8,
+            )
+            for dest_name, check_in, _ in windows
+        ]
+        train_task: Any = asyncio.gather(*train_coros)
+    else:
+        train_task = _no_offer_batches()
+
+    if wants_fuel:
+        fuel_adapter = state.get("_fuel_adapter") or OpenFuelPriceAdapter()
+        fuel_task: Any = fuel_adapter.get_live_fuel_price(brief.origin_name)
+    else:
+        fuel_task = _no_fuel_quote()
+
+    flight_results, train_results, hotel_results, fuel_outcome = await asyncio.gather(
+        flight_task,
+        train_task,
+        asyncio.gather(*hotel_coros),
+        fuel_task,
+    )
+
+    flights: list[dict[str, Any]] = []
+    trains: list[dict[str, Any]] = []
+    hotels: list[dict[str, Any]] = []
+    diagnostics: list[dict[str, Any]] = list(state.get("provider_diagnostics", []))
+    fuel_price_quote: dict[str, Any] | None = None
+
+    for dest_flights, diag in flight_results:
+        flights.extend(f.model_dump(mode="json") for f in dest_flights)
+        diagnostics.append(diag.model_dump(mode="json"))
+
+    for dest_trains, diag in train_results:
+        trains.extend(t.model_dump(mode="json") for t in dest_trains)
+        diagnostics.append(diag.model_dump(mode="json"))
+
+    for dest_hotels, diag in hotel_results:
+        hotels.extend(h.model_dump(mode="json") for h in dest_hotels)
+        diagnostics.append(diag.model_dump(mode="json"))
+
+    fuel_quote, fuel_diag = fuel_outcome
+    if fuel_quote is not None:
+        fuel_price_quote = fuel_quote.model_dump(mode="json")
+    if fuel_diag is not None:
+        diagnostics.append(fuel_diag.model_dump(mode="json"))
+
+    return {
+        "current_step": "travel_offers_fetched",
+        "flight_options": flights,
+        "train_options": trains,
+        "hotel_options": hotels,
+        "fuel_price_quote": fuel_price_quote,
+        "provider_diagnostics": diagnostics,
+    }
+
+
+def _extract_positive_decimal(money_obj: Any) -> Decimal | None:
+    if not isinstance(money_obj, dict) or money_obj.get("amount") is None:
+        return None
+    try:
+        amount = Decimal(str(money_obj["amount"]))
+    except Exception:
+        return None
+    if not amount.is_finite() or amount <= Decimal("0"):
+        return None
+    return amount
+
+
+def _lowest_verified_hotel(
+    hotel_options: list[dict[str, Any]],
+    destination_name: str,
+) -> tuple[str, Decimal] | None:
+    best: tuple[str, Decimal] | None = None
+    target = destination_name.strip().lower()
+    for hotel in hotel_options:
+        if not isinstance(hotel, dict):
+            continue
+        if str(hotel.get("destination", "")).strip().lower() != target:
+            continue
+        amount = _extract_positive_decimal(hotel.get("rate_per_night"))
+        if amount is None:
+            continue
+        if best is None or amount < best[1]:
+            best = (str(hotel.get("name") or destination_name), amount)
+    return best
+
+
+def _lowest_verified_fare(
+    options: list[dict[str, Any]],
+    *,
+    money_field: str,
+    label_builder: Callable[[dict[str, Any]], str],
+) -> tuple[str, Decimal] | None:
+    best: tuple[str, Decimal] | None = None
+    for item in options:
+        if not isinstance(item, dict):
+            continue
+        amount = _extract_positive_decimal(item.get(money_field))
+        if amount is None:
+            continue
+        label = label_builder(item)
+        if best is None or amount < best[1]:
+            best = (label, amount)
+    return best
+
+
 def compute_budget_node(state: TripPlanningState) -> dict[str, Any]:
-    """Calculates fuel and road transit budget using exact domain math."""
+    """Calculates fuel, verified hotel rates (or explicit estimates), and flight/train/toll lines."""
     brief = TripBrief.model_validate(state["brief"])
     schedule_data = state.get("optimized_schedule", {})
     legs_data = schedule_data.get("legs", [])
+    hotel_options = state.get("hotel_options", [])
+    flight_options = state.get("flight_options", [])
+    train_options = state.get("train_options", [])
+    fuel_price_quote = state.get("fuel_price_quote")
 
     mode = brief.preferred_modes[0] if brief.preferred_modes else TransportMode.CAR_PETROL
-    profile = VehicleFuelProfile.default_for_mode(mode)
 
     all_budget_lines: list[BudgetLine] = []
 
-    # 1. Transport & Tolls for each leg
-    for leg in legs_data:
-        segment = RoadSegment(
-            origin_name=leg["from_stop"],
-            destination_name=leg["to_stop"],
-            distance_km=Decimal(str(leg["distance_km"])),
-            duration_minutes=leg["duration_minutes"],
-            toll_charges=None,  # Unverified toll -> explicit unknown BudgetLine
-            toll_unknown_reason=f"Toll rates unverified between {leg['from_stop']} and {leg['to_stop']}",
+    # 1. Road fuel & tolls only when primary mode is petrol road vehicle
+    if mode in (TransportMode.CAR_PETROL, TransportMode.MOTORCYCLE_PETROL):
+        live_petrol = (
+            _extract_positive_decimal(fuel_price_quote.get("petrol_price_per_liter"))
+            if isinstance(fuel_price_quote, dict)
+            else None
         )
-        lines = RoadBudgetCalculator.calculate_segment_budget(segment, profile)
-        all_budget_lines.extend(lines)
-
-    # 2. Daily Estimated Accommodation
-    for d in brief.destinations:
+        if live_petrol is not None:
+            profile = VehicleFuelProfile.default_for_mode(
+                mode, fuel_price_per_liter=live_petrol
+            ).model_copy(update={"source": "openfuel_live_fuel_price"})
+        else:
+            profile = VehicleFuelProfile.default_for_mode(mode)
+        for leg in legs_data:
+            segment = RoadSegment(
+                origin_name=leg["from_stop"],
+                destination_name=leg["to_stop"],
+                distance_km=Decimal(str(leg["distance_km"])),
+                duration_minutes=leg["duration_minutes"],
+                toll_charges=None,  # Unverified toll -> explicit unknown BudgetLine
+                toll_unknown_reason=f"Toll rates unverified between {leg['from_stop']} and {leg['to_stop']}",
+            )
+            lines = RoadBudgetCalculator.calculate_segment_budget(segment, profile)
+            all_budget_lines.extend(lines)
+    elif mode == TransportMode.TRAIN:
+        verified_train = _lowest_verified_fare(
+            train_options,
+            money_field="fare",
+            label_builder=lambda t: (
+                f"{t.get('train_name') or 'Train'} ({t.get('train_number') or ''})"
+            ).strip(),
+        )
+        if verified_train is not None:
+            train_label, fare_amount = verified_train
+            all_budget_lines.append(
+                BudgetLine(
+                    category=BudgetCategory.TRANSPORT,
+                    amount=fare_amount,
+                    currency=Currency.INR,
+                    basis=f"train_from_{brief.origin_name}: {train_label} ({brief.adults} adults)",
+                    quantity=Decimal(str(brief.adults)),
+                    source_ref="irctc_dev",
+                    estimated=False,
+                )
+            )
+        else:
+            all_budget_lines.append(
+                BudgetLine(
+                    category=BudgetCategory.TRANSPORT,
+                    amount=None,
+                    currency=Currency.INR,
+                    basis=f"train_fares_from_{brief.origin_name}",
+                    quantity=Decimal(str(brief.adults)),
+                    source_ref="irctc_dev" if train_options else "train_unquoted",
+                    estimated=False,
+                    unknown_reason=(
+                        "IRCTC Dev API returned train schedules without ticket fares"
+                        if train_options
+                        else "Live train ticket fares unavailable"
+                    ),
+                )
+            )
+    elif mode == TransportMode.BUS:
         all_budget_lines.append(
             BudgetLine(
-                category=BudgetCategory.ACCOMMODATION,
-                amount=Decimal("3500.00"),
+                category=BudgetCategory.TRANSPORT,
+                amount=None,
                 currency=Currency.INR,
-                basis=f"hotel_stay_{d.name} ({brief.rooms} rooms, {d.stay_days} nights)",
-                quantity=Decimal(str(brief.rooms * d.stay_days)),
-                source_ref="benchmark_hotel_estimate",
-                estimated=True,
+                basis=f"{mode.value}_fares_from_{brief.origin_name}",
+                quantity=Decimal(str(brief.adults)),
+                source_ref=f"{mode.value}_unquoted",
+                estimated=False,
+                unknown_reason=f"Live {mode.value} ticket fares are not yet integrated",
             )
         )
+
+    # 2. Accommodation: prefer live SerpAPI Google Hotels rate when available
+    for d in brief.destinations:
+        verified_hotel = _lowest_verified_hotel(hotel_options, d.name)
+        if verified_hotel is not None:
+            hotel_name, nightly_rate = verified_hotel
+            all_budget_lines.append(
+                BudgetLine(
+                    category=BudgetCategory.ACCOMMODATION,
+                    amount=nightly_rate,
+                    currency=Currency.INR,
+                    basis=f"hotel_stay_{d.name}: {hotel_name} ({brief.rooms} rooms, {d.stay_days} nights)",
+                    quantity=Decimal(str(brief.rooms * d.stay_days)),
+                    source_ref="serpapi_google_hotels",
+                    estimated=False,
+                )
+            )
+        else:
+            all_budget_lines.append(
+                BudgetLine(
+                    category=BudgetCategory.ACCOMMODATION,
+                    amount=Decimal("3500.00"),
+                    currency=Currency.INR,
+                    basis=f"hotel_stay_{d.name} ({brief.rooms} rooms, {d.stay_days} nights)",
+                    quantity=Decimal(str(brief.rooms * d.stay_days)),
+                    source_ref="benchmark_hotel_estimate",
+                    estimated=True,
+                )
+            )
+
+    # 3. Flight fare line: only when flight mode is requested
+    if TransportMode.FLIGHT in brief.preferred_modes:
+        verified_flight = _lowest_verified_fare(
+            flight_options,
+            money_field="price",
+            label_builder=lambda f: (
+                f"{f.get('airline_name') or 'Flight'} "
+                f"{f.get('flight_iata') or f.get('flight_number') or ''}"
+            ).strip(),
+        )
+        if verified_flight is not None:
+            flight_label, fare_amount = verified_flight
+            all_budget_lines.append(
+                BudgetLine(
+                    category=BudgetCategory.TRANSPORT,
+                    amount=fare_amount,
+                    currency=Currency.INR,
+                    basis=f"flight_from_{brief.origin_name}: {flight_label} ({brief.adults} adults)",
+                    quantity=Decimal(str(brief.adults)),
+                    source_ref="serpapi_google_flights",
+                    estimated=False,
+                )
+            )
+        else:
+            all_budget_lines.append(
+                BudgetLine(
+                    category=BudgetCategory.TRANSPORT,
+                    amount=None,
+                    currency=Currency.INR,
+                    basis=f"flight_fares_from_{brief.origin_name}",
+                    quantity=Decimal(str(brief.adults)),
+                    source_ref="serpapi_google_flights",
+                    estimated=False,
+                    unknown_reason="Live flight ticket fare unavailable",
+                )
+            )
 
     summary = BudgetSummary.from_lines(all_budget_lines, currency=Currency.INR)
 
@@ -205,6 +667,31 @@ def compute_budget_node(state: TripPlanningState) -> dict[str, Any]:
         "current_step": "budget_computed",
         "budget_lines": [line.model_dump(mode="json") for line in all_budget_lines],
         "budget_summary": summary.model_dump(mode="json"),
+    }
+
+
+async def synthesize_agentic_itinerary_node(state: TripPlanningState) -> dict[str, Any]:
+    """Synthesizes a grounded day-by-day itinerary with Gemini."""
+    synthesizer = state.get("_itinerary_synthesizer") or GeminiItinerarySynthesizer()
+    diagnostics = list(state.get("provider_diagnostics", []))
+
+    itinerary, diag = await synthesizer.synthesize(
+        brief=state["brief"],
+        schedule=state.get("optimized_schedule", {}),
+        flights=state.get("flight_options", []),
+        hotels=state.get("hotel_options", []),
+        budget_summary=state.get("budget_summary", {}),
+        provider_diagnostics=diagnostics,
+        trains=state.get("train_options", []),
+        fuel_price=state.get("fuel_price_quote"),
+        media_context=state.get("media_context"),
+    )
+    diagnostics.append(diag.model_dump(mode="json"))
+
+    return {
+        "current_step": "agentic_itinerary_synthesized",
+        "agentic_itinerary": itinerary.model_dump(mode="json") if itinerary else None,
+        "provider_diagnostics": diagnostics,
     }
 
 
@@ -216,6 +703,12 @@ def synthesize_proposal_node(state: TripPlanningState) -> dict[str, Any]:
         "schedule": state.get("optimized_schedule"),
         "budget_summary": state.get("budget_summary"),
         "budget_lines": state.get("budget_lines"),
+        "flights": state.get("flight_options", []),
+        "trains": state.get("train_options", []),
+        "hotels": state.get("hotel_options", []),
+        "fuel_price": state.get("fuel_price_quote"),
+        "agentic_itinerary": state.get("agentic_itinerary"),
+        "provider_diagnostics": state.get("provider_diagnostics", []),
         "generated_at": datetime.now(UTC).isoformat(),
         "status": "ready_for_approval",
     }
@@ -364,6 +857,46 @@ _UNAVAILABLE_EXCERPT_PATTERNS: list[re.Pattern[str]] = [
 ]
 
 
+def _destination_name_variants(dest_name: str) -> list[str]:
+    """Return canonical destination name and parenthesized/comma-separated aliases."""
+    clean = dest_name.strip()
+    if not clean:
+        return []
+    candidates: list[str] = [clean]
+    for inner in re.findall(r"\(([^)]+)\)", clean):
+        inner_clean = inner.strip()
+        if len(inner_clean) >= 3:
+            candidates.append(inner_clean)
+    base = re.sub(r"\s*\([^)]*\)", "", clean).strip()
+    if len(base) >= 3:
+        candidates.append(base)
+    if "," in base:
+        primary = base.split(",", 1)[0].strip()
+        if len(primary) >= 3:
+            candidates.append(primary)
+    seen: set[str] = set()
+    unique: list[str] = []
+    for item in candidates:
+        key = item.lower()
+        if key not in seen:
+            seen.add(key)
+            unique.append(item)
+    return unique
+
+
+def _matches_destination_text(text: str, dest_name: str) -> bool:
+    """Return True if any destination variant appears as a standalone token in text."""
+    for variant in _destination_name_variants(dest_name):
+        if re.search(rf"(?<!\w){re.escape(variant)}(?!\w)", text, re.IGNORECASE):
+            return True
+    return False
+
+
+def _is_placeholder_destination_coords(lat: Any, lng: Any, confidence: Any) -> bool:
+    """Return True when destination coordinates are an unverified frontend fallback placeholder."""
+    return is_placeholder_coordinates(lat, lng, confidence)
+
+
 def _extract_coordinates_from_obs(obs: Any, artifact_ref: Any) -> tuple[float | None, float | None]:
     """Extracts raw coordinates from observation artifact_ref or fields and validates them as floats."""
     obs_lat_raw: Any = None
@@ -423,6 +956,8 @@ def _extract_coordinates_from_obs(obs: Any, artifact_ref: Any) -> tuple[float | 
 
     if not (-90.0 <= lat_f <= 90.0 and -180.0 <= lng_f <= 180.0):
         return None, None
+    if is_placeholder_coordinates(lat_f, lng_f):
+        return None, None
 
     return lat_f, lng_f
 
@@ -481,7 +1016,8 @@ def _is_valid_source_evidence_for_destination(
         return False
 
     # 3. Reject destination-name-only text
-    if clean_excerpt.lower() == clean_dest.lower():
+    variants = _destination_name_variants(clean_dest)
+    if clean_excerpt.lower() in {v.lower() for v in variants}:
         return False
 
     # 4. Reject negative or unavailable content
@@ -494,8 +1030,7 @@ def _is_valid_source_evidence_for_destination(
             return False
 
     # 5. Destination name must appear as a word token in excerpt or structured metadata
-    dest_pattern = re.compile(rf"\b{re.escape(clean_dest)}\b", re.IGNORECASE)
-    has_dest_in_excerpt = bool(dest_pattern.search(clean_excerpt))
+    has_dest_in_excerpt = _matches_destination_text(clean_excerpt, clean_dest)
 
     has_dest_in_meta = False
     if isinstance(artifact_ref, dict):
@@ -504,7 +1039,7 @@ def _is_valid_source_evidence_for_destination(
             for k, v in artifact_ref.items()
             if k not in ("browser_reason", "html_snippet", "raw_html")
         )
-        if dest_pattern.search(meta_str):
+        if _matches_destination_text(meta_str, clean_dest):
             has_dest_in_meta = True
 
     if not has_dest_in_excerpt and not has_dest_in_meta:
@@ -636,34 +1171,60 @@ async def route_evidence_decision_node(
         if isinstance(d, dict):
             name = d.get("name")
             if name and str(name).strip():
+                raw_lat = d.get("latitude")
+                raw_lng = d.get("longitude")
+                is_placeholder = _is_placeholder_destination_coords(
+                    raw_lat, raw_lng, d.get("confidence")
+                )
                 destinations_info.append({
                     "name": str(name).strip(),
-                    "lat": d.get("latitude"),
-                    "lng": d.get("longitude"),
+                    "lat": None if is_placeholder else raw_lat,
+                    "lng": None if is_placeholder else raw_lng,
+                    "needs_coords": is_placeholder,
                 })
         elif hasattr(d, "name") and d.name:
+            raw_lat = getattr(d, "latitude", None)
+            raw_lng = getattr(d, "longitude", None)
+            is_placeholder = _is_placeholder_destination_coords(
+                raw_lat, raw_lng, getattr(d, "confidence", None)
+            )
             destinations_info.append({
                 "name": str(d.name).strip(),
-                "lat": getattr(d, "latitude", None),
-                "lng": getattr(d, "longitude", None),
+                "lat": None if is_placeholder else raw_lat,
+                "lng": None if is_placeholder else raw_lng,
+                "needs_coords": is_placeholder,
             })
 
     if not destinations_info and primary_destination:
-        destinations_info.append({"name": primary_destination.strip(), "lat": None, "lng": None})
+        destinations_info.append(
+            {"name": primary_destination.strip(), "lat": None, "lng": None, "needs_coords": True}
+        )
 
     if not destinations_info:
         for p in discovered_places:
             if isinstance(p, dict) and p.get("name"):
+                raw_lat = p.get("lat") or p.get("latitude")
+                raw_lng = p.get("lng") or p.get("longitude")
+                is_placeholder = _is_placeholder_destination_coords(
+                    raw_lat, raw_lng, p.get("confidence")
+                )
                 destinations_info.append({
                     "name": str(p["name"]).strip(),
-                    "lat": p.get("lat") or p.get("latitude"),
-                    "lng": p.get("lng") or p.get("longitude"),
+                    "lat": None if is_placeholder else raw_lat,
+                    "lng": None if is_placeholder else raw_lng,
+                    "needs_coords": is_placeholder,
                 })
             elif hasattr(p, "name") and p.name:
+                raw_lat = getattr(p, "lat", None) or getattr(p, "latitude", None)
+                raw_lng = getattr(p, "lng", None) or getattr(p, "longitude", None)
+                is_placeholder = _is_placeholder_destination_coords(
+                    raw_lat, raw_lng, getattr(p, "confidence", None)
+                )
                 destinations_info.append({
                     "name": str(p.name).strip(),
-                    "lat": getattr(p, "lat", None) or getattr(p, "latitude", None),
-                    "lng": getattr(p, "lng", None) or getattr(p, "longitude", None),
+                    "lat": None if is_placeholder else raw_lat,
+                    "lng": None if is_placeholder else raw_lng,
+                    "needs_coords": is_placeholder,
                 })
 
     # 3. Check evidence prerequisites via fail-closed authoritative validation
@@ -725,6 +1286,7 @@ async def route_evidence_decision_node(
 
     valid_persisted_count = 0
     validated_evidence_satisfied = False
+    resolved_dest_coords: dict[str, tuple[float, float]] = {}
 
     if db_queried:
         matched_destinations: set[str] = set()
@@ -735,6 +1297,13 @@ async def route_evidence_decision_node(
                 ):
                     matched_destinations.add(dest["name"])
                     valid_persisted_count += 1
+                    if dest["name"] not in resolved_dest_coords:
+                        art = getattr(row, "artifact_ref", None) or (
+                            row.get("artifact_ref") if isinstance(row, dict) else {}
+                        )
+                        obs_lat, obs_lng = _extract_coordinates_from_obs(row, art)
+                        if obs_lat is not None and obs_lng is not None:
+                            resolved_dest_coords[dest["name"]] = (obs_lat, obs_lng)
 
         if destinations_info:
             validated_evidence_satisfied = len(matched_destinations) == len(destinations_info)
@@ -755,6 +1324,15 @@ async def route_evidence_decision_node(
                             ):
                                 offline_matched.add(dest["name"])
                                 valid_persisted_count += 1
+                                if dest["name"] not in resolved_dest_coords:
+                                    art = (
+                                        obs.get("artifact_ref")
+                                        if isinstance(obs, dict)
+                                        else getattr(obs, "artifact_ref", {})
+                                    )
+                                    obs_lat, obs_lng = _extract_coordinates_from_obs(obs, art)
+                                    if obs_lat is not None and obs_lng is not None:
+                                        resolved_dest_coords[dest["name"]] = (obs_lat, obs_lng)
 
         if destinations_info:
             validated_evidence_satisfied = len(offline_matched) == len(destinations_info) and valid_persisted_count > 0
@@ -842,6 +1420,17 @@ async def route_evidence_decision_node(
     )
 
     if len(eligible_choices) == 0:
+        if static_search_completed:
+            unresolved_dests = [
+                d["name"]
+                for d in destinations_info
+                if d.get("needs_coords") and d["name"] not in resolved_dest_coords
+            ]
+            if unresolved_dests:
+                raise UnresolvedLocationError(
+                    "Unresolved location coordinates: could not resolve verified coordinates for "
+                    f"destination(s): {', '.join(unresolved_dests)}."
+                )
         envelope = LayaPolicyValidator.handle_zero_choices(
             decision_req,
             required_evidence_satisfied=required_evidence_satisfied,
@@ -960,21 +1549,28 @@ async def route_evidence_decision_node(
     # 8. Action enactment
     if envelope.allowed_choice == DecisionAction.DISPATCH_EVIDENCE_SEARCH:
         dest_hash = hashlib.sha256(dest_name.encode("utf-8")).hexdigest()
+        dest_names = [d["name"] for d in destinations_info if d.get("name")] or [dest_name]
+        queries = [
+            f"{dest_name} attractions activities",
+            f"{dest_name} lodging hotels",
+        ]
+        for extra_dest in dest_names[1:]:
+            queries.append(f"{extra_dest} attractions activities")
+        tool_call_budget = max(5, len(dest_names) * 3)
+        cost_budget_minor = max(500, len(dest_names) * 150)
         search_task = {
             "worker": "EVIDENCE",
             "action": "collect",
             "payload": {
-                "queries": [
-                    f"{dest_name} attractions activities",
-                    f"{dest_name} lodging hotels",
-                ],
+                "queries": queries,
                 "budget": {
                     "cost_per_call_minor": 50,
                     "currency": "INR",
-                    "remaining_tool_calls": 5,
-                    "remaining_cost_minor": 500,
+                    "remaining_tool_calls": tool_call_budget,
+                    "remaining_cost_minor": cost_budget_minor,
                 },
                 "destination": dest_name,
+                "destinations": dest_names,
                 "origin": brief.get("origin_name", ""),
                 "categories": ["attractions", "lodging", "transit"],
             },
@@ -998,12 +1594,51 @@ async def route_evidence_decision_node(
         }
 
     else:
-        return {
+        unresolved_after_hydration = [
+            d["name"]
+            for d in destinations_info
+            if d.get("needs_coords") and d["name"] not in resolved_dest_coords
+        ]
+        if unresolved_after_hydration:
+            raise UnresolvedLocationError(
+                "Unresolved location coordinates: could not resolve verified coordinates for "
+                f"destination(s): {', '.join(unresolved_after_hydration)}."
+            )
+        eval_update: dict[str, Any] = {
             "pending_tasks": [],
             "current_step": "deterministic_evaluation_routed",
             "evidence_routing_action": DecisionAction.PROCEED_DETERMINISTIC_EVALUATION.value,
             "laya_decisions": updated_decisions,
         }
+        needs_hydration = {
+            d["name"]: resolved_dest_coords[d["name"]]
+            for d in destinations_info
+            if d.get("needs_coords") and d["name"] in resolved_dest_coords
+        }
+        if needs_hydration:
+            updated_places = []
+            for place in discovered_places:
+                if isinstance(place, dict) and place.get("name") in needs_hydration:
+                    new_lat, new_lng = needs_hydration[place["name"]]
+                    updated_places.append(
+                        {**place, "lat": new_lat, "lng": new_lng, "confidence": 0.9}
+                    )
+                else:
+                    updated_places.append(place)
+            eval_update["discovered_places"] = updated_places
+
+            if isinstance(brief, dict) and isinstance(brief.get("destinations"), list):
+                updated_brief_dests = []
+                for bd in brief["destinations"]:
+                    if isinstance(bd, dict) and str(bd.get("name", "")).strip() in needs_hydration:
+                        new_lat, new_lng = needs_hydration[str(bd["name"]).strip()]
+                        updated_brief_dests.append(
+                            {**bd, "latitude": new_lat, "longitude": new_lng, "confidence": 0.9}
+                        )
+                    else:
+                        updated_brief_dests.append(bd)
+                eval_update["brief"] = {**brief, "destinations": updated_brief_dests}
+        return eval_update
 
 
 def await_evidence_results_node(state: TripPlanningState) -> dict[str, Any]:
@@ -1043,7 +1678,9 @@ def build_trip_planning_graph() -> StateGraph[TripPlanningState, Any, Any, Any]:
     graph.add_node(TripPlanningNode.AWAIT_EVIDENCE_RESULTS, await_evidence_results_node)
     graph.add_node(TripPlanningNode.ESCALATE_DYNAMIC_EVIDENCE, escalate_dynamic_evidence_node)
     graph.add_node(TripPlanningNode.SOLVE_SCHEDULE, solve_schedule_node)
+    graph.add_node(TripPlanningNode.FETCH_TRAVEL_OFFERS, fetch_travel_offers_node)
     graph.add_node(TripPlanningNode.COMPUTE_BUDGET, compute_budget_node)
+    graph.add_node(TripPlanningNode.SYNTHESIZE_AGENTIC_ITINERARY, synthesize_agentic_itinerary_node)
     graph.add_node(TripPlanningNode.SYNTHESIZE_PROPOSAL, synthesize_proposal_node)
 
     graph.add_edge(START, TripPlanningNode.PARSE_BRIEF)
@@ -1067,8 +1704,10 @@ def build_trip_planning_graph() -> StateGraph[TripPlanningState, Any, Any, Any]:
         },
     )
     graph.add_edge(TripPlanningNode.AWAIT_EVIDENCE_RESULTS, TripPlanningNode.ROUTE_EVIDENCE_DECISION)
-    graph.add_edge(TripPlanningNode.SOLVE_SCHEDULE, TripPlanningNode.COMPUTE_BUDGET)
-    graph.add_edge(TripPlanningNode.COMPUTE_BUDGET, TripPlanningNode.SYNTHESIZE_PROPOSAL)
+    graph.add_edge(TripPlanningNode.SOLVE_SCHEDULE, TripPlanningNode.FETCH_TRAVEL_OFFERS)
+    graph.add_edge(TripPlanningNode.FETCH_TRAVEL_OFFERS, TripPlanningNode.COMPUTE_BUDGET)
+    graph.add_edge(TripPlanningNode.COMPUTE_BUDGET, TripPlanningNode.SYNTHESIZE_AGENTIC_ITINERARY)
+    graph.add_edge(TripPlanningNode.SYNTHESIZE_AGENTIC_ITINERARY, TripPlanningNode.SYNTHESIZE_PROPOSAL)
     graph.add_edge(TripPlanningNode.SYNTHESIZE_PROPOSAL, END)
 
     return graph

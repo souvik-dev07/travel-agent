@@ -19,6 +19,7 @@ from httpx import ASGITransport, AsyncClient
 from config.db import get_session
 from functions.api.app import app
 from functions.api.service import build_api_composition_workflow
+from functions.optimizer.solver import OptimizedRoute
 from middleware.auth import AuthenticatedUser, get_current_user
 from middleware.rate_limit import public_request_rate_limiter
 
@@ -116,7 +117,9 @@ async def test_route_only_public_api_e2e_lifecycle(monkeypatch: pytest.MonkeyPat
         assert "route" in product_outputs
         route_data = product_outputs["route"]
         assert route_data["validation_status"] == "VALID"
-        optimized_route = route_data["optimized_route"]
+        raw_route = route_data["optimized_route"]
+        assert isinstance(raw_route, dict)
+        optimized_route = OptimizedRoute.model_validate(raw_route)
 
         # Step 4: Verify parking, walking, and return-home behavior
         stops = optimized_route.stops
@@ -267,11 +270,15 @@ async def test_changed_road_condition_reroute_recalculates_itinerary(
         # 1. Run baseline route through API composition workflow
         workflow = build_api_composition_workflow()
         direct_res = await workflow.ainvoke({"request": direct_payload})
-        direct_route = direct_res["product_outputs"]["route"]["optimized_route"]
+        raw_direct = direct_res["product_outputs"]["route"]["optimized_route"]
+        assert isinstance(raw_direct, dict)
+        direct_route = OptimizedRoute.model_validate(raw_direct)
 
         # 2. Run changed-road route through API composition workflow
         rerouted_res = await workflow.ainvoke({"request": rerouted_payload})
-        rerouted_route = rerouted_res["product_outputs"]["route"]["optimized_route"]
+        raw_rerouted = rerouted_res["product_outputs"]["route"]["optimized_route"]
+        assert isinstance(raw_rerouted, dict)
+        rerouted_route = OptimizedRoute.model_validate(raw_rerouted)
 
         # 3. Confirm recalculation according to OpenStreetMap/OSRM
         assert direct_route.routing_provider == "osrm"

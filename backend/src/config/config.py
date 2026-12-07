@@ -84,6 +84,109 @@ class Settings(BaseSettings):
         default="https://serpapi.com",
         description="Base URL for SerpAPI requests",
     )
+    OPENFUEL_PRICES_URL: str = Field(
+        default="https://raw.githubusercontent.com/SHN2004/OpenFuel/main/prices.json",
+        description="JSON feed URL for daily Indian petrol/diesel fuel prices (OpenFuel)",
+    )
+    IRCTC_API_KEY: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("IRCTC_API_KEY", "IRCTC_DEV_API_KEY"),
+        description="API key for irctc.dev Indian Railways API",
+    )
+    IRCTC_API_BASE_URL: str = Field(
+        default="https://api.irctc.dev",
+        validation_alias=AliasChoices("IRCTC_API_BASE_URL", "IRCTC_BASE_URL"),
+        description="Base URL for irctc.dev REST API",
+    )
+    AVIATIONSTACK_API_KEY: str | None = Field(
+        default=None,
+        description="API key for Aviationstack flight schedules",
+    )
+    AVIATIONSTACK_BASE_URL: str = Field(
+        default="https://api.aviationstack.com/v1",
+        description="Base URL for Aviationstack API (use http://api.aviationstack.com/v1 on free tier)",
+    )
+    GEMINI_API_KEY: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("GEMINI_API_KEY", "GOOGLE_API_KEY"),
+        description="API key for Google Gemini",
+    )
+    GEMINI_MODEL: str = Field(
+        default="auto",
+        description="Gemini model name ('auto' or preferred model) for agentic itinerary synthesis",
+    )
+
+    @field_validator("GEMINI_MODEL", mode="before")
+    @classmethod
+    def normalize_gemini_model_name(cls, v: Any) -> str:
+        raw = str(v).strip() if v is not None else ""
+        if not raw:
+            return "auto"
+        return raw.lower().replace("_", "-")
+    GEMINI_TIMEOUT_SECONDS: float = Field(
+        default=45.0,
+        ge=5.0,
+        le=180.0,
+        description="Timeout in seconds for Gemini synthesis calls",
+    )
+    GEMINI_FALLBACK_MODELS: list[str] = Field(
+        default=[
+            "gemini-flash-latest",
+            "gemini-flash-lite-latest",
+            "gemini-2.5-flash",
+            "gemini-2.5-flash-lite",
+            "gemini-3.1-flash-lite",
+            "gemini-3.5-flash",
+            "gemini-3.5-flash-lite",
+            "gemini-3.6-flash",
+            "gemini-3.7-flash",
+            "gemini-3.8-flash",
+        ],
+        description="Ordered free-tier Gemini models to try automatically on 503/429/404",
+    )
+    OPENROUTER_API_KEY: str | None = Field(
+        default=None,
+        description="Optional OpenRouter API key for auto-model itinerary synthesis",
+    )
+    OPENROUTER_MODEL: str = Field(
+        default="openrouter/free",
+        description="OpenRouter router or model ID (e.g. openrouter/free or auto)",
+    )
+
+    @field_validator("OPENROUTER_MODEL", mode="before")
+    @classmethod
+    def normalize_openrouter_model_name(cls, v: Any) -> str:
+        raw = str(v).strip() if v is not None else ""
+        if not raw or raw.lower() == "auto":
+            return "openrouter/free"
+        return raw
+    OPENROUTER_BASE_URL: str = Field(
+        default="https://openrouter.ai/api/v1",
+        description="Base URL for OpenRouter OpenAI-compatible API",
+    )
+    NVIDIA_NIM_API_KEY: str | None = Field(
+        default=None,
+        description="Optional NVIDIA NIM API key for itinerary synthesis",
+    )
+    NVIDIA_NIM_MODEL: str | None = Field(
+        default=None,
+        description="Optional NVIDIA NIM model ID override; blank or 'auto' discovers available models",
+    )
+
+    @field_validator("NVIDIA_NIM_MODEL", mode="before")
+    @classmethod
+    def normalize_nvidia_nim_model_name(cls, v: Any) -> str | None:
+        raw = str(v).strip() if v is not None else ""
+        return raw if raw and raw.lower() != "auto" else None
+
+    NVIDIA_NIM_BASE_URL: str = Field(
+        default="https://integrate.api.nvidia.com/v1",
+        description="Base URL for NVIDIA NIM OpenAI-compatible API",
+    )
+    ENABLE_LOCAL_OUTBOX_RUNNER: bool = Field(
+        default=False,
+        description="Run local in-process outbox event worker when ENVIRONMENT=local",
+    )
     HTTP_REQUEST_TIMEOUT_SECONDS: int = Field(
         default=20,
         description="Request timeout in seconds for external HTTP fetches",
@@ -97,13 +200,18 @@ class Settings(BaseSettings):
         description="Exact hostnames permitted for direct media downloads",
     )
     MEDIA_DOWNLOAD_TIMEOUT_SECONDS: int = Field(default=20, ge=1, le=120)
-    MEDIA_ANALYSIS_PROVIDER: Literal["mock", "aws"] = "mock"
+    MEDIA_ANALYSIS_PROVIDER: Literal["mock", "free", "aws"] = "mock"
     MEDIA_GEOCODER_PROVIDER: Literal["none", "nominatim"] = "none"
     AWS_MEDIA_BUCKET: str | None = None
     MEDIA_TRANSCRIBE_TIMEOUT_SECONDS: int = Field(default=300, ge=10, le=1800)
     MEDIA_TRANSCRIBE_POLL_INTERVAL_SECONDS: float = Field(default=2.0, ge=0.1, le=60.0)
     ROUTING_PROVIDER: Literal["osrm", "google"] = "osrm"
     OSRM_BASE_URL: str = "https://router.project-osrm.org"
+    OSRM_API_KEY: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("OSRM_API_KEY", "OSRMROUTE_API_KEY"),
+        description="Bearer API key for managed OSRM routing (e.g. osrmroute.com)",
+    )
     GOOGLE_MAPS_API_KEY: str | None = None
     GOOGLE_MAPS_MATRIX_URL: str = (
         "https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix"
@@ -114,6 +222,31 @@ class Settings(BaseSettings):
     NOMINATIM_BASE_URL: str = "https://nominatim.openstreetmap.org"
     NOMINATIM_USER_AGENT: str | None = None
     NOMINATIM_MIN_INTERVAL_SECONDS: float = Field(default=1.0, ge=1.0)
+    NOMINATIM_COUNTRY_CODES: str = Field(
+        default="in",
+        description=(
+            "Comma-separated ISO 3166-1 alpha-2 country codes for Nominatim search; "
+            "empty string omits country filter"
+        ),
+    )
+    TRANSCRIPT_API_KEY: str | None = Field(
+        default=None,
+        description=(
+            "Optional TranscriptAPI Bearer key used only as fallback when free YouTube captions fail"
+        ),
+    )
+    TRANSCRIPT_API_BASE_URL: str = Field(
+        default="https://transcriptapi.com",
+        description="HTTPS base URL for TranscriptAPI v2 YouTube fallback",
+    )
+
+    @field_validator("NOMINATIM_COUNTRY_CODES", mode="before")
+    @classmethod
+    def normalize_nominatim_country_codes(cls, v: Any) -> str:
+        if v is None:
+            return ""
+        parts = [part.strip().lower() for part in str(v).split(",") if part.strip()]
+        return ",".join(parts)
 
     # Browser Escalation Worker
     BROWSER_WORKER_QUEUE_URL: str | None = Field(
@@ -188,10 +321,19 @@ class Settings(BaseSettings):
             )
         if self.LOCAL_AUTH_BYPASS and self.ENVIRONMENT != "local":
             raise ValueError("LOCAL_AUTH_BYPASS is only allowed when ENVIRONMENT=local")
+        if self.ENABLE_LOCAL_OUTBOX_RUNNER and self.ENVIRONMENT != "local":
+            raise ValueError("ENABLE_LOCAL_OUTBOX_RUNNER is only allowed when ENVIRONMENT=local")
         if self.ENVIRONMENT == "production":
             missing: list[str] = []
             if self.ROUTING_PROVIDER == "google" and not self.GOOGLE_MAPS_API_KEY:
                 missing.append("GOOGLE_MAPS_API_KEY")
+            if self.ROUTING_PROVIDER == "osrm":
+                if "osrmroute.com" in self.OSRM_BASE_URL and not self.OSRM_API_KEY:
+                    missing.append("OSRM_API_KEY")
+                elif "router.project-osrm.org" in self.OSRM_BASE_URL and not self.OSRM_API_KEY:
+                    missing.append(
+                        "OSRM_API_KEY or dedicated OSRM_BASE_URL (or ROUTING_PROVIDER=google)"
+                    )
             if not self.MEDIA_ALLOWED_HOSTS:
                 missing.append("MEDIA_ALLOWED_HOSTS")
             if self.MEDIA_ANALYSIS_PROVIDER != "aws":

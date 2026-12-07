@@ -74,6 +74,155 @@ class CancelJobResponse(BaseModel):
     cancelled: bool
 
 
+def _as_mapping(value: Any) -> dict[str, Any]:
+    """Convert a Pydantic model or mapping into a shallow dict, or return empty dict."""
+    if hasattr(value, "model_dump"):
+        dumped = value.model_dump(mode="json")
+        return dumped if isinstance(dumped, dict) else {}
+    if isinstance(value, dict):
+        return dict(value)
+    return {}
+
+
+def _sanitize_media_candidate(raw: Any) -> dict[str, Any] | None:
+    """Extract client-safe fields from a LocationCandidate dict or model."""
+    data = _as_mapping(raw)
+    name = data.get("name")
+    if not isinstance(name, str) or not name.strip():
+        return None
+    matched_clues = [
+        str(clue) for clue in data.get("matched_clues", []) if isinstance(clue, str) and clue.strip()
+    ]
+    return {
+        "candidate_id": str(data["candidate_id"]) if data.get("candidate_id") else None,
+        "name": name,
+        "locality": data.get("locality"),
+        "state": data.get("state"),
+        "country": data.get("country") or "India",
+        "latitude": data.get("latitude"),
+        "longitude": data.get("longitude"),
+        "confidence": float(data.get("confidence", 0.0) or 0.0),
+        "match_type": data.get("match_type") or "fused",
+        "matched_clues": matched_clues,
+        "explanation": str(data.get("explanation") or ""),
+    }
+
+
+def _sanitize_verified_place(raw: Any) -> dict[str, Any] | None:
+    """Extract client-safe fields from a VerifiedPlace dict or model."""
+    data = _as_mapping(raw)
+    primary_name = data.get("primary_name")
+    if not isinstance(primary_name, str) or not primary_name.strip():
+        return None
+    corroborating = [
+        str(clue)
+        for clue in data.get("corroborating_evidence", [])
+        if isinstance(clue, str) and clue.strip()
+    ]
+    return {
+        "primary_name": primary_name,
+        "locality": data.get("locality") or "India",
+        "latitude": data.get("latitude"),
+        "longitude": data.get("longitude"),
+        "confidence": float(data.get("confidence", 0.0) or 0.0),
+        "verification_status": str(data.get("verification_status") or "verified"),
+        "corroborating_evidence": corroborating,
+    }
+
+
+def _extract_media_result(media_output: Any) -> dict[str, Any] | None:
+    """Build client-safe media discovery payload without exposing raw private transcripts."""
+    if not isinstance(media_output, dict) or not media_output:
+        return None
+
+    verified_places = [
+        item
+        for raw in media_output.get("verified_places", [])
+        if (item := _sanitize_verified_place(raw)) is not None
+    ]
+
+    location_graph = _as_mapping(media_output.get("location_graph"))
+    candidates = [
+        item
+        for raw in location_graph.get("candidates", [])
+        if (item := _sanitize_media_candidate(raw)) is not None
+    ]
+    ambiguous_locations = [
+        item
+        for raw in location_graph.get("ambiguous_locations", [])
+        if (item := _sanitize_media_candidate(raw)) is not None
+    ]
+    inaccessible_locations = [
+        item
+        for raw in location_graph.get("inaccessible_locations", [])
+        if (item := _sanitize_media_candidate(raw)) is not None
+    ]
+
+    analyzed = _as_mapping(media_output.get("analyzed"))
+    raw_uncertainty = _as_mapping(analyzed.get("uncertainty"))
+    uncertainty_flags = {
+        "asr_low_confidence": bool(raw_uncertainty.get("asr_low_confidence", False)),
+        "ocr_sparse": bool(raw_uncertainty.get("ocr_sparse", False)),
+        "visual_ambiguous": bool(raw_uncertainty.get("visual_ambiguous", False)),
+        "duration_mismatch": bool(raw_uncertainty.get("duration_mismatch", False)),
+    }
+
+    planning_state = media_output.get("planning_state")
+    planning_reason = media_output.get("planning_reason")
+    planning_message = media_output.get("planning_message")
+    resolved_destination_source = media_output.get("resolved_destination_source")
+
+    if planning_state == "needs_destination_selection" and isinstance(planning_message, str) and planning_message.strip():
+        discovery_status = "ambiguous" if (ambiguous_locations or candidates) else "insufficient_evidence"
+        summary = planning_message.strip()
+    elif verified_places:
+        discovery_status = "verified"
+        summary = (
+            f"{len(verified_places)} verified "
+            f"location{'s' if len(verified_places) != 1 else ''} found."
+        )
+    elif ambiguous_locations:
+        discovery_status = "ambiguous"
+        summary = (
+            f"{len(ambiguous_locations)} ambiguous location "
+            f"candidate{'s' if len(ambiguous_locations) != 1 else ''} found; "
+            "more evidence is needed to verify."
+        )
+    elif candidates:
+        discovery_status = "insufficient_evidence"
+        summary = (
+            f"Captions produced {len(candidates)} candidate "
+            f"location{'s' if len(candidates) != 1 else ''}, "
+            "but evidence was insufficient to independently verify them."
+        )
+    elif inaccessible_locations:
+        discovery_status = "inaccessible"
+        summary = "Detected locations appear inaccessible or outside supported verification bounds."
+    else:
+        discovery_status = "insufficient_evidence"
+        summary = "No verifiable location clues were extracted from the linked media."
+
+    extracted_media: dict[str, Any] = {
+        "status": discovery_status,
+        "summary": summary,
+        "source_url": media_output.get("url") if isinstance(media_output.get("url"), str) else None,
+        "verified_places": verified_places,
+        "candidates": candidates,
+        "ambiguous_locations": ambiguous_locations,
+        "inaccessible_locations": inaccessible_locations,
+        "uncertainty_flags": uncertainty_flags,
+    }
+    if isinstance(planning_state, str) and planning_state:
+        extracted_media["planning_state"] = planning_state
+    if isinstance(planning_reason, str) and planning_reason:
+        extracted_media["planning_reason"] = planning_reason
+    if isinstance(planning_message, str) and planning_message:
+        extracted_media["planning_message"] = planning_message
+    if isinstance(resolved_destination_source, str) and resolved_destination_source:
+        extracted_media["resolved_destination_source"] = resolved_destination_source
+    return extracted_media
+
+
 def _extract_trip_plan(state: Any) -> dict[str, Any] | None:
     values = getattr(state, "values", {})
     direct_proposal = values.get("proposal") if isinstance(values, dict) else None
@@ -97,7 +246,33 @@ def _extract_trip_plan(state: Any) -> dict[str, Any] | None:
             result["route"] = optimized_route.model_dump(mode="json")
         elif isinstance(optimized_route, dict):
             result["route"] = optimized_route
+    media = outputs.get("media") if isinstance(outputs, dict) else None
+    media_result = _extract_media_result(media)
+    if media_result is not None:
+        result["media"] = media_result
     return result or None
+
+
+async def _load_active_stage(job_id: uuid.UUID, workflow: str) -> str:
+    default_stage = "analyzing_media" if workflow == "API_COMPOSITION" else "building_itinerary"
+    if workflow != "API_COMPOSITION":
+        return default_stage
+    try:
+        from config.db import get_session_factory
+        from functions.api.service import build_api_composition_workflow
+        from functions.orchestrator.execution.checkpointer import TransactionBoundCheckpointer
+
+        checkpointer = TransactionBoundCheckpointer(session_factory=get_session_factory())
+        graph = build_api_composition_workflow(checkpointer=checkpointer)
+        state = await graph.aget_state({"configurable": {"thread_id": str(job_id)}})
+        values = getattr(state, "values", None)
+        if isinstance(values, dict):
+            stage_val = values.get("current_stage")
+            if isinstance(stage_val, str):
+                return stage_val
+    except Exception:
+        pass
+    return default_stage
 
 
 async def _load_trip_plan(job_id: uuid.UUID, workflow: str) -> dict[str, Any] | None:
@@ -123,9 +298,36 @@ def _safe_failure_message(events: list[Any]) -> str | None:
     safe_prefixes = (
         "This YouTube video has no publicly accessible captions.",
         "This YouTube video has no readable public captions.",
+        "This YouTube video is age-restricted",
+        "This YouTube live stream has not started yet.",
+        "This YouTube video is unavailable.",
         "YouTube captions could not be accessed from this server.",
+        "YouTube oEmbed",
+        "TranscriptAPI authentication failed",
+        "TranscriptAPI credits are exhausted",
+        "TranscriptAPI returned a malformed",
+        "TranscriptAPI request failed",
+        "TranscriptAPI request timed out",
         "Media URL hostname is not on the configured allowlist.",
         "MEDIA_ALLOWED_HOSTS must be configured before media downloads.",
+        "Unresolved location coordinates:",
+        "Nominatim geocoding",
+        "Route optimizer did not produce",
+        "Trip planning workflow did not complete.",
+        "Media discovery could not resolve",
+        "Itinerary synthesis failed",
+        "AWS media analysis ",
+        "AWS_MEDIA_BUCKET is required",
+        "Local free OCR requires ",
+        "Local free ASR requires ",
+        "FFmpeg binary not detected",
+        "FFprobe binary not detected",
+        "FFmpeg extraction failed:",
+        "FFmpeg frame extraction failed:",
+        "Media extraction failed:",
+        "Media duration ",
+        "Media size ",
+        "Staged uploaded media ",
     )
     for event in reversed(events):
         if event.event_type != "EXECUTION_FAILED":
@@ -192,12 +394,53 @@ async def get_job_status(
     is_active = execution.status in ("CREATED", "RUNNING", "WAITING_TASKS", "WAITING_USER")
     retry_after = 5 if is_active else 0
     result_available = execution.status == "SUCCEEDED"
-    result = (
-        await _load_trip_plan(job_id, execution.workflow)
-        if execution.workflow in ("API_COMPOSITION", "TRAVEL")
-        and execution.status in ("SUCCEEDED", "PARTIAL")
-        else None
-    )
+    result: dict[str, Any] | None = None
+    if execution.workflow in ("API_COMPOSITION", "TRAVEL") and execution.status in (
+        "SUCCEEDED",
+        "PARTIAL",
+        "FAILED",
+    ):
+        try:
+            result = await _load_trip_plan(job_id, execution.workflow)
+        except Exception:
+            if execution.status != "FAILED":
+                raise
+            result = None
+
+    if execution.status == "FAILED":
+        progress["stage"] = "failed"
+        if isinstance(result, dict):
+            if "travel_plan" in result:
+                progress["failed_stage"] = "optimizing_route"
+            elif "media" in result:
+                progress["failed_stage"] = "building_itinerary"
+            else:
+                progress["failed_stage"] = "analyzing_media"
+        else:
+            progress["failed_stage"] = (
+                "analyzing_media"
+                if execution.workflow == "API_COMPOSITION"
+                else "building_itinerary"
+            )
+    elif execution.status == "CANCELLED":
+        progress["stage"] = "cancelled"
+    elif execution.status == "SUCCEEDED":
+        progress["stage"] = "ready"
+    elif execution.status == "PARTIAL":
+        media_state = (
+            result.get("media", {}).get("planning_state")
+            if isinstance(result, dict) and isinstance(result.get("media"), dict)
+            else None
+        )
+        progress["stage"] = (
+            "needs_destination_selection"
+            if media_state == "needs_destination_selection"
+            else "partial"
+        )
+    elif execution.workflow == "API_COMPOSITION":
+        progress["stage"] = await _load_active_stage(job_id, execution.workflow)
+    else:
+        progress["stage"] = "building_itinerary"
 
     error_info = None
     if execution.status == "FAILED":

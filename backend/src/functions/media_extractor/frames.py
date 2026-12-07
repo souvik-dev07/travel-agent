@@ -9,6 +9,8 @@ Conforms to Phase 9:
 
 from __future__ import annotations
 
+from typing import Literal
+
 import numpy as np
 from PIL import Image
 
@@ -84,6 +86,7 @@ def process_image_frame(
     file_path: str | None = None,
     s3_key: str | None = None,
     image_bytes: bytes | None = None,
+    frame_source: Literal["video_frame", "still_image", "thumbnail"] = "video_frame",
 ) -> ExtractedFrame:
     """Computes quality and perceptual metrics for a single frame.
 
@@ -111,6 +114,7 @@ def process_image_frame(
         brightness=brightness,
         is_blurry=is_blurry,
         is_duplicate=False,
+        frame_source=frame_source,
         file_path=file_path,
         s3_key=s3_key,
         image_bytes=image_bytes,
@@ -147,6 +151,7 @@ def filter_and_deduplicate_frames(
             brightness=f.brightness,
             is_blurry=f.is_blurry,
             is_duplicate=is_dup,
+            frame_source=f.frame_source,
             file_path=f.file_path,
             s3_key=f.s3_key,
             image_bytes=f.image_bytes,

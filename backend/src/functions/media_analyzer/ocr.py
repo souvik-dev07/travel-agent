@@ -40,24 +40,32 @@ def detect_languages_in_text(text: str) -> list[str]:
     return sorted(list(detected)) if detected else ["en"]
 
 
-def map_ocr_to_clues(observation: OcrObservation) -> list[MediaClue]:
+def map_ocr_to_clues(
+    observation: OcrObservation,
+    *,
+    is_thumbnail: bool = False,
+) -> list[MediaClue]:
     """Converts OCR observations into structured MediaClue objects for the Location Graph.
 
     This allows the clue fusion engine (Phase 11) to weigh visual text (like signboards)
     against spoken audio clues (ASR) and geospatial metadata with standardized confidence scores.
     """
     clues: list[MediaClue] = []
+    clue_type = "thumbnail_ocr" if is_thumbnail else "text_ocr"
+    provenance = "thumbnail_ocr" if is_thumbnail else "frame_ocr"
+    timestamp = None if is_thumbnail else observation.frame_timestamp
 
     # Map word-level OCR details
     for word in observation.words:
         clues.append(
             MediaClue(
-                clue_type="text_ocr",
+                clue_type=clue_type,
                 source_frame_index=observation.frame_index,
-                source_timestamp_seconds=observation.frame_timestamp,
+                source_timestamp_seconds=timestamp,
                 text_content=word.text,
                 confidence=word.confidence,
                 language=word.language,
+                provenance=provenance,
             )
         )
 
@@ -66,12 +74,13 @@ def map_ocr_to_clues(observation: OcrObservation) -> list[MediaClue]:
         if not any(c.text_content == text for c in clues):
             clues.append(
                 MediaClue(
-                    clue_type="text_ocr",
+                    clue_type=clue_type,
                     source_frame_index=observation.frame_index,
-                    source_timestamp_seconds=observation.frame_timestamp,
+                    source_timestamp_seconds=timestamp,
                     text_content=text,
                     confidence=observation.mean_confidence,
                     language=observation.languages[0] if observation.languages else "en",
+                    provenance=provenance,
                 )
             )
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import time
 import uuid
 from types import SimpleNamespace
@@ -11,10 +12,14 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import HTTPException, Request
+from fastapi.testclient import TestClient
 
 from config.config import Settings, settings
+from functions.api.app import create_app
+from functions.api.routes import benchmarks as benchmarks_route
+from functions.api.routes import exports as exports_route
 from middleware import auth
-from middleware.rate_limit import PublicRequestRateLimiter
+from middleware.rate_limit import PublicRequestRateLimiter, public_request_rate_limiter
 
 
 class FakeJwksClient:
@@ -133,3 +138,84 @@ async def test_public_request_rate_limiter_returns_429_after_limit(
     with pytest.raises(HTTPException) as exc_info:
         await limiter(request)
     assert exc_info.value.status_code == 429
+
+
+def test_benchmarks_route_requires_auth_and_blocks_production(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(auth.settings, "LOCAL_AUTH_BYPASS", False)
+    public_request_rate_limiter._requests.clear()
+    app = create_app()
+    client = TestClient(app)
+
+    unauth_resp = client.get("/api/v1/benchmarks")
+    assert unauth_resp.status_code == 401
+
+    app.dependency_overrides[auth.get_current_user] = lambda: auth.AuthenticatedUser(
+        id=uuid.uuid4(),
+        email="tester@example.com",
+        claims={},
+    )
+    monkeypatch.setattr(benchmarks_route.settings, "ENVIRONMENT", "production")
+    prod_resp = client.get("/api/v1/benchmarks")
+    assert prod_resp.status_code == 403
+
+
+def test_support_route_validates_inquiry_type_and_redacts_log_pii(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    public_request_rate_limiter._requests.clear()
+    monkeypatch.setattr(settings, "PUBLIC_RATE_LIMIT_REQUESTS", 10)
+    app = create_app()
+    client = TestClient(app)
+
+    too_long_resp = client.post(
+        "/api/v1/support/inquiries",
+        json={
+            "name": "Ada Lovelace",
+            "email": "ada@example.com",
+            "inquiry_type": "x" * 81,
+            "message": "Testing overly long inquiry type validation.",
+        },
+    )
+    assert too_long_resp.status_code == 422
+
+    with caplog.at_level(logging.INFO, logger="functions.api.routes.support"):
+        ok_resp = client.post(
+            "/api/v1/support/inquiries",
+            json={
+                "name": "Ada Lovelace",
+                "email": "ada@example.com",
+                "inquiry_type": "Custom\r\nHeader",
+                "message": "Interested in booking a bespoke route across Kerala.",
+            },
+        )
+    assert ok_resp.status_code == 201
+    log_text = "\n".join(record.getMessage() for record in caplog.records)
+    assert "Ada Lovelace" not in log_text
+    assert "ada@example.com" not in log_text
+    assert "\r" not in log_text
+    assert "type='Custom  Header'" in log_text
+
+
+def test_exports_routes_require_auth_and_attach_rate_limiter(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(auth.settings, "LOCAL_AUTH_BYPASS", False)
+    public_request_rate_limiter._requests.clear()
+    assert any(dep.dependency is public_request_rate_limiter for dep in exports_route.router.dependencies)
+
+    app = create_app()
+    client = TestClient(app)
+
+    trip_id = uuid.uuid4()
+    artifact_id = uuid.uuid4()
+    assert client.post(f"/api/v1/trips/{trip_id}/exports", json={"trip_version": 1}).status_code == 401
+    assert client.get(f"/api/v1/artifacts/{artifact_id}").status_code == 401
+
+    public_request_rate_limiter._requests.clear()
+    monkeypatch.setattr(settings, "PUBLIC_RATE_LIMIT_REQUESTS", 1)
+    assert client.get(f"/api/v1/artifacts/{artifact_id}").status_code == 401
+    assert client.get(f"/api/v1/artifacts/{artifact_id}").status_code == 429
+    public_request_rate_limiter._requests.clear()

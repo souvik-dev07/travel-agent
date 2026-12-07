@@ -8,14 +8,46 @@ Enforces:
 
 from __future__ import annotations
 
+import math
 import uuid
 from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from contracts.money import Money
+
+PLACEHOLDER_INDIA_LAT = 20.5937
+PLACEHOLDER_INDIA_LNG = 78.9629
+PLACEHOLDER_COORD_EPSILON = 0.001
+
+
+class UnresolvedLocationError(ValueError):
+    """Raised when origin or destination coordinates are missing or placeholder fallbacks."""
+
+
+def is_placeholder_coordinates(lat: Any, lng: Any, confidence: Any = None) -> bool:
+    """Return True when coordinates are missing, unverified (confidence=0), or placeholder centroid."""
+    if confidence is not None:
+        try:
+            if float(confidence) == 0.0:
+                return True
+        except (TypeError, ValueError):
+            pass
+    if lat is None or lng is None:
+        return True
+    try:
+        lat_f = float(lat)
+        lng_f = float(lng)
+    except (TypeError, ValueError, OverflowError):
+        return True
+    if math.isnan(lat_f) or math.isnan(lng_f) or math.isinf(lat_f) or math.isinf(lng_f):
+        return True
+    return (
+        abs(lat_f - PLACEHOLDER_INDIA_LAT) < PLACEHOLDER_COORD_EPSILON
+        and abs(lng_f - PLACEHOLDER_INDIA_LNG) < PLACEHOLDER_COORD_EPSILON
+    )
 
 
 class TripState(StrEnum):
@@ -79,6 +111,15 @@ class TripBrief(BaseModel):
         if start and v < start:
             raise ValueError(f"end_date ({v}) cannot precede start_date ({start})")
         return v
+
+    @model_validator(mode="after")
+    def validate_origin_coordinates(self) -> TripBrief:
+        if is_placeholder_coordinates(self.origin_lat, self.origin_lng):
+            origin_label = self.origin_name.strip() or "Origin"
+            raise ValueError(
+                f"Unresolved location coordinates: origin '{origin_label}' could not be resolved."
+            )
+        return self
 
     @property
     def total_days(self) -> int:

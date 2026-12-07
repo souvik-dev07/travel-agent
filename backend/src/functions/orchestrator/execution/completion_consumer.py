@@ -17,6 +17,7 @@ from functions.orchestrator.execution.reconciliation import (
 from functions.orchestrator.graphs.trip_planner import (
     compile_trip_planning_workflow,
 )
+from functions.orchestrator.graphs.trip_planner.providers import schedule_itinerary_model_warmup
 
 logger = logging.getLogger(__name__)
 
@@ -69,6 +70,7 @@ async def process_batch(
     if not records:
         return []
 
+    warmup_task = schedule_itinerary_model_warmup()
     over_budget: list[dict[str, str]] = []
     processable: list[dict[str, Any]] = []
 
@@ -94,7 +96,15 @@ async def process_batch(
             logger.exception("Error processing record %s: %s", message_id, e)
             return {"itemIdentifier": message_id} if message_id else None
 
-    results = await asyncio.gather(*[_process_one(r) for r in processable])
+    try:
+        results = await asyncio.gather(*[_process_one(r) for r in processable])
+    finally:
+        if warmup_task is not None and not warmup_task.done():
+            warmup_task.cancel()
+            try:
+                await warmup_task
+            except asyncio.CancelledError:
+                pass
     failures = over_budget + [r for r in results if r is not None]
 
     return failures

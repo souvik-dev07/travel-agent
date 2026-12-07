@@ -20,7 +20,7 @@ _CACHE_TTL_SECONDS = 86_400.0
 class NominatimGeocoder:
     """Queries OSM Nominatim without exceeding its public-service request rate."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, transport: httpx.AsyncBaseTransport | None = None) -> None:
         settings = get_settings()
         if not settings.NOMINATIM_USER_AGENT:
             raise RuntimeError(
@@ -31,17 +31,20 @@ class NominatimGeocoder:
         self._base_url = settings.NOMINATIM_BASE_URL.rstrip("/")
         self._user_agent = settings.NOMINATIM_USER_AGENT
         self._min_interval = settings.NOMINATIM_MIN_INTERVAL_SECONDS
+        self._country_codes = settings.NOMINATIM_COUNTRY_CODES
+        self._transport = transport
 
     async def search(self, query: str) -> list[dict[str, Any]]:
         global _LAST_REQUEST_AT
 
         normalized_query = " ".join(query.casefold().split())
-        cached = _RESULT_CACHE.get(normalized_query)
+        cache_key = f"{self._country_codes}|{normalized_query}"
+        cached = _RESULT_CACHE.get(cache_key)
         if cached and cached[0] > time.monotonic():
             return cached[1]
 
         async with _REQUEST_LOCK:
-            cached = _RESULT_CACHE.get(normalized_query)
+            cached = _RESULT_CACHE.get(cache_key)
             if cached and cached[0] > time.monotonic():
                 return cached[1]
             remaining = self._min_interval - (time.monotonic() - _LAST_REQUEST_AT)
@@ -49,21 +52,24 @@ class NominatimGeocoder:
                 await asyncio.sleep(remaining)
 
             _LAST_REQUEST_AT = time.monotonic()
+            params: dict[str, str] = {
+                "q": query,
+                "format": "jsonv2",
+                "addressdetails": "1",
+                "limit": "3",
+            }
+            if self._country_codes:
+                params["countrycodes"] = self._country_codes
             try:
                 async with httpx.AsyncClient(
                     timeout=10,
                     trust_env=False,
+                    transport=self._transport,
                     headers={"User-Agent": self._user_agent},
                 ) as client:
                     response = await client.get(
                         f"{self._base_url}/search",
-                        params={
-                            "q": query,
-                            "format": "jsonv2",
-                            "addressdetails": "1",
-                            "countrycodes": "in",
-                            "limit": "3",
-                        },
+                        params=params,
                     )
                     response.raise_for_status()
                     results = response.json()
@@ -84,7 +90,7 @@ class NominatimGeocoder:
                     _RESULT_CACHE.pop(key, None)
                 if len(_RESULT_CACHE) >= 10_000:
                     _RESULT_CACHE.pop(next(iter(_RESULT_CACHE)))
-            _RESULT_CACHE[normalized_query] = (
+            _RESULT_CACHE[cache_key] = (
                 time.monotonic() + _CACHE_TTL_SECONDS,
                 results,
             )

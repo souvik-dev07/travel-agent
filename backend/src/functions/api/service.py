@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
+from enum import Enum
 from io import BytesIO
 from typing import Any, TypedDict
+from xml.sax.saxutils import escape as _xml_escape
 
 from fastapi import HTTPException, status
 from langgraph.graph import END, START, StateGraph
+from pydantic import BaseModel
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -17,13 +20,20 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from contracts.media import VerifiedPlace
-from contracts.trips import TripBrief
+from contracts.trips import TripBrief, is_placeholder_coordinates
 from functions.api.models import TripModel, TripVersionModel
 from functions.api.schemas import Product
+from functions.media_analyzer.planner_bridge import (
+    build_brief_from_media_seed,
+    resolve_media_trip_destinations,
+    sanitize_media_output_for_checkpoint,
+)
 
 
 class CompositionState(TypedDict, total=False):
     status: str
+    current_stage: str
+    media_planning_state: str
     request: dict[str, Any]
     product_outputs: dict[str, Any]
 
@@ -48,20 +58,28 @@ def validate_composition_request(payload: dict[str, Any]) -> list[Product]:
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="products must be ordered media, travel, then route",
         )
-    if Product.MEDIA in products and not payload.get("media_url"):
+    if Product.MEDIA in products and not (
+        payload.get("media_url") or payload.get("uploaded_media_id")
+    ):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="media_url is required when media is selected",
         )
-    if Product.TRAVEL in products and not payload.get("brief"):
+    if Product.TRAVEL in products and not (
+        payload.get("brief") or (Product.MEDIA in products and payload.get("trip_seed"))
+    ):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="an owned trip with a brief is required when travel is selected",
+            detail="an owned trip brief or trip_seed with media is required when travel is selected",
         )
-    if Product.ROUTE in products and not (payload.get("route_request") or payload.get("brief")):
+    if Product.ROUTE in products and not (
+        payload.get("route_request")
+        or payload.get("brief")
+        or (Product.MEDIA in products and payload.get("trip_seed"))
+    ):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="route_request or a travel brief is required when route is selected",
+            detail="route_request, a travel brief, or trip_seed with media is required when route is selected",
         )
     return products
 
@@ -172,7 +190,14 @@ def _verified_media_places(product_outputs: dict[str, Any]) -> list[dict[str, An
             place_data = place
         else:
             continue
-        if place_data.get("verification_status") == "verified":
+        if (
+            place_data.get("verification_status") == "verified"
+            and not is_placeholder_coordinates(
+                place_data.get("latitude"),
+                place_data.get("longitude"),
+                place_data.get("confidence"),
+            )
+        ):
             verified.append(place_data)
     return verified
 
@@ -195,60 +220,175 @@ def _route_request_from_brief(brief: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _to_json_safe(value: Any) -> Any:
+    """Recursively convert Pydantic models, enums, UUIDs, and datetimes into JSON-safe primitives."""
+    if isinstance(value, BaseModel):
+        return value.model_dump(mode="json")
+    if isinstance(value, dict):
+        return {str(key): _to_json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_to_json_safe(item) for item in value]
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, uuid.UUID):
+        return str(value)
+    if isinstance(value, datetime):
+        return value.isoformat()
+    return value
+
+
 async def _run_media_product(state: CompositionState) -> dict[str, Any]:
     from workflows.media_locations.graph import create_media_location_graph
 
     request = state["request"]
     media_graph = create_media_location_graph()
-    result = await media_graph.ainvoke(
-        {
-            "url": request["media_url"],
-            "extraction_result": None,
-            "caption_observation": None,
-            "analyzed": None,
-            "verified_places": [],
-            "attempt_count": 0,
-        }
+    media_url = request.get("media_url") or (
+        f"upload://{request.get('uploaded_filename') or 'media'}"
     )
+    graph_input: dict[str, Any] = {
+        "url": media_url,
+        "extraction_result": None,
+        "caption_observation": None,
+        "media_metadata": None,
+        "analyzed": None,
+        "verified_places": [],
+        "attempt_count": 0,
+    }
+    if request.get("uploaded_media_id"):
+        graph_input["uploaded_media_id"] = request["uploaded_media_id"]
+    if request.get("uploaded_filename"):
+        graph_input["uploaded_filename"] = request["uploaded_filename"]
+    result = await media_graph.ainvoke(graph_input)
+    sanitized = sanitize_media_output_for_checkpoint(_to_json_safe(result))
+    resolution = resolve_media_trip_destinations(sanitized)
+    sanitized["planning_state"] = resolution.planning_state
+    sanitized["planning_reason"] = resolution.reason
+    sanitized["planning_message"] = resolution.message
+    sanitized["resolved_destination_source"] = resolution.destination_source
+    if resolution.destination_source == "media_inferred" and resolution.selected_stops:
+        sanitized["inferred_stops"] = resolution.selected_stops
+    if resolution.action == "proceed" and resolution.media_context:
+        sanitized["media_context"] = resolution.media_context
+
     outputs = dict(state.get("product_outputs", {}))
-    outputs[Product.MEDIA.value] = result
-    status_value = "RUNNING" if _verified_media_places(outputs) else "PARTIAL"
-    return {"product_outputs": outputs, "status": status_value}
+    outputs[Product.MEDIA.value] = sanitized
+
+    selected = [Product(value) for value in request.get("products", [Product.MEDIA.value])]
+    if Product.TRAVEL in selected:
+        if resolution.action == "proceed":
+            status_value = "RUNNING"
+            stage = "building_itinerary"
+            media_planning_state = "ready"
+        elif isinstance(request.get("brief"), dict):
+            status_value = "RUNNING"
+            stage = "building_itinerary"
+            media_planning_state = "manual_fallback"
+            sanitized["planning_state"] = "manual_fallback"
+        else:
+            status_value = "PARTIAL"
+            stage = "needs_destination_selection"
+            media_planning_state = "needs_destination_selection"
+    else:
+        has_verified = bool(_verified_media_places(outputs))
+        status_value = "RUNNING" if has_verified else "PARTIAL"
+        stage = "ready" if has_verified else "needs_destination_selection"
+        media_planning_state = resolution.planning_state
+
+    return {
+        "product_outputs": outputs,
+        "status": status_value,
+        "current_stage": stage,
+        "media_planning_state": media_planning_state,
+    }
 
 
 async def _run_travel_product(state: CompositionState) -> dict[str, Any]:
     from functions.orchestrator.graphs.trip_planner.graph import trip_planning_workflow
 
     request = state["request"]
-    brief_data = request.get("brief")
-    if not isinstance(brief_data, dict):
-        raise RuntimeError("Trip brief is required for travel planning.")
+    outputs = dict(state.get("product_outputs", {}))
+    brief_data: dict[str, Any] | None = (
+        request.get("brief") if isinstance(request.get("brief"), dict) else None
+    )
     end_node_index = None
-    if Product.MEDIA.value in state.get("product_outputs", {}):
-        verified_places = _verified_media_places(state["product_outputs"])
-        brief_data = _merge_verified_places(brief_data, state["product_outputs"])
-        if verified_places:
+    destination_source = "trip_brief"
+    media_context: dict[str, Any] | None = None
+
+    if Product.MEDIA.value in outputs:
+        media_output = outputs[Product.MEDIA.value]
+        resolution = resolve_media_trip_destinations(
+            media_output if isinstance(media_output, dict) else {}
+        )
+        if brief_data is not None:
+            verified_places = _verified_media_places(outputs)
+            if verified_places:
+                brief_data = _merge_verified_places(brief_data, outputs)
+                end_node_index = len(brief_data["destinations"])
+                destination_source = "verified_media"
+                media_context = resolution.media_context or None
+            else:
+                destination_source = "trip_brief"
+        elif isinstance(request.get("trip_seed"), dict):
+            if resolution.action != "proceed" or not resolution.selected_stops:
+                raise RuntimeError(
+                    "Media discovery could not resolve unambiguous destinations for trip planning."
+                )
+            brief_data = build_brief_from_media_seed(
+                request["trip_seed"],
+                resolution.selected_stops,
+            )
+            destination_source = resolution.destination_source
             end_node_index = len(brief_data["destinations"])
-    workflow_state = {
+            media_context = resolution.media_context or None
+
+    if not isinstance(brief_data, dict):
+        raise RuntimeError("Trip brief or resolved media destinations required for travel planning.")
+
+    workflow_state: dict[str, Any] = {
         "trip_id": request.get("trip_id", ""),
         "version": request.get("version", 1),
         "brief": brief_data,
     }
     if end_node_index is not None:
         workflow_state["end_node_index"] = end_node_index
-    result = await trip_planning_workflow.ainvoke(
-        workflow_state
-    )
-    if result.get("status") != "completed":
+    if media_context is not None:
+        workflow_state["media_context"] = media_context
+
+    result = await trip_planning_workflow.ainvoke(workflow_state)
+    proposal = result.get("proposal") if isinstance(result, dict) else None
+    if (
+        not isinstance(result, dict)
+        or result.get("status") != "completed"
+        or not isinstance(proposal, dict)
+        or not isinstance(proposal.get("schedule"), dict)
+    ):
         raise RuntimeError("Trip planning workflow did not complete.")
-    outputs = dict(state.get("product_outputs", {}))
-    result["destination_source"] = (
-        "verified_media"
-        if Product.MEDIA.value in outputs and _verified_media_places(outputs)
-        else "trip_brief"
-    )
-    outputs[Product.TRAVEL.value] = result
-    return {"product_outputs": outputs}
+
+    enriched_proposal = dict(proposal)
+    enriched_proposal["destination_source"] = destination_source
+    if media_context is not None:
+        if media_context.get("source_url"):
+            enriched_proposal["media_source_url"] = media_context["source_url"]
+        if media_context.get("stops"):
+            enriched_proposal["media_inferred_stops"] = media_context["stops"]
+
+    result = dict(result)
+    result["proposal"] = enriched_proposal
+    result["destination_source"] = destination_source
+    outputs[Product.TRAVEL.value] = _to_json_safe(result)
+
+    selected = [Product(value) for value in request.get("products", [Product.TRAVEL.value])]
+    if Product.ROUTE in selected:
+        return {
+            "product_outputs": outputs,
+            "status": "RUNNING",
+            "current_stage": "optimizing_route",
+        }
+    return {
+        "product_outputs": outputs,
+        "status": "SUCCEEDED",
+        "current_stage": "ready",
+    }
 
 
 async def _run_route_product(state: CompositionState) -> dict[str, Any]:
@@ -257,7 +397,16 @@ async def _run_route_product(state: CompositionState) -> dict[str, Any]:
     request = state["request"]
     route_request = request.get("route_request")
     if not route_request:
-        route_request = _route_request_from_brief(request["brief"])
+        travel_output = state.get("product_outputs", {}).get(Product.TRAVEL.value)
+        travel_brief = (
+            travel_output.get("brief")
+            if isinstance(travel_output, dict) and isinstance(travel_output.get("brief"), dict)
+            else None
+        )
+        source_brief = travel_brief or request.get("brief")
+        if not isinstance(source_brief, dict):
+            raise RuntimeError("Route request or travel brief is required for route optimization.")
+        route_request = _route_request_from_brief(source_brief)
     if Product.MEDIA.value in state.get("product_outputs", {}):
         places = _verified_media_places(state["product_outputs"])
         if places:
@@ -288,8 +437,12 @@ async def _run_route_product(state: CompositionState) -> dict[str, Any]:
     if result.get("validation_status") != "VALID":
         raise RuntimeError("Route optimizer did not produce a validated route.")
     outputs = dict(state.get("product_outputs", {}))
-    outputs[Product.ROUTE.value] = result
-    return {"product_outputs": outputs}
+    outputs[Product.ROUTE.value] = _to_json_safe(result)
+    return {
+        "product_outputs": outputs,
+        "status": "SUCCEEDED",
+        "current_stage": "ready",
+    }
 
 
 def build_api_composition_workflow(checkpointer: Any | None = None) -> Any:
@@ -311,6 +464,12 @@ def build_api_composition_workflow(checkpointer: Any | None = None) -> Any:
 
     def next_after_media(state: CompositionState) -> str:
         products = selected_products(state)
+        request = state.get("request", {})
+        if (
+            state.get("media_planning_state") == "needs_destination_selection"
+            and not isinstance(request.get("brief"), dict)
+        ):
+            return END
         if Product.TRAVEL.value in products:
             return Product.TRAVEL.value
         if Product.ROUTE.value in products:
@@ -361,7 +520,9 @@ class PdfExportService:
         schedule: dict[str, Any] | None = None,
         budget_summary: dict[str, Any] | None = None,
         evidence_refs: list[str] | None = None,
+        travel_plan: dict[str, Any] | None = None,
     ) -> bytes:
+        del evidence_refs
         buffer = BytesIO()
         doc = SimpleDocTemplate(
             buffer,
@@ -371,6 +532,16 @@ class PdfExportService:
             topMargin=36,
             bottomMargin=36,
         )
+
+        if schedule is None and isinstance(travel_plan, dict):
+            raw_sched = travel_plan.get("schedule") or travel_plan.get("optimized_schedule")
+            if isinstance(raw_sched, dict):
+                schedule = raw_sched
+
+        if budget_summary is None and isinstance(travel_plan, dict):
+            raw_lines = travel_plan.get("budget_lines")
+            if isinstance(raw_lines, list):
+                budget_summary = {"lines": raw_lines}
 
         styles = getSampleStyleSheet()
         forest_dark = colors.HexColor("#0D1915")
@@ -419,13 +590,14 @@ class PdfExportService:
             textColor=warning_amber,
         )
 
-        story = []
+        story: list[Any] = []
 
         # 1. Header Banner
-        story.append(Paragraph("SWENA — Travel Intelligence Record", title_style))
+        story.append(Paragraph("SWENA - Travel Intelligence Record", title_style))
         story.append(
             Paragraph(
-                f"Trip ID: <b>{trip_id}</b> &bull; Version: <b>v{version}</b> &bull; Exported: <b>{datetime.now(UTC).strftime('%Y-%m-%d %H:%M:%S UTC')}</b>",
+                f"Trip ID: <b>{_xml_escape(str(trip_id))}</b> &bull; Version: <b>v{version}</b> &bull; "
+                f"Exported: <b>{datetime.now(UTC).strftime('%Y-%m-%d %H:%M:%S UTC')}</b>",
                 subtitle_style,
             )
         )
@@ -469,21 +641,76 @@ class PdfExportService:
         story.append(t_brief)
         story.append(Spacer(1, 12))
 
+        # 2b. Agentic Itinerary Summary & Day-by-Day Plan (if generated)
+        agentic = travel_plan.get("agentic_itinerary") if isinstance(travel_plan, dict) else None
+        if isinstance(agentic, dict):
+            summary_text = str(agentic.get("summary") or "").strip()
+            if summary_text:
+                story.append(Paragraph("Curated Itinerary Overview", section_heading))
+                story.append(Paragraph(_xml_escape(summary_text), normal_style))
+                story.append(Spacer(1, 8))
+
+            raw_days = agentic.get("days")
+            if isinstance(raw_days, list) and raw_days:
+                story.append(Paragraph("Day-by-Day Plan", section_heading))
+                for day in raw_days[:14]:
+                    if not isinstance(day, dict):
+                        continue
+                    day_num = day.get("day_number", "")
+                    day_date = _xml_escape(str(day.get("date") or ""))
+                    day_title = _xml_escape(str(day.get("title") or "Planned Day"))
+                    story.append(
+                        Paragraph(
+                            f"<b>Day {day_num} ({day_date}):</b> {day_title}",
+                            normal_style,
+                        )
+                    )
+                    meta_bits: list[str] = []
+                    if day.get("recommended_flight"):
+                        meta_bits.append(f"Flight: {_xml_escape(str(day['recommended_flight']))}")
+                    if day.get("recommended_train"):
+                        meta_bits.append(f"Train: {_xml_escape(str(day['recommended_train']))}")
+                    if day.get("recommended_hotel"):
+                        meta_bits.append(f"Stay: {_xml_escape(str(day['recommended_hotel']))}")
+                    if meta_bits:
+                        story.append(Paragraph(" &bull; ".join(meta_bits), normal_style))
+                    acts = day.get("activities")
+                    if isinstance(acts, list):
+                        for act in acts[:6]:
+                            if not isinstance(act, dict):
+                                continue
+                            slot = _xml_escape(str(act.get("time_slot") or ""))
+                            act_title = _xml_escape(str(act.get("title") or ""))
+                            loc = _xml_escape(str(act.get("location") or ""))
+                            story.append(
+                                Paragraph(
+                                    f"&nbsp;&nbsp;- <b>{slot}:</b> {act_title} ({loc})",
+                                    normal_style,
+                                )
+                            )
+                    story.append(Spacer(1, 4))
+                story.append(Spacer(1, 8))
+
         # 3. Solved Stops Schedule
         story.append(Paragraph("Monotonically Sequenced Itinerary Schedule", section_heading))
         stops_table_data = [
             ["Stop #", "Destination / Waypoint", "Arrival (UTC)", "Departure (UTC)", "Stay (hrs)"]
         ]
 
-        if schedule and "stops" in schedule:
+        if schedule and isinstance(schedule.get("stops"), list) and schedule["stops"]:
             for s in schedule["stops"]:
+                arr_val = s.get("arrival_iso") or s.get("arrival_time") or "N/A"
+                dep_val = s.get("departure_iso") or s.get("departure_time") or "N/A"
+                stay_hrs = s.get("stay_hours")
+                if stay_hrs is None and s.get("stay_duration_minutes") is not None:
+                    stay_hrs = float(s["stay_duration_minutes"]) / 60.0
                 stops_table_data.append(
                     [
                         f"Stop #{s.get('position', 0)}",
-                        s.get("name", "Unknown"),
-                        s.get("arrival_iso", "N/A"),
-                        s.get("departure_iso", "N/A"),
-                        f"{s.get('stay_hours', 0.0):.1f}h",
+                        str(s.get("name", "Unknown"))[:38],
+                        str(arr_val)[:24],
+                        str(dep_val)[:24],
+                        f"{float(stay_hrs or 0.0):.1f}h",
                     ]
                 )
         else:
@@ -523,13 +750,13 @@ class PdfExportService:
             ["Category", "Basis & Context", "Quantity", "Known Amount (INR)", "Status"]
         ]
 
-        if budget_summary and "lines" in budget_summary:
+        if budget_summary and isinstance(budget_summary.get("lines"), list) and budget_summary["lines"]:
             for line in budget_summary["lines"]:
                 amt_str = f"INR {line.get('amount')}" if line.get("amount") else "UNKNOWN"
                 budget_table_data.append(
                     [
-                        line.get("category", "General"),
-                        line.get("basis", ""),
+                        str(line.get("category", "General"))[:18],
+                        str(line.get("basis", ""))[:42],
                         str(line.get("quantity", 1)),
                         amt_str,
                         "Estimated"
@@ -580,11 +807,10 @@ class PdfExportService:
         story.append(t_budget)
         story.append(Spacer(1, 6))
 
-        # Warning banner for unverified tolls per UI/UX design brief
         story.append(
             Paragraph(
                 "<b>Subtotal Summary:</b> Known/estimated subtotal; tolls unknown. "
-                "Per SWENA Rule 3, unquoted toll plaza charges are NOT coerced to ₹0. "
+                "Per SWENA Rule 3, unquoted toll plaza charges are NOT coerced to INR 0. "
                 "Payable directly via FASTag at plaza gates.",
                 warning_style,
             )
@@ -598,7 +824,7 @@ class PdfExportService:
             ["Verification Hash:", f"sha256:{hash(str(trip_id)) & 0xFFFFFFFFFFFFFFFF:016x}"],
             [
                 "Source Providers:",
-                "Karnataka Forest Dept, PostGIS OpenStreetMap, IRCTC Benchmark Index",
+                "OpenStreetMap/OSRM, Indian Railways IRCTC Dev, SerpAPI",
             ],
             [
                 "Handoff Rule:",

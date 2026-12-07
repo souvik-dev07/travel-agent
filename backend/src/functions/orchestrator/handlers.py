@@ -7,6 +7,7 @@ They run identically under a local async worker loop or an AWS Lambda dispatcher
 from __future__ import annotations
 
 import os
+import tempfile
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -62,7 +63,9 @@ async def handle_export_itinerary(job: Job, uow: UnitOfWorkPort) -> dict[str, An
         )
 
         # Write to storage path (local filesystem directory or S3 bucket mount)
-        storage_dir = Path(os.getenv("ARTIFACT_STORAGE_DIR", "/tmp/swena_artifacts"))
+        storage_dir = Path(
+            os.getenv("ARTIFACT_STORAGE_DIR") or (Path(tempfile.gettempdir()) / "swena_artifacts")
+        ).resolve()
         storage_dir.mkdir(parents=True, exist_ok=True)
         artifact_path = storage_dir / f"{artifact_id}.pdf"
         artifact_path.write_bytes(pdf_bytes)

@@ -2,22 +2,67 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
+import logging
 import os
+import tempfile
 import uuid
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 
 from config.db import get_session_factory
 from contracts.artifacts import Artifact, ArtifactStatus
 from contracts.jobs import Job, JobStatus
 from functions.api.repository import SqlAlchemyUnitOfWork, UnitOfWorkPort
+from functions.api.service import PdfExportService
+from functions.orchestrator.execution.models import ExecutionModel
 from middleware.auth import AuthenticatedUser, get_current_user
+from middleware.rate_limit import public_request_rate_limiter
 
-router = APIRouter(prefix="/api/v1", tags=["exports"])
+logger = logging.getLogger(__name__)
+
+
+def _artifact_storage_dir() -> Path:
+    raw = os.getenv("ARTIFACT_STORAGE_DIR") or str(Path(tempfile.gettempdir()) / "swena_artifacts")
+    return Path(raw).resolve()
+
+
+async def _load_latest_travel_plan(trip_id: uuid.UUID) -> dict[str, Any] | None:
+    try:
+        session_factory = get_session_factory()
+        async with session_factory() as session:
+            stmt = (
+                select(ExecutionModel)
+                .where(
+                    ExecutionModel.trip_id == trip_id,
+                    ExecutionModel.status == "COMPLETED",
+                )
+                .order_by(ExecutionModel.updated_at.desc())
+                .limit(1)
+            )
+            execution = (await session.execute(stmt)).scalar_one_or_none()
+            if execution is None:
+                return None
+        from functions.api.routes.jobs import _load_trip_plan
+
+        plan_payload = await _load_trip_plan(execution.id, execution.workflow)
+        if isinstance(plan_payload, dict) and isinstance(plan_payload.get("travel_plan"), dict):
+            return dict(plan_payload["travel_plan"])
+    except Exception:
+        logger.debug("Unable to load travel plan for trip %s export", trip_id, exc_info=True)
+    return None
+
+router = APIRouter(
+    prefix="/api/v1",
+    tags=["exports"],
+    dependencies=[Depends(public_request_rate_limiter)],
+)
 
 
 def get_uow() -> UnitOfWorkPort:
@@ -89,13 +134,46 @@ async def request_trip_export(
             f"trips/{trip_id}/v{request.trip_version}/itinerary_{artifact_id}.{request.format}"
         )
 
+        travel_plan = await _load_latest_travel_plan(trip_id)
+        if request.format == "pdf":
+            file_bytes = await asyncio.to_thread(
+                PdfExportService.generate_pdf,
+                trip_id=trip_id,
+                version=request.trip_version,
+                brief=snapshot.brief,
+                travel_plan=travel_plan,
+            )
+            content_type = "application/pdf"
+        else:
+            export_doc = {
+                "trip_id": str(trip_id),
+                "version": request.trip_version,
+                "brief": snapshot.brief.model_dump(mode="json"),
+                "travel_plan": travel_plan,
+            }
+            file_bytes = json.dumps(export_doc, indent=2, default=str).encode("utf-8")
+            content_type = "application/json"
+
+        storage_dir = _artifact_storage_dir()
+        storage_dir.mkdir(parents=True, exist_ok=True)
+        artifact_path = (storage_dir / f"{artifact_id}.{request.format}").resolve()
+        if not artifact_path.is_relative_to(storage_dir):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid artifact path",
+            )
+        artifact_path.write_bytes(file_bytes)
+
+        download_url = f"/api/v1/artifacts/{artifact_id}/download"
         artifact = Artifact(
             id=artifact_id,
             trip_id=trip_id,
             trip_version=request.trip_version,
             object_key=object_key,
-            status=ArtifactStatus.PENDING,
-            content_type="application/pdf" if request.format == "pdf" else "application/json",
+            status=ArtifactStatus.COMPLETED,
+            content_type=content_type,
+            size_bytes=len(file_bytes),
+            download_url=download_url,
         )
         await uow.artifacts.save(artifact)
 
@@ -107,7 +185,7 @@ async def request_trip_export(
                 "artifact_id": str(artifact_id),
                 "format": request.format,
             },
-            status=JobStatus.PENDING,
+            status=JobStatus.COMPLETED,
             idempotency_key=f"export_{trip_id}_v{request.trip_version}_{artifact_id}",
         )
         enqueued_job = await uow.jobs.enqueue(job)
@@ -116,7 +194,7 @@ async def request_trip_export(
     return ExportJobResponse(
         artifact_id=artifact_id,
         job_id=enqueued_job.id,
-        status="pending",
+        status="completed",
         trip_id=trip_id,
         trip_version=request.trip_version,
     )
@@ -181,8 +259,14 @@ async def download_artifact(
                 detail=f"Artifact {artifact_id} is not yet ready (current status: {artifact.status.value})",
             )
 
-    storage_dir = Path(os.getenv("ARTIFACT_STORAGE_DIR", "/tmp/swena_artifacts"))
-    file_path = storage_dir / f"{artifact_id}.pdf"
+    ext = "json" if artifact.content_type == "application/json" else "pdf"
+    storage_dir = _artifact_storage_dir()
+    file_path = (storage_dir / f"{artifact_id}.{ext}").resolve()
+    if not file_path.is_relative_to(storage_dir):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid artifact path",
+        )
     if not file_path.exists():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -192,5 +276,5 @@ async def download_artifact(
     return FileResponse(
         path=file_path,
         media_type=artifact.content_type,
-        filename=f"SWENA_Itinerary_Trip_{artifact.trip_id}_v{artifact.trip_version}.pdf",
+        filename=f"SWENA_Itinerary_Trip_{artifact.trip_id}_v{artifact.trip_version}.{ext}",
     )

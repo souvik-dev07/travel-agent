@@ -1,4 +1,14 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
+
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(bufA, bufB);
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -32,10 +42,16 @@ export async function GET(request: Request) {
   const codeVerifier = getCookie("oauth_pkce_verifier");
   const storedState = getCookie("oauth_state");
 
-  // Verify CSRF state
-  if (storedState && state !== storedState) {
+  // Fail closed: require matching CSRF state and PKCE verifier cookies
+  if (!storedState || !state || !safeEqual(state, storedState)) {
     return NextResponse.redirect(
       new URL("/login?error=state_mismatch_csrf_detected", request.url)
+    );
+  }
+
+  if (!codeVerifier) {
+    return NextResponse.redirect(
+      new URL("/login?error=missing_pkce_verifier", request.url)
     );
   }
 
@@ -70,9 +86,7 @@ export async function GET(request: Request) {
       client_id: clientId,
     });
 
-    if (codeVerifier) {
-      bodyParams.set("code_verifier", codeVerifier);
-    }
+    bodyParams.set("code_verifier", codeVerifier);
 
     const tokenRes = await fetch(`${authIssuer}/api/auth/oauth2/token`, {
       method: "POST",
@@ -82,15 +96,12 @@ export async function GET(request: Request) {
 
     if (!tokenRes.ok) {
       const errorText = await tokenRes.text();
-      let errorMsg = `Token exchange failed with status ${tokenRes.status}`;
-      try {
-        const errorJson = JSON.parse(errorText);
-        errorMsg = errorJson.error_description || errorJson.error || errorMsg;
-      } catch {
-        // use raw text
-      }
+      console.error("OAuth token exchange failed", {
+        status: tokenRes.status,
+        body: errorText.slice(0, 300),
+      });
       return NextResponse.redirect(
-        new URL(`/login?error=token_exchange_failed&details=${encodeURIComponent(errorMsg)}`, request.url)
+        new URL("/login?error=token_exchange_failed", request.url)
       );
     }
 
@@ -120,12 +131,9 @@ export async function GET(request: Request) {
 
     return response;
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : String(err);
+    console.error("OAuth callback error", err);
     return NextResponse.redirect(
-      new URL(
-        `/login?error=idp_connection_error&details=${encodeURIComponent(errorMsg)}`,
-        request.url
-      )
+      new URL("/login?error=idp_connection_error", request.url)
     );
   }
 }

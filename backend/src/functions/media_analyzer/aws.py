@@ -25,6 +25,30 @@ from functions.media_analyzer.transcription import AsrClient
 logger = logging.getLogger(__name__)
 
 
+def _translate_aws_error(exc: Exception, *, operation: str) -> RuntimeError:
+    """Convert boto3/botocore credential and client errors into safe, actionable errors."""
+    exc_name = type(exc).__name__
+    if exc_name in {"NoCredentialsError", "PartialCredentialsError"}:
+        return RuntimeError(
+            "AWS media analysis requires valid AWS credentials and IAM configuration "
+            "(MEDIA_ANALYSIS_PROVIDER=aws). Configure AWS credentials or set "
+            "MEDIA_ANALYSIS_PROVIDER=free for local OCR/ASR."
+        )
+    response = getattr(exc, "response", None)
+    if isinstance(response, dict):
+        err = response.get("Error")
+        if isinstance(err, dict):
+            code = str(err.get("Code") or exc_name).strip()[:64]
+            return RuntimeError(
+                f"AWS media analysis {operation} failed ({code}). Verify IAM permissions and "
+                "service activation, or set MEDIA_ANALYSIS_PROVIDER=free for local OCR/ASR."
+            )
+    return RuntimeError(
+        f"AWS media analysis {operation} failed ({exc_name}). Verify AWS configuration, "
+        "or set MEDIA_ANALYSIS_PROVIDER=free for local OCR/ASR."
+    )
+
+
 class AwsMediaAnalyzer:
     """Uses AWS-managed OCR and speech transcription with the default IAM chain."""
 
@@ -47,7 +71,10 @@ class AwsMediaAnalyzer:
             buffer = io.BytesIO()
             image.convert("RGB").save(buffer, format="JPEG")
             image_bytes = buffer.getvalue()
-        response = self._textract.detect_document_text(Document={"Bytes": image_bytes})
+        try:
+            response = self._textract.detect_document_text(Document={"Bytes": image_bytes})
+        except Exception as exc:
+            raise _translate_aws_error(exc, operation="Textract OCR") from None
 
         words: list[OcrWord] = []
         lines: list[str] = []
@@ -104,38 +131,51 @@ class AwsMediaAnalyzer:
         input_key = f"media-analysis/{run_id}/input.wav"
         output_key = f"media-analysis/{run_id}/transcript.json"
         transcription_job_name = f"swena-{run_id}"
-        await asyncio.to_thread(
-            self._s3.put_object,
-            Bucket=bucket,
-            Key=input_key,
-            Body=audio_bytes,
-            ContentType="audio/wav",
-        )
-        await asyncio.to_thread(
-            self._transcribe.start_transcription_job,
-            TranscriptionJobName=transcription_job_name,
-            LanguageCode=language_code,
-            MediaFormat="wav",
-            Media={"MediaFileUri": f"s3://{bucket}/{input_key}"},
-            OutputBucketName=bucket,
-            OutputKey=output_key,
-        )
+        try:
+            await asyncio.to_thread(
+                self._s3.put_object,
+                Bucket=bucket,
+                Key=input_key,
+                Body=audio_bytes,
+                ContentType="audio/wav",
+            )
+        except Exception as exc:
+            raise _translate_aws_error(exc, operation="S3 upload") from None
 
         try:
+            try:
+                await asyncio.to_thread(
+                    self._transcribe.start_transcription_job,
+                    TranscriptionJobName=transcription_job_name,
+                    LanguageCode=language_code,
+                    MediaFormat="wav",
+                    Media={"MediaFileUri": f"s3://{bucket}/{input_key}"},
+                    OutputBucketName=bucket,
+                    OutputKey=output_key,
+                )
+            except Exception as exc:
+                raise _translate_aws_error(exc, operation="Transcribe") from None
+
             deadline = time.monotonic() + settings.MEDIA_TRANSCRIBE_TIMEOUT_SECONDS
             while time.monotonic() < deadline:
-                response = await asyncio.to_thread(
-                    self._transcribe.get_transcription_job,
-                    TranscriptionJobName=transcription_job_name,
-                )
+                try:
+                    response = await asyncio.to_thread(
+                        self._transcribe.get_transcription_job,
+                        TranscriptionJobName=transcription_job_name,
+                    )
+                except Exception as exc:
+                    raise _translate_aws_error(exc, operation="Transcribe") from None
                 job = response.get("TranscriptionJob", {})
                 status = job.get("TranscriptionJobStatus")
                 if status == "COMPLETED":
-                    transcript_obj = await asyncio.to_thread(
-                        self._s3.get_object,
-                        Bucket=bucket,
-                        Key=output_key,
-                    )
+                    try:
+                        transcript_obj = await asyncio.to_thread(
+                            self._s3.get_object,
+                            Bucket=bucket,
+                            Key=output_key,
+                        )
+                    except Exception as exc:
+                        raise _translate_aws_error(exc, operation="Transcribe") from None
                     body = transcript_obj["Body"]
                     try:
                         payload = json.loads(body.read())

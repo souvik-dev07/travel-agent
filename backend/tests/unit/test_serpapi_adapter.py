@@ -223,3 +223,109 @@ class TestSerpApiAdapter:
         assert secret_key not in err_msg
         assert "[REDACTED]" in err_msg
         await client.aclose()
+
+    @pytest.mark.asyncio
+    async def test_search_preserves_gps_place_results_when_organic_exceeds_limit(self) -> None:
+        """Verifies that organic_results >= limit does not truncate away GPS-bearing place results."""
+        payload = {
+            "organic_results": [
+                {
+                    "position": idx + 1,
+                    "title": f"Organic Guide {idx + 1}",
+                    "link": f"https://example.com/agra/{idx + 1}",
+                    "snippet": f"Agra sightseeing guide item {idx + 1}.",
+                }
+                for idx in range(8)
+            ],
+            "local_results": {
+                "places": [
+                    {
+                        "title": "Taj Mahal",
+                        "address": "Dharmapuri, Tajganj, Agra, Uttar Pradesh",
+                        "rating": 4.9,
+                        "gps_coordinates": {"latitude": 27.1751, "longitude": 78.0421},
+                        "link": "https://tajmahal.gov.in",
+                    },
+                    {
+                        "title": "Agra Fort",
+                        "address": "Agra Fort, Rakabganj, Agra, Uttar Pradesh",
+                        "rating": 4.7,
+                        "gps_coordinates": {"latitude": 27.1795, "longitude": 78.0211},
+                    },
+                ]
+            },
+        }
+
+        def handler(_: httpx.Request) -> httpx.Response:
+            return httpx.Response(200, json=payload)
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        adapter = SerpApiAdapter(api_key="key", client=client)
+
+        results = await adapter.search("Agra attractions", limit=5)
+        await client.aclose()
+
+        assert len(results) == 5
+        gps_places = [
+            obs for obs in results if isinstance(obs.artifact_ref, dict) and obs.artifact_ref.get("gps")
+        ]
+        assert len(gps_places) == 2
+        assert any("Taj Mahal" in obs.excerpt_text for obs in gps_places)
+
+    @pytest.mark.asyncio
+    async def test_google_maps_engine_parses_list_and_single_place_results_without_num(self) -> None:
+        """Verifies engine=google_maps omits num and parses both local_results and place_results."""
+        seen_params: list[dict[str, str]] = []
+        responses = iter(
+            [
+                {
+                    "local_results": [
+                        {
+                            "title": "Agra Fort",
+                            "address": "Agra, Uttar Pradesh",
+                            "rating": 4.7,
+                            "gps_coordinates": {"latitude": 27.1795, "longitude": 78.0211},
+                            "links": {"website": "https://agrafort.example.in"},
+                        }
+                    ]
+                },
+                {
+                    "place_results": {
+                        "title": "Taj Mahal",
+                        "address": "Agra, Uttar Pradesh",
+                        "rating": 4.9,
+                        "gps_coordinates": {"latitude": 27.1751, "longitude": 78.0421},
+                    }
+                },
+            ]
+        )
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            seen_params.append(dict(request.url.params))
+            return httpx.Response(200, json=next(responses))
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        adapter = SerpApiAdapter(api_key="key", client=client)
+
+        list_res = await adapter.search(
+            "Agra attractions",
+            limit=5,
+            engine="google_maps",
+            extra_params={"type": "search"},
+        )
+        single_res = await adapter.search(
+            "Taj Mahal Agra",
+            limit=5,
+            engine="google_maps",
+            extra_params={"type": "search"},
+        )
+        await client.aclose()
+
+        assert all("num" not in p for p in seen_params)
+        assert all(p.get("engine") == "google_maps" and p.get("type") == "search" for p in seen_params)
+        assert len(list_res) == 1
+        assert list_res[0].canonical_url == "https://agrafort.example.in"
+        assert list_res[0].artifact_ref["gps"]["latitude"] == 27.1795
+        assert len(single_res) == 1
+        assert "Taj Mahal" in single_res[0].excerpt_text
+        assert single_res[0].artifact_ref["gps"]["longitude"] == 78.0421

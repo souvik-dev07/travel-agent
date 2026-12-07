@@ -15,6 +15,7 @@ import io
 import json
 import logging
 import shutil
+import subprocess
 import tempfile
 import time
 import uuid
@@ -48,6 +49,20 @@ class MediaExtractorService:
     @property
     def has_ffmpeg(self) -> bool:
         return self._ffmpeg is not None
+
+    async def _run_subprocess(self, cmd: list[str]) -> tuple[int, bytes, bytes]:
+        """Run FFmpeg/FFprobe via a worker thread so Windows SelectorEventLoop works."""
+
+        def _exec() -> tuple[int, bytes, bytes]:
+            completed = subprocess.run(
+                cmd,
+                capture_output=True,
+                timeout=self._SUBPROCESS_TIMEOUT_SECONDS,
+                check=False,
+            )
+            return completed.returncode, completed.stdout, completed.stderr
+
+        return await asyncio.to_thread(_exec)
 
     async def extract_media(
         self,
@@ -136,6 +151,7 @@ class MediaExtractorService:
                     frame_index=0,
                     blur_threshold=request.blur_threshold,
                     image_bytes=media_bytes,
+                    frame_source="still_image",
                 )
 
                 meta = MediaMetadata(
@@ -234,7 +250,10 @@ class MediaExtractorService:
             job_id=job_id,
             correlation_id=correlation_id,
             status=MediaExtractionStatus.UNSUPPORTED_FORMAT,
-            error_message="FFmpeg binary not detected in runtime environment for video container parsing",
+            error_message=(
+                "FFmpeg binary not detected in runtime environment. Install FFmpeg and FFprobe "
+                "to process video or audio containers (still images do not require FFmpeg)."
+            ),
             runtime_ms=round(runtime_ms, 2),
         )
 
@@ -305,36 +324,26 @@ class MediaExtractorService:
                     )
 
                 # Run frame and audio extraction concurrently
-                proc_frames = await asyncio.create_subprocess_exec(
-                    *cmd_frames,
-                    stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.PIPE,
+                frame_res, audio_res_proc = await asyncio.gather(
+                    self._run_subprocess(cmd_frames),
+                    self._run_subprocess(cmd_audio),
                 )
-                proc_audio = await asyncio.create_subprocess_exec(
-                    *cmd_audio,
-                    stdout=asyncio.subprocess.PIPE,
-                    stderr=asyncio.subprocess.PIPE,
-                )
-
-                frame_output, _audio_output = await asyncio.gather(
-                    asyncio.wait_for(
-                        proc_frames.communicate(),
-                        timeout=self._SUBPROCESS_TIMEOUT_SECONDS,
-                    ),
-                    asyncio.wait_for(
-                        proc_audio.communicate(),
-                        timeout=self._SUBPROCESS_TIMEOUT_SECONDS,
-                    ),
-                )
-                if proc_frames.returncode != 0:
-                    raise RuntimeError(
-                        f"FFmpeg frame extraction failed: {frame_output[1].decode(errors='replace')[-500:]}"
-                    )
+                frame_rc, _frame_stdout, frame_stderr = frame_res
+                _audio_rc, _audio_stdout, audio_stderr = audio_res_proc
+                has_extracted_audio = out_audio.exists() and out_audio.stat().st_size > 44
+                if frame_rc != 0 and not has_extracted_audio:
+                    err_text = (
+                        frame_stderr.decode(errors="replace")[-500:]
+                        or audio_stderr.decode(errors="replace")[-500:]
+                    ).strip()
+                    raise RuntimeError(f"FFmpeg frame extraction failed: {err_text}")
 
                 # Process all extracted frame files
                 frame_files = sorted(frames_dir.glob("frame_*.jpg"))
                 extracted_frames: list[ExtractedFrame] = []
-                frame_timestamps = await self._probe_frame_timestamps(in_file)
+                frame_timestamps = (
+                    await self._probe_frame_timestamps(in_file) if frame_files else []
+                )
 
                 for idx, f_path in enumerate(frame_files):
                     timestamp = (
@@ -402,36 +411,36 @@ class MediaExtractorService:
                 )
             except Exception as e:
                 runtime_ms = (time.perf_counter() - start_time) * 1000.0
+                detail = str(e).strip() or type(e).__name__
                 return MediaExtractionResult(
                     job_id=job_id,
                     correlation_id=correlation_id,
                     status=MediaExtractionStatus.CORRUPT_MEDIA,
-                    error_message=f"FFmpeg extraction failed: {e!s}",
+                    error_message=f"FFmpeg extraction failed: {detail}",
                     runtime_ms=round(runtime_ms, 2),
                 )
 
     async def _probe_duration(self, input_path: Path) -> float:
         """Reads authoritative container duration with FFprobe."""
         if not self._ffprobe:
-            raise RuntimeError("FFprobe binary not detected in runtime environment")
+            raise RuntimeError(
+                "FFprobe binary not detected in runtime environment. Install FFmpeg and FFprobe "
+                "to process video or audio containers (still images do not require FFmpeg)."
+            )
 
-        process = await asyncio.create_subprocess_exec(
-            self._ffprobe,
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration",
-            "-of",
-            "json",
-            str(input_path),
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
+        returncode, stdout, stderr = await self._run_subprocess(
+            [
+                self._ffprobe,
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "json",
+                str(input_path),
+            ]
         )
-        stdout, stderr = await asyncio.wait_for(
-            process.communicate(),
-            timeout=self._SUBPROCESS_TIMEOUT_SECONDS,
-        )
-        if process.returncode != 0:
+        if returncode != 0:
             raise RuntimeError(f"FFprobe duration failed: {stderr.decode(errors='replace')[-500:]}")
 
         duration = json.loads(stdout.decode()).get("format", {}).get("duration")
@@ -444,26 +453,24 @@ class MediaExtractorService:
         if not self._ffprobe:
             return []
 
-        process = await asyncio.create_subprocess_exec(
-            self._ffprobe,
-            "-v",
-            "error",
-            "-select_streams",
-            "v:0",
-            "-show_entries",
-            "frame=best_effort_timestamp_time",
-            "-of",
-            "csv=p=0",
-            str(input_path),
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
+        returncode, stdout, stderr = await self._run_subprocess(
+            [
+                self._ffprobe,
+                "-v",
+                "error",
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "frame=best_effort_timestamp_time",
+                "-of",
+                "csv=p=0",
+                str(input_path),
+            ]
         )
-        stdout, stderr = await asyncio.wait_for(
-            process.communicate(),
-            timeout=self._SUBPROCESS_TIMEOUT_SECONDS,
-        )
-        if process.returncode != 0:
-            raise RuntimeError(f"FFprobe timestamp extraction failed: {stderr.decode(errors='replace')[-500:]}")
+        if returncode != 0:
+            raise RuntimeError(
+                f"FFprobe timestamp extraction failed: {stderr.decode(errors='replace')[-500:]}"
+            )
 
         timestamps: list[float] = []
         for raw_timestamp in stdout.decode().splitlines():

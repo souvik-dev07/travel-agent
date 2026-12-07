@@ -105,6 +105,7 @@ class ItineraryScheduler:
         vehicle_mileage_kmpl: float = 15.0,
         toll_cost_per_km: float = 5.0,
         return_to_origin: bool = False,
+        solver_time_limit_ms: int = 5000,
     ) -> OptimizedRoute:
         """Optimizes stop order, respects time windows, and calculates cost breakdowns."""
 
@@ -197,6 +198,25 @@ class ItineraryScheduler:
             time_matrix = transit_matrix
             dist_matrix = distance_matrix
 
+        # 2b. Check scheduled closures before running OR-Tools
+        if time_windows:
+            for node_idx, window in enumerate(time_windows):
+                if 1 <= node_idx < n and not all_locations[node_idx].get("is_return") and window.is_closed:
+                    reason = window.closure_reason or "scheduled closure"
+                    return OptimizedRoute(
+                        stops=[],
+                        legs=[],
+                        total_travel_minutes=0,
+                        total_fuel_cost_inr=0.0,
+                        total_toll_cost_inr=0.0,
+                        total_cost_inr=0.0,
+                        is_valid=False,
+                        is_optimal=False,
+                        validation_message=f"Stop '{all_locations[node_idx]['name']}' is closed: {reason}",
+                        routing_provider="osrm",
+                        return_to_origin=return_to_origin,
+                    )
+
         # 3. Formulate OR-Tools Routing Model (TSPTW)
         if end_node_index is not None and not 1 <= end_node_index < n:
             raise ValueError("The route endpoint must identify one of the destination stops.")
@@ -217,21 +237,42 @@ class ItineraryScheduler:
         transit_callback_index = routing.RegisterTransitCallback(transit_callback)
         routing.SetArcCostEvaluatorOfAllVehicles(transit_callback_index)
 
+        start_offset = start_datetime.hour * 60 + start_datetime.minute
+        trip_midnight = start_datetime.replace(hour=0, minute=0, second=0, microsecond=0)
+        normalized_windows: dict[int, tuple[int, int]] = {}
+
         # Add Time Windows Constraint if provided
         if time_windows:
+            for node_idx, window in enumerate(time_windows):
+                if node_idx == 0 or node_idx >= n or all_locations[node_idx].get("is_return"):
+                    continue
+                if window.end_minute < window.start_minute:
+                    normalized_windows[node_idx] = (window.start_minute, window.end_minute + 1440)
+                elif window.end_minute < start_offset:
+                    normalized_windows[node_idx] = (
+                        window.start_minute + 1440,
+                        window.end_minute + 1440,
+                    )
+                else:
+                    normalized_windows[node_idx] = (window.start_minute, window.end_minute)
+
+            max_window_end = max(
+                (win_end for _, win_end in normalized_windows.values()),
+                default=start_offset + 1440,
+            )
+            horizon = max(2880, max_window_end + 1440, start_offset + 1440)
             routing.AddDimension(
                 transit_callback_index,
-                slack_max=0,
-                capacity=1440,  # Max minutes in a day
-                fix_start_cumul_to_zero=True,
+                slack_max=1440,
+                capacity=horizon,
+                fix_start_cumul_to_zero=False,
                 name="Time",
             )
             time_dimension = routing.GetDimensionOrDie("Time")
-            for node_idx, window in enumerate(time_windows):
-                if node_idx == 0:
-                    continue  # Origin has no window constraint
+            time_dimension.CumulVar(routing.Start(0)).SetRange(start_offset, start_offset)
+            for node_idx, (win_start, win_end) in normalized_windows.items():
                 index = manager.NodeToIndex(node_idx)
-                time_dimension.CumulVar(index).SetRange(window.start_minute, window.end_minute)
+                time_dimension.CumulVar(index).SetRange(win_start, min(horizon, win_end))
 
         search_parameters = pywrapcp.DefaultRoutingSearchParameters()
         search_parameters.first_solution_strategy = (
@@ -240,9 +281,11 @@ class ItineraryScheduler:
         search_parameters.local_search_metaheuristic = (
             routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH
         )
-        search_parameters.time_limit.seconds = 5
-
-        solution = routing.SolveWithParameters(search_parameters)
+        if solver_time_limit_ms <= 0:
+            solution = None
+        else:
+            search_parameters.time_limit.FromMilliseconds(solver_time_limit_ms)
+            solution = routing.SolveWithParameters(search_parameters)
         is_optimal = solution is not None
 
         route_nodes: list[int] = []
@@ -300,16 +343,10 @@ class ItineraryScheduler:
             # Check if this stop requires parking & walking multimodal transition
             if loc.get("requires_parking"):
                 p_name = str(loc.get("parking_name") or f"{loc['name']} Parking Hub")
-                p_lat = float(
-                    loc.get("parking_lat")
-                    if loc.get("parking_lat") is not None
-                    else loc["lat"] - 0.002
-                )
-                p_lng = float(
-                    loc.get("parking_lng")
-                    if loc.get("parking_lng") is not None
-                    else loc["lng"] - 0.002
-                )
+                raw_p_lat = loc.get("parking_lat")
+                raw_p_lng = loc.get("parking_lng")
+                p_lat = float(raw_p_lat if raw_p_lat is not None else loc["lat"] - 0.002)
+                p_lng = float(raw_p_lng if raw_p_lng is not None else loc["lng"] - 0.002)
 
                 # 1. Drive to Parking Hub
                 fuel_needed = leg_dist / vehicle_mileage_kmpl
@@ -371,7 +408,12 @@ class ItineraryScheduler:
 
                 # 4. Destination stay
                 dest_arr = current_time
-                dest_dep = current_time + timedelta(minutes=stay)
+                win = normalized_windows.get(node_idx)
+                if win is not None:
+                    open_dt = trip_midnight + timedelta(minutes=win[0])
+                    if dest_arr < open_dt:
+                        dest_arr = open_dt
+                dest_dep = dest_arr + timedelta(minutes=stay)
                 current_time = dest_dep
                 scheduled_stops.append(
                     ScheduledStop(
@@ -443,7 +485,12 @@ class ItineraryScheduler:
                 current_time = current_time + timedelta(minutes=travel_mins)
 
                 arr_time = current_time
-                dep_time = current_time + timedelta(minutes=stay)
+                win = normalized_windows.get(node_idx)
+                if win is not None and not loc.get("is_return"):
+                    open_dt = trip_midnight + timedelta(minutes=win[0])
+                    if arr_time < open_dt:
+                        arr_time = open_dt
+                dep_time = arr_time + timedelta(minutes=stay)
                 current_time = dep_time
 
                 scheduled_stops.append(
