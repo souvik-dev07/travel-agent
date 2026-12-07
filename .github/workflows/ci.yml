@@ -28,7 +28,7 @@ jobs:
 
       - name: Install backend dependencies
         working-directory: backend
-        run: uv sync --dev
+        run: uv sync --dev --extra browser
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
