@@ -18,6 +18,9 @@ Next.js 16 App Router frontend for SWENA. Provides interactive multi stop itiner
 
 | File | Owns |
 |---|---|
+| `src/components/providers/ThemeProvider.tsx` | Light/dark theme state (`swena:theme`) toggling `.dark` class on `<html>` |
+| `src/components/trip-brief/TripBriefEditor.tsx` | Structured Trip Brief form cards, corridor presets, explicit coordinates, soft preferences, and hard constraints |
+| `src/components/trip-brief/TripSummarySidebar.tsx` | Sticky Trip summary card with `Start planning` (`Idempotency-Key`) and `Save draft` actions |
 | `src/components/map/CorridorMap.tsx` | Leaflet map layer consuming RFC 7946 GeoJSON FeatureCollections, multi color paths, pins, parking icons, safe popups, and attribution |
 | `src/lib/useRouteOptimization.ts` | Route optimization polling hook with exponential backoff, URL query parameter sync, and session recovery |
 | `src/app/trips/[id]/route/page.tsx` | Interactive route optimizer page with live map, mid trip replanning form, completed stops checklist, and version lineage selector |

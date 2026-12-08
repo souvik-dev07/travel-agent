@@ -7,6 +7,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* Legacy marketing tokens preserved */
   --paper: #f3efe6;
   --paper-secondary: #e8e1d4;
   --ink: #142820;
@@ -23,47 +24,75 @@
   --accent-sage: #b7c9ad;
   --accent-hover: #c9dbbe;
   --btn-text: #102d25;
-  /* Shadcn semantic mapping to SWENA 2.0 Forest Night */
-  --background: #0d1915;
-  --foreground: #f7f7f2;
-  --card: #15271f;
-  --card-foreground: #f7f7f2;
-  --popover: #15271f;
-  --popover-foreground: #f7f7f2;
-  --primary: #b7c9ad;
-  --primary-foreground: #102d25;
-  --secondary: #1b3329;
-  --secondary-foreground: #f7f7f2;
-  --muted: #15271f;
-  --muted-foreground: #a9b8ad;
-  --accent: #1b3329;
-  --accent-foreground: #b7c9ad;
-  --destructive: #ef4444;
-  --destructive-foreground: #f7f7f2;
-  --border: #233e32;
-  --input: #233e32;
-  --ring: #b7c9ad;
+
+  /* SWENA Light Theme Semantic Tokens (ui-pages Canvas Ivory #F7F5EF + Evergreen #102D25 + Tomato #E8412C) */
+  --bg-canvas: #f7f5ef;
+  --bg-subbar: #f2efe8;
+  --bg-footer: #efece4;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #eef1ea;
+  --bg-surface-hover: #dce3d5;
+  --text-primary: #102d25;
+  --text-secondary: #414845;
+  --text-muted: #667367;
+  --border-default: #d4d8d1;
+  --border-card: #e2e5df;
+  --accent-evergreen: #102d25;
+  --accent-primary: #102d25;
+  --cta-primary: #e8412c;
+  --cta-primary-hover: #d33522;
+  --cta-primary-text: #ffffff;
+  --focus-ring: #235b76;
+  --status-success: #237644;
+  --status-success-bg: #edf6ef;
+  --status-warning: #8f6413;
+  --status-warning-bg: #fef8ec;
+  --status-warning-border: #eed8a8;
+  --status-error: #b3261e;
+  --status-error-bg: #ffdad6;
+  --status-error-border: #f2b8b5;
+
+  /* Shadcn semantic mapping (Light) */
+  --background: #f7f5ef;
+  --foreground: #102d25;
+  --card: #ffffff;
+  --card-foreground: #111a17;
+  --popover: #ffffff;
+  --popover-foreground: #111a17;
+  --primary: #102d25;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f5f1;
+  --secondary-foreground: #102d25;
+  --muted: #f0f5f1;
+  --muted-foreground: #414845;
+  --accent: #e6f0eb;
+  --accent-foreground: #102d25;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #d4d8d1;
+  --input: #d4d8d1;
+  --ring: #235b76;
   --radius: 0.625rem;
-  --sidebar: #0d1915;
-  --sidebar-foreground: #f7f7f2;
-  --sidebar-primary: #b7c9ad;
-  --sidebar-primary-foreground: #102d25;
-  --sidebar-accent: #15271f;
-  --sidebar-accent-foreground: #b7c9ad;
-  --sidebar-border: #233e32;
-  --sidebar-ring: #b7c9ad;
+  --sidebar: #f0f5f1;
+  --sidebar-foreground: #111a17;
+  --sidebar-primary: #102d25;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6f0eb;
+  --sidebar-accent-foreground: #102d25;
+  --sidebar-border: #d4d8d1;
+  --sidebar-ring: #235b76;
 }
 
 html {
-  background-color: var(--bg-forest);
-  color: var(--text-main);
-  font-family: "Manrope", sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   scroll-behavior: auto; /* Let Lenis handle smooth scrolling */
 }
 
 body {
-  background-color: var(--bg-forest);
-  color: var(--text-main);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -152,9 +181,10 @@ body {
 }
 
 @theme inline {
-  --font-heading: var(--font-serif);
+  --font-heading: var(--font-sans);
   --font-serif: var(--font-serif);
   --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
   --color-paper: var(--paper);
   --color-paper-secondary: var(--paper-secondary);
   --color-ink: var(--ink);
@@ -201,6 +231,40 @@ body {
 }
 
 .dark {
+  --border-subtle: rgba(183, 201, 173, 0.12);
+  --text-main: #f7f7f2;
+  --text-secondary: #a9b8ad;
+  --accent-sage: #b7c9ad;
+  --accent-hover: #c9dbbe;
+  --btn-text: #102d25;
+
+  /* SWENA Dark Theme Semantic Tokens */
+  --bg-canvas: #0d1915;
+  --bg-subbar: #10201a;
+  --bg-footer: #0b1512;
+  --bg-surface: #15271f;
+  --bg-surface-subtle: #10201a;
+  --bg-surface-hover: #1b3329;
+  --text-primary: #f7f7f2;
+  --text-muted: #9eb0a3;
+  --border-default: #233e32;
+  --border-card: #233e32;
+  --accent-evergreen: #b7c9ad;
+  --accent-primary: #b7c9ad;
+  --cta-primary: #e8412c;
+  --cta-primary-hover: #f05541;
+  --cta-primary-text: #ffffff;
+  --focus-ring: #b7c9ad;
+  --status-success: #6ee7b7;
+  --status-success-bg: #102d25;
+  --status-warning: #f0c078;
+  --status-warning-bg: #271e15;
+  --status-warning-border: #6b4e23;
+  --status-error: #fca5a5;
+  --status-error-bg: #3b1212;
+  --status-error-border: #7f1d1d;
+
+  /* Shadcn semantic mapping (Dark) */
   --background: #0d1915;
   --foreground: #f7f7f2;
   --card: #15271f;

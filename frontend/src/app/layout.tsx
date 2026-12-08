@@ -4,7 +4,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { AuthProvider } from "@/components/providers/AuthProvider";
-import { Bodoni_Moda, Manrope } from "next/font/google";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { Bodoni_Moda, Plus_Jakarta_Sans, Space_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
 
 const bodoni = Bodoni_Moda({
@@ -13,9 +14,16 @@ const bodoni = Bodoni_Moda({
   display: "swap",
 });
 
-const manrope = Manrope({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
+  display: "swap",
+});
+
+const spaceMono = Space_Mono({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-mono",
   display: "swap",
 });
 
@@ -104,21 +112,23 @@ const organizationJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={cn("font-sans", bodoni.variable, manrope.variable)}>
-      <body className="antialiased bg-[#0D1915] text-[#F7F7F2]">
+    <html lang="en" className={cn("font-sans", bodoni.variable, plusJakarta.variable, spaceMono.variable)}>
+      <body className="antialiased bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
-        <AuthProvider>
-          <SmoothScrollProvider>
-            <Navbar />
-            <main id="main-content" className="min-h-screen">
-              {children}
-            </main>
-            <Footer />
-          </SmoothScrollProvider>
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <SmoothScrollProvider>
+              <Navbar />
+              <main id="main-content" className="min-h-screen">
+                {children}
+              </main>
+              <Footer />
+            </SmoothScrollProvider>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
