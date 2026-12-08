@@ -1,415 +1,296 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  AlertTriangle,
-  ArrowRight,
-  Clock,
-  Compass,
-  FileEdit,
-  Lock,
+  ArrowLeft,
+  ArrowUpDown,
+  FolderOpen,
+  MoreVertical,
   Plus,
-  RefreshCw,
   Search,
+  Upload,
 } from "lucide-react";
+import { listTrips, type TripResponse } from "@/lib/api";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { cn } from "@/lib/utils";
 
-interface TripListItem {
-  trip_id: string;
-  display_label: string;
-  updated_at: string;
-  current_version: number;
-  state: string;
-  resumable_job_id?: string | null;
-  resumable_job_status?: string | null;
-  latest_job_status?: string | null;
-  has_published_itinerary: boolean;
-}
+type FilterType = "all" | "trips" | "routes" | "drafts";
 
-interface TripListResponse {
-  items: TripListItem[];
-  total: number;
-  limit: number;
-  offset: number;
-  has_more: boolean;
-}
-
-const PAGE_LIMIT = 10;
-
-export default function YourJourneysPage() {
-  const { token, isLoading: authLoading, login } = useAuth();
-  const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
-
-  const [items, setItems] = useState<TripListItem[]>([]);
-  const [total, setTotal] = useState(0);
-  const [offset, setOffset] = useState(0);
-  const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+export default function JourneysPage() {
+  const { user, loading: authLoading, getToken } = useAuth();
+  const [trips, setTrips] = useState<TripResponse[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "resumable" | "published" | "draft">(
-    "all",
-  );
-
-  const fetchJourneys = useCallback(
-    async (pageOffset: number) => {
-      if (!token) return;
-      setLoading(true);
-      setLoadError(null);
-      setAuthError(null);
-
-      try {
-        const res = await fetch(
-          `${apiBase}/api/v1/trips?limit=${PAGE_LIMIT}&offset=${pageOffset}`,
-          {
-            headers: {
-              Accept: "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            cache: "no-store",
-          },
-        );
-
-        if (res.status === 401) {
-          setAuthError("Your session has expired. Sign in again to view your saved journeys.");
-          setItems([]);
-          return;
-        }
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
-          setLoadError(
-            typeof body?.detail === "string"
-              ? body.detail
-              : `Could not load journeys (HTTP ${res.status}).`,
-          );
-          return;
-        }
-
-        const data = (await res.json()) as TripListResponse;
-        setItems(data.items);
-        setTotal(data.total);
-        setHasMore(data.has_more);
-      } catch (err) {
-        setLoadError(err instanceof Error ? err.message : "Network error loading your journeys.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [apiBase, token],
-  );
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState<FilterType>("all");
 
   useEffect(() => {
-    if (authLoading) return;
-    if (!token) {
-      setItems([]);
-      setTotal(0);
-      setHasMore(false);
-      return;
-    }
-    void fetchJourneys(offset);
-  }, [authLoading, fetchJourneys, offset, token]);
+    if (authLoading || !user) return;
 
-  const filteredItems = items.filter((item) => {
+    listTrips(getToken(), 50, 0)
+      .then((res) => setTrips(res.items))
+      .catch((err) => {
+        setError(
+          err instanceof Error ? err.message : "Failed to load your journeys"
+        );
+      })
+      .finally(() => setLoading(false));
+  }, [authLoading, user, getToken]);
+
+  const filtered = trips.filter((t) => {
+    const label = (
+      t.display_label ??
+      `${t.brief?.origin ?? ""} ${t.brief?.destination ?? ""}`
+    ).toLowerCase();
+    if (searchQuery && !label.includes(searchQuery.toLowerCase())) return false;
+    if (typeFilter === "trips" && !t.has_published_itinerary) return false;
+    if (typeFilter === "routes" && !t.route_id) return false;
+    if (typeFilter === "drafts" && t.has_published_itinerary) return false;
     if (
-      searchQuery.trim() &&
-      !item.display_label.toLowerCase().includes(searchQuery.trim().toLowerCase())
+      statusFilter !== "all" &&
+      (t.resumable_job_status ?? t.latest_job_status ?? "DRAFT") !==
+        statusFilter
     ) {
       return false;
     }
-    if (statusFilter === "resumable") return Boolean(item.resumable_job_id);
-    if (statusFilter === "published") return item.has_published_itinerary && !item.resumable_job_id;
-    if (statusFilter === "draft") return !item.resumable_job_id && !item.has_published_itinerary;
     return true;
   });
 
   return (
-    <div className="py-10 px-4 sm:px-6 max-w-6xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#15271F]">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#15271F] border border-[#B7C9AD]/20 text-xs font-semibold text-[#B7C9AD] uppercase tracking-wider mb-2">
-            <Compass className="h-3.5 w-3.5" />
-            <span>Saved Trips & Active Plans</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#F7F7F2]">Your Journeys</h1>
-          <p className="text-xs text-[#A9B8AD] mt-1">
-            Resume in-progress planning jobs, edit saved drafts, or open published itineraries.
-          </p>
-        </div>
-
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
+      <div>
         <Link
           href="/dashboard"
-          className="btn-sage px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-text-muted hover:text-evergreen"
         >
-          <Plus className="h-4 w-4" />
-          <span>New Trip</span>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back to app</span>
         </Link>
+
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight text-evergreen">
+              Your Journeys
+            </h1>
+            <p className="mt-1 text-sm text-text-muted">
+              Access your saved trip briefs, route calculations, and place
+              investigations.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/dashboard"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] border border-border bg-surface-card px-4 text-xs font-medium text-evergreen hover:bg-surface"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              <span>Import draft</span>
+            </Link>
+            <Link
+              href="/dashboard"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] bg-evergreen px-4 text-xs font-semibold text-on-evergreen hover:opacity-90"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>+ New Trip</span>
+            </Link>
+          </div>
+        </div>
       </div>
 
-      {/* Sign-in gate */}
-      {!authLoading && (!token || authError) && (
+      {/* Filter & Search Bar */}
+      <div className="rounded-[16px] border border-border-card bg-surface-card p-4 shadow-xs space-y-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+          <div className="relative md:col-span-6">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search saved journeys, corridors, or destinations..."
+              className="h-10 w-full rounded-[10px] border border-border bg-bg pl-9 pr-3 text-xs text-evergreen placeholder:text-text-muted focus:border-evergreen focus:outline-none"
+            />
+          </div>
+
+          <div className="md:col-span-3">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              aria-label="Filter by status"
+              className="h-10 w-full rounded-[10px] border border-border bg-bg px-3 text-xs font-medium text-evergreen"
+            >
+              <option value="all">All Statuses</option>
+              <option value="WAITING_USER">Needs Decision</option>
+              <option value="RUNNING">In Progress</option>
+              <option value="SUCCEEDED">Ready for Review</option>
+              <option value="DRAFT">Draft</option>
+            </select>
+          </div>
+
+          <div className="md:col-span-3">
+            <div className="flex h-10 items-center justify-between rounded-[10px] border border-border bg-bg px-3 text-xs font-medium text-evergreen">
+              <span>Sort: Last Updated (Newest first)</span>
+              <ArrowUpDown className="h-3.5 w-3.5 text-text-muted" />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+          <span className="font-mono text-[11px] uppercase text-text-muted">
+            TYPE:
+          </span>
+          {(
+            [
+              ["all", `All Types (${trips.length})`],
+              [
+                "trips",
+                `Trip Itineraries (${trips.filter((t) => t.has_published_itinerary).length})`,
+              ],
+              ["routes", `Routes (${trips.filter((t) => t.route_id).length})`],
+              [
+                "drafts",
+                `Drafts (${trips.filter((t) => !t.has_published_itinerary).length})`,
+              ],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTypeFilter(key)}
+              className={cn(
+                "rounded-full px-3 py-1 text-xs font-medium transition-colors",
+                typeFilter === key
+                  ? "bg-evergreen text-on-evergreen"
+                  : "border border-border bg-surface text-evergreen hover:bg-surface-soft"
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Results */}
+      {loading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-24 animate-pulse rounded-[16px] border border-border-card bg-surface-card"
+            />
+          ))}
+        </div>
+      ) : error ? (
         <div
           role="alert"
-          className="p-6 rounded-2xl bg-[#15271F] border border-[#D4A373]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="rounded-[16px] border border-error/30 bg-error/10 p-5 text-sm text-error"
         >
-          <div className="flex items-start gap-3 text-xs">
-            <Lock className="h-5 w-5 text-[#D4A373] shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <p className="font-bold text-[#F7F7F2] text-sm">Authentication Required</p>
-              <p className="text-[#A9B8AD]">
-                {authError ?? "Sign in with your SWENA account to view and resume your journeys."}
-              </p>
-            </div>
-          </div>
-
-          {/* Page-scoped filter notice when more than 1 API page exists */}
-          {total > items.length && (searchQuery.trim() || statusFilter !== "all") && (
-            <div className="text-[11px] text-[#A9B8AD] px-1">
-              Filtering loaded page ({items.length} of {total} journeys). Use Previous/Next to
-              check other pages.
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={login}
-            className="btn-sage px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap"
-          >
-            Sign In
-          </button>
+          {error}
         </div>
-      )}
+      ) : filtered.length === 0 ? (
+        <div className="rounded-[16px] border border-border-card bg-surface-card p-12 text-center space-y-3">
+          <FolderOpen className="mx-auto h-8 w-8 text-text-muted" />
+          <p className="text-sm font-medium text-evergreen">
+            No saved journeys match your filters
+          </p>
+          <p className="text-xs text-text-muted">
+            Create a new trip brief to start planning a corridor.
+          </p>
+          <Link
+            href="/dashboard"
+            className="inline-flex min-h-[44px] items-center rounded-[10px] bg-tomato px-5 text-xs font-semibold text-on-tomato"
+          >
+            + New Trip
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((t) => {
+            const href = t.has_published_itinerary
+              ? `/trips/${t.id}`
+              : t.resumable_job_id
+                ? `/dashboard?tripId=${t.id}&jobId=${t.resumable_job_id}`
+                : `/dashboard?tripId=${t.id}`;
 
-      {/* Authenticated content */}
-      {token && !authError && (
-        <>
-          {/* Filter & Search Bar */}
-          <div className="glass-card p-4 rounded-2xl border border-[#233e32] flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-            <div className="relative flex-1">
-              <Search className="h-4 w-4 text-[#A9B8AD] absolute left-3 top-2.5" />
-              <input
-                type="text"
-                aria-label="Search journeys"
-                placeholder="Search by origin or destination..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#0D1915] border border-[#233e32] rounded-xl pl-9 pr-3 py-2 text-xs text-[#F7F7F2] focus:outline-none focus:border-[#B7C9AD]"
-              />
-            </div>
+            const status =
+              t.resumable_job_status ??
+              t.latest_job_status ??
+              (t.has_published_itinerary ? "Ready for Review" : "Draft");
 
-            <div className="flex items-center gap-2 flex-wrap">
-              {(
-                [
-                  ["all", "All"],
-                  ["resumable", "Resumable"],
-                  ["published", "Published"],
-                  ["draft", "Drafts"],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setStatusFilter(key)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                    statusFilter === key
-                      ? "bg-[#15271F] text-[#B7C9AD] border border-[#B7C9AD]/30"
-                      : "text-[#A9B8AD] hover:text-[#F7F7F2]"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
+            const actionLabel = t.has_published_itinerary
+              ? "Open"
+              : t.resumable_job_status === "WAITING_USER"
+                ? "Resolve"
+                : t.resumable_job_id
+                  ? "Resume"
+                  : "Open";
 
-          {/* Page-scoped filter notice when more than 1 API page exists */}
-          {total > items.length && (searchQuery.trim() || statusFilter !== "all") && (
-            <div className="text-[11px] text-[#A9B8AD] px-1">
-              Filtering loaded page ({items.length} of {total} journeys). Use Previous/Next to
-              check other pages.
-            </div>
-          )}
-
-          {/* Error state */}
-          {loadError && (
-            <div
-              role="alert"
-              className="p-4 rounded-2xl bg-[#271E15]/80 border border-[#D4A373]/40 flex items-center justify-between gap-3 text-xs"
-            >
-              <div className="flex items-center gap-2.5">
-                <AlertTriangle className="h-4 w-4 text-[#D4A373] shrink-0" />
-                <span className="text-[#F7F7F2]">{loadError}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => void fetchJourneys(offset)}
-                className="px-3 py-1.5 rounded-lg bg-[#15271F] text-[#B7C9AD] border border-[#B7C9AD]/30 font-semibold"
+            return (
+              <article
+                key={t.id}
+                className="flex flex-col justify-between gap-4 rounded-[16px] border border-border-card bg-surface-card p-5 shadow-xs sm:flex-row sm:items-center"
               >
-                Retry
-              </button>
-            </div>
-          )}
-
-          {/* Loading state */}
-          {loading && (
-            <div className="space-y-3" aria-label="Loading journeys">
-              {[1, 2, 3].map((n) => (
-                <div
-                  key={n}
-                  className="glass-card p-5 rounded-2xl border border-[#233e32] animate-pulse flex items-center justify-between"
-                >
-                  <div className="space-y-2">
-                    <div className="h-4 w-48 bg-[#15271F] rounded" />
-                    <div className="h-3 w-32 bg-[#15271F] rounded" />
-                  </div>
-                  <div className="h-8 w-28 bg-[#15271F] rounded-xl" />
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Empty state (account has 0 trips vs. 0 matches on current page) */}
-          {!loading && !loadError && filteredItems.length === 0 && items.length === 0 && (
-            <div className="glass-card p-10 rounded-3xl border border-[#233e32] text-center space-y-3">
-              <Compass className="h-8 w-8 text-[#B7C9AD] mx-auto" />
-              <h2 className="text-base font-bold text-[#F7F7F2]">No saved journeys yet</h2>
-              <p className="text-xs text-[#A9B8AD] max-w-md mx-auto">
-                Start a new trip brief in the planner to save drafts, track durable jobs, and revisit
-                published itineraries from any device.
-              </p>
-              <Link
-                href="/dashboard"
-                className="btn-sage px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 mt-2"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Start Your First Trip</span>
-              </Link>
-            </div>
-          )}
-
-          {!loading && !loadError && filteredItems.length === 0 && items.length > 0 && (
-            <div className="glass-card p-8 rounded-3xl border border-[#233e32] text-center space-y-3">
-              <h2 className="text-base font-bold text-[#F7F7F2]">
-                No matching journeys on this page
-              </h2>
-              <p className="text-xs text-[#A9B8AD] max-w-md mx-auto">
-                Showing entries {offset + 1}–{offset + items.length} of {total}. Clear filters or
-                check another page.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setStatusFilter("all");
-                }}
-                className="btn-sage px-4 py-2 rounded-xl text-xs font-bold"
-              >
-                Clear filters
-              </button>
-            </div>
-          )}
-
-          {/* Trip list */}
-          {!loading && filteredItems.length > 0 && (
-            <div className="space-y-3">
-              {filteredItems.map((item) => {
-                const targetHref = item.resumable_job_id
-                  ? `/dashboard?trip_id=${encodeURIComponent(item.trip_id)}&job_id=${encodeURIComponent(item.resumable_job_id)}`
-                  : item.has_published_itinerary
-                    ? `/trips/${encodeURIComponent(item.trip_id)}`
-                    : `/dashboard?trip_id=${encodeURIComponent(item.trip_id)}`;
-
-                const actionLabel = item.resumable_job_id
-                  ? "Resume Planning"
-                  : item.has_published_itinerary
-                    ? "View Itinerary"
-                    : "Edit Brief";
-
-                return (
-                  <div
-                    key={item.trip_id}
-                    className="glass-card p-5 rounded-2xl border border-[#233e32] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                  >
-                    <div className="space-y-1.5">
-                      <div className="flex items-center gap-2.5 flex-wrap">
-                        <h2 className="text-base font-bold text-[#F7F7F2]">{item.display_label}</h2>
-                        <span className="px-2 py-0.5 rounded bg-[#15271F] text-[#B7C9AD] text-[10px] font-mono border border-[#233e32]">
-                          v{item.current_version}
-                        </span>
-                        {item.resumable_job_status ? (
-                          <span className="px-2 py-0.5 rounded bg-[#271E15] text-[#D4A373] text-[10px] font-mono border border-[#D4A373]/30">
-                            {item.resumable_job_status}
-                          </span>
-                        ) : item.has_published_itinerary ? (
-                          <span className="px-2 py-0.5 rounded bg-[#15271F] text-[#B7C9AD] text-[10px] font-mono border border-[#B7C9AD]/30">
-                            PUBLISHED
-                          </span>
-                        ) : item.latest_job_status ? (
-                          <span className="px-2 py-0.5 rounded bg-[#15271F] text-[#A9B8AD] text-[10px] font-mono border border-[#233e32]">
-                            {item.latest_job_status}
-                          </span>
-                        ) : (
-                          <span className="px-2 py-0.5 rounded bg-[#15271F] text-[#A9B8AD] text-[10px] font-mono border border-[#233e32]">
-                            {item.state.toUpperCase()}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-3 text-xs text-[#A9B8AD]">
-                        <span className="font-mono">{item.trip_id.slice(0, 8)}</span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="h-3 w-3" />
-                          Updated {new Date(item.updated_at).toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-
-                    <Link
-                      href={targetHref}
-                      className="btn-sage px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 self-start sm:self-auto whitespace-nowrap"
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-md border border-border bg-surface px-2 py-0.5 font-medium text-evergreen">
+                      Trip Planner
+                    </span>
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium",
+                        status === "WAITING_USER"
+                          ? "bg-amber-wash text-amber-notice"
+                          : "bg-success/10 text-success"
+                      )}
                     >
-                      {item.resumable_job_id ? (
-                        <RefreshCw className="h-3.5 w-3.5" />
-                      ) : !item.has_published_itinerary ? (
-                        <FileEdit className="h-3.5 w-3.5" />
-                      ) : null}
-                      <span>{actionLabel}</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
+                      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                      {status}
+                    </span>
+                    <span className="font-mono text-[11px] text-text-muted">
+                      · v{t.version}
+                    </span>
                   </div>
-                );
-              })}
-            </div>
-          )}
 
-          {/* Pagination */}
-          {(offset > 0 || hasMore) && (
-            <div className="flex items-center justify-between pt-2 text-xs text-[#A9B8AD]">
-              <span>
-                Showing {offset + 1}–{offset + items.length} of {total}
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={offset === 0 || loading}
-                  onClick={() => setOffset((prev) => Math.max(0, prev - PAGE_LIMIT))}
-                  className="px-3 py-1.5 rounded-xl bg-[#15271F] text-[#F7F7F2] border border-[#233e32] disabled:opacity-40"
-                >
-                  Previous
-                </button>
-                <button
-                  type="button"
-                  disabled={!hasMore || loading}
-                  onClick={() => setOffset((prev) => prev + PAGE_LIMIT)}
-                  className="px-3 py-1.5 rounded-xl bg-[#15271F] text-[#F7F7F2] border border-[#233e32] disabled:opacity-40"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
-          )}
-        </>
+                  <h2 className="text-lg font-semibold text-evergreen">
+                    {t.display_label ??
+                      (t.brief
+                        ? `${t.brief.origin} to ${t.brief.destination}`
+                        : `Trip ${t.id.slice(0, 8)}`)}
+                  </h2>
+
+                  <p className="font-mono text-xs text-text-muted">
+                    {t.brief?.travelers ?? 2} Travelers ·{" "}
+                    {t.brief?.budget_inr != null
+                      ? `₹${Number(t.brief.budget_inr).toLocaleString()} est.`
+                      : "Budget open"}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Link
+                    href={href}
+                    className={cn(
+                      "inline-flex min-h-[40px] items-center rounded-[10px] px-4 text-xs font-semibold transition-colors",
+                      actionLabel === "Resolve"
+                        ? "border border-border bg-surface-card text-evergreen hover:bg-surface"
+                        : "bg-evergreen text-on-evergreen hover:opacity-90"
+                    )}
+                  >
+                    {actionLabel}
+                  </Link>
+                  <Link
+                    href={href}
+                    aria-label="More options"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-border bg-surface-card text-text-muted hover:text-evergreen"
+                  >
+                    <MoreVertical className="h-4 w-4" />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       )}
     </div>
   );

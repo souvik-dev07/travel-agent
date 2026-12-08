@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+
+<html class="" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SWENA — Travel Intelligence</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&amp;family=SUSE:wght@400;500;600;700;800&amp;family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/>
+<script>
+  tailwind.config = {darkMode: "class", theme: {extend: {colors: {canvas: "#F7F5EF", evergreen: "#102D25", "evergreen-dark": "#0B1F19", "sage-wash": "#EEF1EA", "sage-soft": "#DCE3D5", "sage-accent": "#9CAF88", tomato: "#E8412C", "tomato-hover": "#D13522", "card-white": "#FFFFFF", "subtle-border": "#E2E5DC", "muted-text": "#5B6A63", "telemetry-tag": "#234035", "on-primary-fixed-variant": "#304c43", "on-surface": "#141d1a", "on-secondary": "#ffffff", "surface-container-highest": "#dbe5df", "on-surface-variant": "#414845", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#920700", "secondary-fixed-dim": "#b9cda4", "surface-container-low": "#ecf6f0", "on-primary-container": "#77968b", "on-secondary-fixed-variant": "#3b4c2c", "inverse-on-surface": "#e9f3ee", tertiary: "#310100", "inverse-primary": "#aecdc1", "primary-fixed": "#c9eadd", "on-background": "#141d1a", "on-primary": "#ffffff", "on-error": "#ffffff", "secondary-container": "#d2e6bc", "surface-variant": "#dbe5df", "on-tertiary-container": "#ff513a", "surface-bright": "#f2fcf6", "tertiary-container": "#580200", "on-primary-fixed": "#022019", secondary: "#526442", background: "#f2fcf6", "outline-variant": "#c1c8c4", surface: "#f2fcf6", "surface-tint": "#47645a", "primary-fixed-dim": "#aecdc1", "inverse-surface": "#29322f", "surface-container": "#e6f0eb", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#400100", "tertiary-fixed-dim": "#ffb4a7", "secondary-fixed": "#d5e9bf", error: "#ba1a1a", "on-error-container": "#93000a", "primary-container": "#102d25", "surface-dim": "#d2dcd7", outline: "#727975", "on-secondary-container": "#576846", primary: "#001811", "surface-container-high": "#e0ebe5", "on-secondary-fixed": "#111f05", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#ffdad4"}, fontFamily: {sans: ["SUSE", "sans-serif"], mono: ["'IBM Plex Mono'", "monospace"], headline: ["Plus Jakarta Sans"], display: ["Plus Jakarta Sans"], body: ["Plus Jakarta Sans"], label: ["Space Mono"]}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, fontSize: {}}}}
+</script>
+<style>
+  body {
+    background-color: #F7F5EF;
+    color: #102D25;
+    font-family: 'SUSE', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .font-mono-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .glass-header {
+    background: rgba(247, 245, 239, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+</style>
+</head>
+<body class="bg-canvas text-evergreen min-h-screen flex flex-col antialiased selection:bg-sage-soft selection:text-evergreen">
+<!-- ================= 1. TOP NAVIGATION ================= -->
+<header class="fixed top-0 left-0 right-0 z-50 glass-header border-b border-subtle-border/80">
+<div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+<!-- Brand Mark -->
+<a class="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-evergreen rounded" href="#home">
+<div class="w-8 h-8 rounded-[8px] bg-evergreen flex items-center justify-center text-canvas font-mono font-semibold text-xs tracking-wider shadow-sm transition-transform group-hover:scale-[1.02]">
+        SW
+      </div>
+<div class="flex flex-col">
+<span class="text-base tracking-[0.2em] font-bold text-evergreen uppercase leading-tight font-sans">SWENA</span>
+<span class="text-[9px] font-mono tracking-widest text-muted-text uppercase">Travel Intelligence</span>
+</div>
+</a>
+<!-- Centered Nav Links -->
+<nav class="hidden md:flex items-center gap-8 text-sm font-medium tracking-wide">
+<a class="text-muted-text hover:text-evergreen transition-colors py-1" href="#home">Home</a>
+<a class="text-evergreen font-bold border-b-2 border-evergreen py-1" href="#about">About</a>
+<a class="text-muted-text hover:text-evergreen transition-colors py-1" href="#contact">Contact</a>
+</nav>
+<!-- Right Action Button -->
+<div class="flex items-center gap-4">
+<a class="inline-flex items-center justify-center px-4 py-2.5 rounded-[10px] text-xs sm:text-sm font-semibold tracking-wide bg-tomato text-white hover:bg-tomato-hover transition-all duration-150 shadow-sm shadow-tomato/20" href="#plan-a-trip">
+        Plan a trip
+      </a>
+</div>
+</div>
+</header>
+<main class="flex-grow pt-28 sm:pt-32">
+<!-- ================= 2. INTRODUCTION / HERO ================= -->
+<section class="max-w-7xl mx-auto px-6 pt-6 pb-16 lg:pt-10 lg:pb-20">
+<div class="max-w-3xl">
+<span class="text-xs font-mono font-semibold text-muted-text uppercase tracking-widest block mb-4">
+        About SWENA
+      </span>
+<h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-evergreen leading-[1.18] mb-6">
+        Travel intelligence for places where details matter.
+      </h1>
+<p class="text-lg sm:text-xl text-muted-text leading-relaxed font-normal">
+        SWENA helps travelers plan multi-day journeys, check mountain road realities, and identify locations before setting out. Built for the Indian subcontinent, where elevation, daylight windows, and seasonal routes require practical facts rather than generic advice.
+      </p>
+</div>
+</section>
+<!-- ================= 3. THREE VISUAL EXAMPLES ================= -->
+<section class="w-full bg-sage-wash/50 border-y border-subtle-border/70 py-16 sm:py-20 lg:py-24">
+<div class="max-w-7xl mx-auto px-6 space-y-20 lg:space-y-28">
+<!-- Example 1: Plan a trip -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+<div class="lg:col-span-5 space-y-4">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-[6px] bg-sage-soft/70 border border-sage-accent/30 text-xs font-medium text-evergreen font-mono">
+<span>Example 01</span>
+<span class="text-muted-text">/</span>
+<span>Itinerary Synthesis</span>
+</div>
+<h2 class="text-2xl sm:text-3xl font-bold text-evergreen tracking-tight">
+            Plan a trip
+          </h2>
+<p class="text-base text-muted-text leading-relaxed">
+            Turn a brief with dates, group pace, and preferences into a realistic day-by-day itinerary with daylight driving limits.
+          </p>
+<div class="pt-2 flex flex-wrap gap-2 text-xs font-mono text-muted-text">
+<span class="bg-card-white px-2.5 py-1 rounded border border-subtle-border">Daylight-Only Routing</span>
+<span class="bg-card-white px-2.5 py-1 rounded border border-subtle-border">Pacing Buffers</span>
+<span class="bg-card-white px-2.5 py-1 rounded border border-subtle-border">Rest Constraints</span>
+</div>
+</div>
+<div class="lg:col-span-7">
+<!-- Visual Card: Travel brief + parsed constraints & 2-day timeline breakdown -->
+<div class="bg-card-white rounded-xl border border-subtle-border shadow-sm overflow-hidden">
+<!-- Header bar -->
+<div class="bg-sage-wash px-5 py-3.5 border-b border-subtle-border flex flex-wrap items-center justify-between gap-2 text-xs">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+<span class="font-bold text-evergreen tracking-wide">Trip Brief: Eastern Himalayan Foothills</span>
+</div>
+<span class="font-mono text-muted-text">Kolkata → Darjeeling · 8 Days</span>
+</div>
+<div class="p-5 sm:p-6 space-y-5">
+<!-- Parsed Constraints summary pill grid -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<div class="bg-canvas p-3 rounded-lg border border-subtle-border/80">
+<div class="text-[11px] font-mono text-muted-text uppercase">Group Profile</div>
+<div class="text-xs font-semibold text-evergreen mt-0.5">Family · Relaxed Pace</div>
+</div>
+<div class="bg-canvas p-3 rounded-lg border border-subtle-border/80">
+<div class="text-[11px] font-mono text-muted-text uppercase">Driving Rule</div>
+<div class="text-xs font-semibold text-evergreen mt-0.5">Strict Daylight Driving</div>
+</div>
+<div class="bg-canvas p-3 rounded-lg border border-subtle-border/80">
+<div class="text-[11px] font-mono text-muted-text uppercase">Accommodations</div>
+<div class="text-xs font-semibold text-evergreen mt-0.5">Heritage Tea Estates</div>
+</div>
+</div>
+<!-- 2-Day Timeline breakdown -->
+<div class="space-y-3 pt-2">
+<div class="text-xs font-bold uppercase tracking-wider text-muted-text font-mono">Paced Segment Breakdown</div>
+<!-- Day 01 -->
+<div class="border border-subtle-border rounded-lg p-3.5 bg-canvas/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-start sm:items-center gap-3">
+<span class="font-mono font-bold text-xs bg-evergreen text-canvas px-2 py-1 rounded">DAY 01</span>
+<div>
+<div class="text-sm font-semibold text-evergreen">Siliguri to Kurseong via Pankhabari</div>
+<div class="text-xs text-muted-text">Ascent through tea gardens · Hill climb section</div>
+</div>
+</div>
+<div class="flex items-center gap-4 text-xs font-mono self-end sm:self-center">
+<div class="text-right">
+<span class="block text-muted-text text-[10px] uppercase">Arrival Target</span>
+<span class="font-semibold text-evergreen">14:15 IST</span>
+</div>
+<span class="px-2 py-0.5 rounded text-[11px] bg-emerald-100 text-emerald-800 font-medium">Safe Daylight</span>
+</div>
+</div>
+<!-- Day 02 -->
+<div class="border border-subtle-border rounded-lg p-3.5 bg-canvas/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-start sm:items-center gap-3">
+<span class="font-mono font-bold text-xs bg-evergreen text-canvas px-2 py-1 rounded">DAY 02</span>
+<div>
+<div class="text-sm font-semibold text-evergreen">Kurseong to Darjeeling (Chauk Bazaar)</div>
+<div class="text-xs text-muted-text">Passing Ghoom saddle (2,258m) · Light traffic buffer</div>
+</div>
+</div>
+<div class="flex items-center gap-4 text-xs font-mono self-end sm:self-center">
+<div class="text-right">
+<span class="block text-muted-text text-[10px] uppercase">Arrival Target</span>
+<span class="font-semibold text-evergreen">15:30 IST</span>
+</div>
+<span class="px-2 py-0.5 rounded text-[11px] bg-emerald-100 text-emerald-800 font-medium">Safe Daylight</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Example 2: Improve a route -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+<div class="lg:col-span-5 order-1 lg:order-2 space-y-4">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-[6px] bg-sage-soft/70 border border-sage-accent/30 text-xs font-medium text-evergreen font-mono">
+<span>Example 02</span>
+<span class="text-muted-text">/</span>
+<span>Terrain &amp; Speed Calibrations</span>
+</div>
+<h2 class="text-2xl sm:text-3xl font-bold text-evergreen tracking-tight">
+            Improve a route
+          </h2>
+<p class="text-base text-muted-text leading-relaxed">
+            Sequence waypoints, account for mountain driving speeds, and set arrival times ahead of dusk.
+          </p>
+<div class="pt-2 flex flex-wrap gap-2 text-xs font-mono text-muted-text">
+<span class="bg-card-white px-2.5 py-1 rounded border border-subtle-border">Hairpin Caps (22–25 km/h)</span>
+<span class="bg-card-white px-2.5 py-1 rounded border border-subtle-border">Sunset 16:48 IST</span>
+<span class="bg-card-white px-2.5 py-1 rounded border border-subtle-border">+1,928m Net Elevation</span>
+</div>
+</div>
+<div class="lg:col-span-7 order-2 lg:order-1">
+<!-- Visual Card: Waypoint sequence, elevation profile diagram & dusk checkpoint -->
+<div class="bg-card-white rounded-xl border border-subtle-border shadow-sm overflow-hidden">
+<div class="bg-sage-wash px-5 py-3.5 border-b border-subtle-border flex flex-wrap items-center justify-between gap-2 text-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-evergreen">alt_route</span>
+<span class="font-bold text-evergreen tracking-wide">Mountain Route Model</span>
+</div>
+<span class="font-mono text-muted-text">NH 110 Corridor · 71.4 km</span>
+</div>
+<div class="p-5 sm:p-6 space-y-5">
+<!-- Waypoint Flow -->
+<div class="flex items-center justify-between gap-2 text-xs overflow-x-auto pb-1 font-mono">
+<div class="flex items-center gap-1.5 shrink-0">
+<div class="w-2 h-2 rounded-full bg-evergreen"></div>
+<span class="font-semibold text-evergreen">Siliguri</span>
+<span class="text-[10px] text-muted-text">(122m)</span>
+</div>
+<span class="text-muted-text">→</span>
+<div class="flex items-center gap-1.5 shrink-0">
+<div class="w-1.5 h-1.5 rounded-full bg-muted-text"></div>
+<span class="text-evergreen">Kurseong</span>
+<span class="text-[10px] text-muted-text">(1,458m)</span>
+</div>
+<span class="text-muted-text">→</span>
+<div class="flex items-center gap-1.5 shrink-0">
+<div class="w-1.5 h-1.5 rounded-full bg-muted-text"></div>
+<span class="text-evergreen">Ghoom</span>
+<span class="text-[10px] text-muted-text">(2,258m)</span>
+</div>
+<span class="text-muted-text">→</span>
+<div class="flex items-center gap-1.5 shrink-0">
+<div class="w-2 h-2 rounded-full bg-tomato"></div>
+<span class="font-semibold text-evergreen">Darjeeling</span>
+<span class="text-[10px] text-muted-text">(2,050m)</span>
+</div>
+</div>
+<!-- Elevation Profile / SVG Chart -->
+<div class="bg-canvas rounded-lg p-4 border border-subtle-border">
+<div class="flex justify-between items-center text-xs font-mono text-muted-text mb-2">
+<span>Elevation Gradient (+1,928m net)</span>
+<span class="text-tomato font-medium">Ghoom Crest: 2,258m</span>
+</div>
+<div class="h-28 w-full relative">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 400 90">
+<defs>
+<lineargradient id="grad-elevation" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#9CAF88" stop-opacity="0.35"></stop>
+<stop offset="100%" stop-color="#9CAF88" stop-opacity="0.02"></stop>
+</lineargradient>
+</defs>
+<!-- Area under curve -->
+<polygon fill="url(#grad-elevation)" points="0,85 100,75 220,40 310,12 370,25 400,28 400,90 0,90"></polygon>
+<!-- Elevation Line -->
+<polyline fill="none" points="0,85 100,75 220,40 310,12 370,25 400,28" stroke="#102D25" stroke-linejoin="round" stroke-width="2.5"></polyline>
+<!-- High Point Marker -->
+<circle cx="310" cy="12" fill="#E8412C" r="4"></circle>
+<!-- Dusk warning threshold indicator line -->
+<line stroke="#E2E5DC" stroke-dasharray="3,3" stroke-width="1" x1="0" x2="400" y1="5" y2="5"></line>
+</svg>
+</div>
+<div class="flex justify-between items-center text-[10px] font-mono text-muted-text mt-2 pt-2 border-t border-subtle-border">
+<span>Foot of hills (0 km)</span>
+<span>Hairpin Sector (32 km)</span>
+<span>Ridge Terminal (71 km)</span>
+</div>
+</div>
+<!-- Metrics Row -->
+<div class="grid grid-cols-3 gap-2.5 text-center font-mono text-xs">
+<div class="bg-canvas p-2.5 rounded-lg border border-subtle-border">
+<div class="text-[10px] text-muted-text uppercase">Speed Cap</div>
+<div class="font-bold text-evergreen mt-0.5">22–25 km/h</div>
+</div>
+<div class="bg-canvas p-2.5 rounded-lg border border-subtle-border">
+<div class="text-[10px] text-muted-text uppercase">Dusk Curfew</div>
+<div class="font-bold text-tomato mt-0.5">16:48 IST</div>
+</div>
+<div class="bg-canvas p-2.5 rounded-lg border border-subtle-border">
+<div class="text-[10px] text-muted-text uppercase">Daylight Buffer</div>
+<div class="font-bold text-emerald-700 mt-0.5">+68 mins safe</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Example 3: Identify a place -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+<div class="lg:col-span-5 space-y-4">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-[6px] bg-sage-soft/70 border border-sage-accent/30 text-xs font-medium text-evergreen font-mono">
+<span>Example 03</span>
+<span class="text-muted-text">/</span>
+<span>Terrain &amp; Geodetic Verification</span>
+</div>
+<h2 class="text-2xl sm:text-3xl font-bold text-evergreen tracking-tight">
+            Identify a place
+          </h2>
+<p class="text-base text-muted-text leading-relaxed">
+            Verify locations captured in photos and descriptions against terrain profiles and local access points.
+          </p>
+<div class="pt-2 flex flex-wrap gap-2 text-xs font-mono text-muted-text">
+<span class="bg-card-white px-2.5 py-1 rounded border border-subtle-border">Ridge Horizon Matching</span>
+<span class="bg-card-white px-2.5 py-1 rounded border border-subtle-border">Spot Elevation Check</span>
+<span class="bg-card-white px-2.5 py-1 rounded border border-subtle-border">Public Access Point</span>
+</div>
+</div>
+<div class="lg:col-span-7">
+<!-- Visual Card: Image/terrain ridge comparison, elevation check & coordinates -->
+<div class="bg-card-white rounded-xl border border-subtle-border shadow-sm overflow-hidden">
+<div class="bg-sage-wash px-5 py-3.5 border-b border-subtle-border flex flex-wrap items-center justify-between gap-2 text-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-evergreen">location_searching</span>
+<span class="font-bold text-evergreen tracking-wide">Location Identification Match</span>
+</div>
+<span class="font-mono text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded text-[11px] font-medium">Terrain Match: 98.4%</span>
+</div>
+<div class="p-5 sm:p-6 space-y-4">
+<!-- Visual comparison grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<!-- Source Image Profile -->
+<div class="space-y-2">
+<div class="text-[11px] font-mono text-muted-text uppercase flex items-center justify-between">
+<span>Target Photograph</span>
+<span class="text-evergreen font-medium">Viewpoint</span>
+</div>
+<div class="relative aspect-video rounded-lg overflow-hidden border border-subtle-border bg-slate-900">
+<img alt="Himalayan ridgeline view" class="w-full h-full object-cover opacity-85" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBsFhrDOlwHGneRiuzasg9NsIdGWAdyJifgqet3Va_VH_4RKXwTPvzAujey3chTizYJKoqDb79WDttMjMc5FsxmLf8zC0GThEh6q9xO_Jahj3fA5WFagObaLWBaQPvSN6ssr00tWBWTynaZbZKra7-e-lYqqgU2A2mxS_qHsuVm5XRh5C9ygm1O-KC0SibFRO8s5-AhSbinEvhypGWxrfOk0U-ug17aCS6REiOUfA0"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-2.5">
+<span class="text-[10px] font-mono text-white/90">Kanchenjunga Arc Profile</span>
+</div>
+</div>
+</div>
+<!-- Digital Terrain Elevation Match -->
+<div class="space-y-2">
+<div class="text-[11px] font-mono text-muted-text uppercase flex items-center justify-between">
+<span>Terrain Elevation Model</span>
+<span class="text-emerald-700 font-semibold font-mono">Verified Anchor</span>
+</div>
+<div class="aspect-video rounded-lg border border-subtle-border bg-canvas p-3 flex flex-col justify-between">
+<div class="flex justify-between items-start text-[10px] font-mono text-muted-text">
+<span>RADAR HORIZON: 312° NW</span>
+<span>SRTM-DEM 30M</span>
+</div>
+<!-- Wireframe contour representation -->
+<div class="h-14 flex items-end">
+<svg class="w-full h-full text-sage-accent" preserveaspectratio="none" viewbox="0 0 200 60">
+<path d="M0,50 L30,42 L65,18 L100,32 L135,10 L165,28 L200,45" fill="none" stroke="currentColor" stroke-width="2"></path>
+<circle cx="135" cy="10" fill="#102D25" r="3"></circle>
+<line stroke="#102D25" stroke-dasharray="2,2" stroke-width="1" x1="135" x2="135" y1="10" y2="60"></line>
+</svg>
+</div>
+<div class="text-[10px] font-mono text-evergreen font-medium flex justify-between">
+<span>Eagle's Crag Ridge</span>
+<span>Elevation: 1,458m</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Matched Geographic Coordinates block -->
+<div class="bg-canvas rounded-lg p-3.5 border border-subtle-border flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+<div>
+<span class="text-[10px] text-muted-text block uppercase">Resolved Coordinates</span>
+<span class="font-semibold text-evergreen text-sm">26° 52′ 44″ N, 88° 16′ 38″ E</span>
+</div>
+<div class="text-right">
+<span class="text-[10px] text-muted-text block uppercase">Access Point</span>
+<span class="font-medium text-evergreen">Kurseong Tourist Lodge path</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ================= 4. COMPACT SECTION: HOW RESULTS ARE CHECKED ================= -->
+<section class="max-w-7xl mx-auto px-6 py-20 lg:py-24">
+<div class="max-w-2xl mb-12">
+<span class="text-xs font-mono font-semibold text-muted-text uppercase tracking-widest block mb-3">
+        Field Verification
+      </span>
+<h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-evergreen mb-4">
+        How results are checked
+      </h2>
+<p class="text-muted-text text-base leading-relaxed">
+        Reliability in mountain geography comes from knowing where data starts and where assumptions stop.
+      </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+<!-- Pillar 1 -->
+<div class="bg-card-white p-6 rounded-xl border border-subtle-border shadow-sm flex flex-col justify-between">
+<div>
+<div class="w-9 h-9 rounded-lg bg-sage-wash flex items-center justify-center text-evergreen mb-4">
+<span class="material-symbols-outlined text-lg">assured_workload</span>
+</div>
+<h3 class="text-base font-bold text-evergreen mb-2">Direct sources</h3>
+<p class="text-sm text-muted-text leading-relaxed">
+            Schedules, official gazette notices, and ferry or rail manifests are checked directly at official portals rather than aggregated feeds.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-subtle-border/80 text-[11px] font-mono text-muted-text">
+          Primary government &amp; carrier registry
+        </div>
+</div>
+<!-- Pillar 2 -->
+<div class="bg-card-white p-6 rounded-xl border border-subtle-border shadow-sm flex flex-col justify-between">
+<div>
+<div class="w-9 h-9 rounded-lg bg-sage-wash flex items-center justify-center text-evergreen mb-4">
+<span class="material-symbols-outlined text-lg">history_toggle_off</span>
+</div>
+<h3 class="text-base font-bold text-evergreen mb-2">Telemetry freshness</h3>
+<p class="text-sm text-muted-text leading-relaxed">
+            Timestamps and observation dates are shown openly for every schedule, road advisory, and pass status.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-subtle-border/80 text-[11px] font-mono text-muted-text">
+          Visible observation timestamps
+        </div>
+</div>
+<!-- Pillar 3 -->
+<div class="bg-card-white p-6 rounded-xl border border-subtle-border shadow-sm flex flex-col justify-between">
+<div>
+<div class="w-9 h-9 rounded-lg bg-sage-wash flex items-center justify-center text-evergreen mb-4">
+<span class="material-symbols-outlined text-lg">visibility</span>
+</div>
+<h3 class="text-base font-bold text-evergreen mb-2">Visible uncertainty</h3>
+<p class="text-sm text-muted-text leading-relaxed">
+            Unmetered local fees, panchayat tolls, and seasonal trail conditions that cannot be verified are labeled as explicit unknowns instead of zero.
+          </p>
+</div>
+<div class="mt-6 pt-4 border-t border-subtle-border/80 text-[11px] font-mono text-muted-text">
+          No assumed or hidden defaults
+        </div>
+</div>
+</div>
+<!-- Explicit Disclaimer -->
+<div class="bg-canvas border border-subtle-border rounded-xl p-5 flex items-start sm:items-center gap-3.5 text-xs text-muted-text leading-relaxed">
+<span class="material-symbols-outlined text-base text-evergreen shrink-0 mt-0.5 sm:mt-0">info</span>
+<span>
+<strong class="font-semibold text-evergreen">Practical Note:</strong> SWENA does not claim guaranteed road conditions or instantaneous field alerts. Nature, weather, and administrative closures change rapidly in mountain terrain.
+      </span>
+</div>
+</section>
+<!-- ================= 5. CLOSING CALLOUT ================= -->
+<section class="w-full bg-evergreen text-canvas py-20 px-6">
+<div class="max-w-3xl mx-auto text-center flex flex-col items-center">
+<div class="w-10 h-10 rounded-full bg-evergreen-dark border border-sage-accent/30 flex items-center justify-center text-sage-soft mb-5">
+<span class="material-symbols-outlined text-xl">near_me</span>
+</div>
+<h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4">
+        Ready to explore your next journey?
+      </h2>
+<p class="text-base text-sage-soft max-w-xl mb-8 leading-relaxed font-normal">
+        Plan a custom mountain brief or inspect an existing corridor with daylight-conscious timelines.
+      </p>
+<div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+<a class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3 rounded-[10px] text-sm font-semibold tracking-wide bg-tomato text-white hover:bg-tomato-hover transition-all duration-150 shadow-sm shadow-black/20" href="#plan-a-trip">
+          Open app
+        </a>
+<a class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3 rounded-[10px] text-sm font-semibold tracking-wide bg-evergreen-dark text-white border border-sage-soft/20 hover:bg-black/30 transition-all duration-150" href="#route-optimizer">
+          Explore tools
+        </a>
+</div>
+</div>
+</section>
+</main>
+<!-- ================= 5. FOOTER ================= -->
+<footer class="bg-evergreen-dark text-[#8E9F96] py-14 text-xs border-t border-[#1C352D]">
+<div class="max-w-7xl mx-auto px-6">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-8 pb-10 border-b border-[#1C352D]">
+<!-- Brand & Note Column -->
+<div class="col-span-2 sm:col-span-1">
+<div class="flex items-center gap-2.5 mb-3">
+<div class="w-6 h-6 rounded bg-evergreen flex items-center justify-center text-canvas font-mono font-bold text-[10px] border border-sage-soft/20">
+            SW
+          </div>
+<span class="text-sm font-bold tracking-widest text-white uppercase font-sans">SWENA</span>
+</div>
+<p class="text-xs text-[#8E9F96] leading-relaxed max-w-xs mb-3 font-normal">
+          Travel intelligence for the Indian subcontinent. Focused on terrain realities, elevation, and verified daylight windows.
+        </p>
+<span class="text-[11px] font-mono text-[#5E7268]">Non-custodial · Direct source verification</span>
+</div>
+<!-- Tools -->
+<div>
+<h4 class="text-xs font-mono uppercase text-white tracking-wider mb-3">Tools</h4>
+<ul class="space-y-2">
+<li><a class="hover:text-white transition-colors" href="#plan-a-trip">Trip Planner</a></li>
+<li><a class="hover:text-white transition-colors" href="#route-optimizer">Route Optimizer</a></li>
+<li><a class="hover:text-white transition-colors" href="#media-location-identifier">Media Identifier</a></li>
+</ul>
+</div>
+<!-- About -->
+<div>
+<h4 class="text-xs font-mono uppercase text-white tracking-wider mb-3">About</h4>
+<ul class="space-y-2">
+<li><a class="hover:text-white transition-colors" href="#about">About SWENA</a></li>
+<li><a class="hover:text-white transition-colors" href="#contact">Contact</a></li>
+</ul>
+</div>
+<!-- Legal -->
+<div>
+<h4 class="text-xs font-mono uppercase text-white tracking-wider mb-3">Legal</h4>
+<ul class="space-y-2">
+<li><a class="hover:text-white transition-colors" href="#terms">Terms of Service</a></li>
+<li><a class="hover:text-white transition-colors" href="#privacy">Privacy Policy</a></li>
+</ul>
+</div>
+</div>
+<!-- Copyright -->
+<div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono text-[#5E7268]">
+<div>
+        © 2025 SWENA. All rights reserved.
+      </div>
+<div>
+        Travel Intelligence Instrument
+      </div>
+</div>
+</div>
+</footer>
+</body></html>

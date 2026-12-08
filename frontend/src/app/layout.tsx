@@ -1,132 +1,51 @@
 import type { Metadata } from "next";
-import "./globals.css";
+import { Suspense } from "react";
+import { Plus_Jakarta_Sans, Space_Mono } from "next/font/google";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { AuthProvider } from "@/components/providers/AuthProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
-import { AuthProvider } from "@/components/providers/AuthProvider";
-import { ThemeProvider } from "@/components/providers/ThemeProvider";
-import { Bodoni_Moda, Plus_Jakarta_Sans, Space_Mono } from "next/font/google";
-import { cn } from "@/lib/utils";
-
-const bodoni = Bodoni_Moda({
-  subsets: ["latin"],
-  variable: "--font-serif",
-  display: "swap",
-});
+import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
+  weight: ["400", "500", "600", "700"],
 });
 
 const spaceMono = Space_Mono({
+  variable: "--font-space-mono",
   subsets: ["latin"],
   weight: ["400", "700"],
-  variable: "--font-mono",
-  display: "swap",
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://swena.travel"),
-  title: {
-    default: "SWENA — India-First Travel Intelligence | We Gave You Memory",
-    template: "%s | SWENA Travel Intelligence",
-  },
+  title: "SWENA — Sovereign Travel Intelligence",
   description:
-    "India-first multi-modal travel planning, optimization, and comparison platform. Zero hallucinations, constraint-solved road & rail scheduling, transparent budget calculations, and authentic direct supplier handoff.",
-  keywords: [
-    "India travel planner",
-    "Western Ghats road trip",
-    "Rajasthan heritage itinerary",
-    "Konkan coast driving route",
-    "India road trip planner",
-    "constraint solved travel",
-    "IRCTC direct handoff",
-    "transparent travel budget",
-  ],
-  authors: [{ name: "SWENA Intelligence" }],
-  creator: "SWENA Technologies",
-  publisher: "SWENA",
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    url: "https://swena.travel",
-    siteName: "SWENA Travel Intelligence",
-    title: "SWENA — India-First Travel Intelligence | We Gave You Memory",
-    description:
-      "Bring driving routes, daily stops, and transparent budget assumptions into one calm workspace. Zero hallucinations, direct supplier handoff.",
-    images: [
-      {
-        url: "/images/destinations/western-ghats.jpg",
-        width: 1200,
-        height: 630,
-        alt: "SWENA Indian Travel Corridors — Western Ghats Tea Estates",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "SWENA — India-First Travel Intelligence",
-    description:
-      "Bring driving routes, daily stops, and transparent budget assumptions into one calm workspace. Zero hallucinations, direct supplier handoff.",
-    images: ["/images/destinations/western-ghats.jpg"],
-  },
+    "Modern calm travel intelligence. Plan, verify, and optimize corridor-grade journeys.",
 };
 
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "SWENA",
-  legalName: "SWENA Travel Intelligence Technologies",
-  url: "https://swena.travel",
-  logo: "https://swena.travel/images/destinations/western-ghats.jpg",
-  description:
-    "India-first travel intelligence and multi-modal route planning platform with zero hallucinations and direct official merchant handoffs.",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Indiranagar",
-    addressLocality: "Bengaluru",
-    addressRegion: "Karnataka",
-    postalCode: "560038",
-    addressCountry: "IN",
-  },
-  contactPoint: {
-    "@type": "ContactPoint",
-    email: "concierge@swena.travel",
-    contactType: "customer service",
-    availableLanguage: ["English", "Hindi", "Kannada"],
-  },
-};
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html lang="en" className={cn("font-sans", bodoni.variable, plusJakarta.variable, spaceMono.variable)}>
-      <body className="antialiased bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-        />
+    <html
+      lang="en"
+      className={`${plusJakarta.variable} ${spaceMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-full flex flex-col bg-bg text-text">
         <ThemeProvider>
           <AuthProvider>
-            <SmoothScrollProvider>
+            <Suspense fallback={<header className="h-16 border-b border-border-subtle bg-surface" />}>
               <Navbar />
-              <main id="main-content" className="min-h-screen">
-                {children}
-              </main>
+            </Suspense>
+            <main className="flex-1">{children}</main>
+            <Suspense fallback={<footer className="h-20 border-t border-border bg-footer-app" />}>
               <Footer />
-            </SmoothScrollProvider>
+            </Suspense>
           </AuthProvider>
         </ThemeProvider>
       </body>

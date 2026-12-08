@@ -1,177 +1,245 @@
-import type { Metadata } from "next";
-import { MessageSquare, MapPin, Mail, ShieldCheck, Clock } from "lucide-react";
-import { ContactForm } from "@/components/marketing/ContactForm";
+"use client";
 
-export const metadata: Metadata = {
-  title: "Contact Concierge & Supplier Registry",
-  description:
-    "Connect with SWENA Travel Intelligence: bespoke itinerary curation, verified supplier registry submissions, and Indian corridor data feedback.",
-  alternates: {
-    canonical: "/contact",
-  },
-  openGraph: {
-    title: "Contact Concierge & Supplier Registry | SWENA",
-    description:
-      "Connect with SWENA Travel Intelligence for bespoke itinerary inquiries, supplier verification, and road corridor data feedback.",
-    url: "https://swena.travel/contact",
-    type: "website",
-    images: [
-      {
-        url: "/images/destinations/western-ghats.jpg",
-        width: 1200,
-        height: 630,
-        alt: "SWENA Travel Intelligence Concierge Desk",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Contact SWENA Travel Intelligence",
-    description:
-      "Connect with SWENA for bespoke itinerary curation, supplier verification, and corridor feedback.",
-    images: ["/images/destinations/western-ghats.jpg"],
-  },
-};
+import { useState } from "react";
+import { Clock, Compass, Handshake } from "lucide-react";
+import { submitContactInquiry } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
-const contactJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "ContactPage",
-  name: "SWENA Concierge & Registry Contact Desk",
-  url: "https://swena.travel/contact",
-  description:
-    "Direct contact channels for SWENA Travel Intelligence: bespoke journey assistance, supplier registry submissions, and corridor feedback.",
-  mainEntity: {
-    "@type": "TouristInformationCenter",
-    name: "SWENA Travel Intelligence Technologies",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Indiranagar",
-      addressLocality: "Bengaluru",
-      addressRegion: "Karnataka",
-      postalCode: "560038",
-      addressCountry: "IN",
-    },
-    email: "concierge@swena.travel",
-    telephone: "+91-80-4900-SWENA",
-    openingHours: "Mo-Fr 09:00-18:00",
-  },
-};
+const TOPICS = [
+  "General inquiry",
+  "Route & terrain data",
+  "Trip planning feedback",
+  "Partnerships",
+];
 
 export default function ContactPage() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [topic, setTopic] = useState(TOPICS[0]);
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      await submitContactInquiry({ name, email, topic, message });
+      setSubmitted(true);
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to submit inquiry"
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <div className="relative min-h-screen bg-[#0D1915] text-[#F7F7F2]">
-      {/* Structured SEO Data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }}
-      />
-
-      {/* Header Chapter */}
-      <section className="relative pt-24 pb-16 px-6 sm:px-12 border-b border-[#233E32]">
-        <div className="mx-auto max-w-4xl text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#15271F] border border-[#B7C9AD]/20 text-xs font-semibold text-[#B7C9AD] uppercase tracking-wider">
-            <MessageSquare className="h-3.5 w-3.5" />
-            <span>Direct Concierge & Registry Desk</span>
+    <div className="mx-auto max-w-6xl px-6 py-12">
+      <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+        {/* Left Column */}
+        <div className="space-y-6 lg:col-span-5">
+          <div>
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-tomato">
+              CONTACT
+            </span>
+            <h1 className="mt-2 text-4xl font-semibold tracking-tight text-evergreen sm:text-5xl">
+              Get in touch.
+            </h1>
+            <p className="mt-4 text-sm leading-relaxed text-text-muted sm:text-base">
+              Have questions about SWENA, route data, or travel planning? Send
+              us a message and our team will get back to you.
+            </p>
           </div>
 
-          <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#F7F7F2] leading-[1.04]">
-            Speak with our <br className="hidden sm:inline" />
-            <span className="italic text-[#B7C9AD] font-normal">concierge desk.</span>
-          </h1>
-
-          <p className="text-base sm:text-lg text-[#A9B8AD] leading-relaxed max-w-2xl mx-auto font-normal">
-            Whether you are designing a complex Western Ghats road circuit, verifying estate
-            accommodation rates, or submitting toll plaza feedback, our team is here.
-          </p>
-        </div>
-      </section>
-
-      {/* Main Content Grid */}
-      <section className="py-20 px-6 sm:px-12">
-        <div className="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Column: Direct Info & Integrity Guarantees (5 cols) */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="rounded-2xl bg-[#15271F] border border-[#233E32] p-6 space-y-3">
-              <div className="flex items-center gap-2.5 text-[#B7C9AD]">
-                <MapPin className="h-5 w-5" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#F7F7F2]">
-                  Registered Headquarters
-                </h3>
+          <div className="space-y-4">
+            <div className="flex items-start gap-4 rounded-[16px] border border-border-card bg-surface-card p-5 shadow-xs">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-evergreen">
+                <Compass className="h-4 w-4" />
               </div>
-              <p className="text-sm text-[#A9B8AD] leading-relaxed">
-                SWENA Travel Intelligence Technologies
-                <br />
-                Indiranagar, Bengaluru, Karnataka 560038
-                <br />
-                India
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-[#15271F] border border-[#233E32] p-6 space-y-3">
-              <div className="flex items-center gap-2.5 text-[#B7C9AD]">
-                <Mail className="h-5 w-5" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#F7F7F2]">
-                  Dedicated Desks
-                </h3>
-              </div>
-              <div className="space-y-2 text-sm text-[#A9B8AD]">
-                <div>
-                  <span className="text-xs text-[#6E8274] block">
-                    Traveler & Journey Concierge:
-                  </span>
-                  <a
-                    href="mailto:concierge@swena.travel"
-                    className="text-[#B7C9AD] hover:underline font-mono"
-                  >
-                    concierge@swena.travel
-                  </a>
-                </div>
-                <div>
-                  <span className="text-xs text-[#6E8274] block">
-                    Supplier Registry & Partnerships:
-                  </span>
-                  <a
-                    href="mailto:registry@swena.travel"
-                    className="text-[#B7C9AD] hover:underline font-mono"
-                  >
-                    registry@swena.travel
-                  </a>
-                </div>
+              <div>
+                <h2 className="text-sm font-semibold text-evergreen">
+                  Route &amp; Corridor Feedback
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-text-muted">
+                  Notice changes in mountain pass statuses, seasonal openings,
+                  or pavement conditions? Let us know so we can update regional
+                  route baselines.
+                </p>
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[#15271F] border border-[#233E32] p-6 space-y-3">
-              <div className="flex items-center gap-2.5 text-[#B7C9AD]">
-                <ShieldCheck className="h-5 w-5" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#F7F7F2]">
-                  Supplier Registry Integrity
-                </h3>
+            <div className="flex items-start gap-4 rounded-[16px] border border-border-card bg-surface-card p-5 shadow-xs">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-evergreen">
+                <Handshake className="h-4 w-4" />
               </div>
-              <p className="text-xs sm:text-sm text-[#A9B8AD] leading-relaxed">
-                Are you a registered heritage homestay, licensed transport operator, or tourism
-                authority? We verify all partner records through our typed evidence pipeline without
-                charging listing fees.
-              </p>
+              <div>
+                <h2 className="text-sm font-semibold text-evergreen">
+                  Partnerships &amp; Field Research
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-text-muted">
+                  We collaborate with alpine research teams, local transit
+                  guides, and geospatial organizations across the Himalayas and
+                  Western Ghats.
+                </p>
+              </div>
             </div>
 
-            <div className="rounded-2xl bg-[#0A1411] border border-[#233E32]/60 p-5 space-y-2 text-xs text-[#6E8274]">
-              <div className="flex items-center gap-2 text-[#A9B8AD] font-semibold">
-                <Clock className="h-4 w-4 text-[#B7C9AD]" />
-                <span>Response Commitment</span>
+            <div className="flex items-start gap-4 rounded-[16px] border border-border-card bg-surface-card p-5 shadow-xs">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-evergreen">
+                <Clock className="h-4 w-4" />
               </div>
-              <p className="leading-relaxed">
-                We do not use synthetic AI chatbots that fabricate promises. Inquiries are handled
-                directly by our engineering and concierge team within 24 to 48 business hours.
-              </p>
+              <div>
+                <h2 className="text-sm font-semibold text-evergreen">
+                  Direct Assistance
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-text-muted">
+                  Need personalized itinerary guidance or experiencing issues
+                  with our trip generation tools? Our support team is here to
+                  assist.
+                </p>
+              </div>
             </div>
-          </div>
-
-          {/* Right Column: Contact Form (7 cols) */}
-          <div className="lg:col-span-7">
-            <ContactForm />
           </div>
         </div>
-      </section>
+
+        {/* Right Column: Form */}
+        <div className="rounded-[16px] border border-border-card bg-surface-card p-6 shadow-xs sm:p-8 lg:col-span-7">
+          <div className="border-b border-border-card pb-4">
+            <h2 className="text-xl font-semibold text-evergreen">
+              Send a message
+            </h2>
+            <p className="mt-1 text-xs text-text-muted">
+              Please provide your details below and we will route your inquiry
+              directly.
+            </p>
+          </div>
+
+          {submitted ? (
+            <div className="mt-6 rounded-[12px] border border-success/30 bg-success/10 p-4 text-sm text-success">
+              Your inquiry has been logged. Thank you for reaching out.
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+              <div>
+                <label
+                  htmlFor="name"
+                  className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-evergreen"
+                >
+                  YOUR NAME <span className="text-tomato">*</span>
+                </label>
+                <input
+                  id="name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Rohan Mehta"
+                  className="mt-1.5 w-full min-h-[44px] rounded-[10px] border border-border bg-bg/60 px-3.5 text-sm text-evergreen focus:border-evergreen focus:bg-surface-card focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="email"
+                  className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-evergreen"
+                >
+                  EMAIL ADDRESS <span className="text-tomato">*</span>
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="rohan.mehta@example.com"
+                  className="mt-1.5 w-full min-h-[44px] rounded-[10px] border border-border bg-bg/60 px-3.5 text-sm text-evergreen focus:border-evergreen focus:bg-surface-card focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <span className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-evergreen">
+                  TOPIC <span className="text-tomato">*</span>
+                </span>
+                <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {TOPICS.map((t) => (
+                    <label
+                      key={t}
+                      className={cn(
+                        "flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-[10px] border px-3.5 text-xs font-medium transition-colors",
+                        topic === t
+                          ? "border-evergreen bg-surface text-evergreen"
+                          : "border-border bg-bg/60 text-text-muted hover:bg-surface"
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="topic"
+                        value={t}
+                        checked={topic === t}
+                        onChange={() => setTopic(t)}
+                      />
+                      <span>{t}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="message"
+                    className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-evergreen"
+                  >
+                    MESSAGE <span className="text-tomato">*</span>
+                  </label>
+                  <span className="font-mono text-[11px] text-text-muted tabular-nums">
+                    {message.length} / 1200
+                  </span>
+                </div>
+                <textarea
+                  id="message"
+                  rows={4}
+                  maxLength={1200}
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Inquiring about seasonal route road status between Manali and Padum via Shinku La."
+                  className="mt-1.5 w-full rounded-[10px] border border-border bg-bg/60 p-3.5 text-sm text-evergreen focus:border-evergreen focus:bg-surface-card focus:outline-none"
+                />
+              </div>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="rounded-[10px] border border-error/30 bg-error/10 px-4 py-3 text-xs text-error"
+                >
+                  {error}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex min-h-[44px] items-center rounded-[10px] bg-evergreen px-6 font-mono text-xs font-semibold uppercase tracking-wider text-on-evergreen hover:opacity-90 disabled:opacity-50"
+                >
+                  {submitting ? "SENDING..." : "SEND MESSAGE"}
+                </button>
+                <span className="font-mono text-[11px] text-text-muted">
+                  Response sent via verified email
+                </span>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

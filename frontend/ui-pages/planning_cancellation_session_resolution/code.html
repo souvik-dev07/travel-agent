@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+
+<html class="" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>SWENA — Sovereign Travel Intelligence</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {"on-tertiary-fixed-variant": "#920700", "surface-container": "#e6f0eb", "surface-container-lowest": "#ffffff", error: "#ba1a1a", "on-secondary-fixed-variant": "#3b4c2c", "surface-variant": "#dbe5df", "primary-fixed-dim": "#aecdc1", "outline-variant": "#c1c8c4", "surface-bright": "#f2fcf6", "on-surface-variant": "#414845", "inverse-on-surface": "#e9f3ee", "on-secondary-fixed": "#111f05", primary: "#001811", "secondary-container": "#d2e6bc", "on-secondary": "#ffffff", "on-tertiary": "#ffffff", "tertiary-fixed": "#ffdad4", "secondary-fixed": "#d5e9bf", "surface-container-high": "#e0ebe5", outline: "#727975", "surface-container-highest": "#dbe5df", "on-primary-fixed-variant": "#304c43", "on-background": "#141d1a", "on-error-container": "#93000a", tertiary: "#310100", "inverse-surface": "#29322f", "primary-container": "#102d25", background: "#f2fcf6", "on-primary-container": "#77968b", "inverse-primary": "#aecdc1", "on-secondary-container": "#576846", "secondary-fixed-dim": "#b9cda4", "error-container": "#ffdad6", "surface-tint": "#47645a", "on-tertiary-fixed": "#400100", "on-error": "#ffffff", "on-tertiary-container": "#ff513a", "on-primary-fixed": "#022019", "on-surface": "#141d1a", "surface-dim": "#d2dcd7", "on-primary": "#ffffff", "tertiary-container": "#580200", "surface-container-low": "#ecf6f0", surface: "#f2fcf6", "tertiary-fixed-dim": "#ffb4a7", secondary: "#526442", "primary-fixed": "#c9eadd"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {margin: "2rem", gutter: "1.5rem", "space-xl": "2.5rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "space-md": "1rem", "space-xs": "0.25rem"}, fontFamily: {headline: ["Plus Jakarta Sans"], display: ["Plus Jakarta Sans"], body: ["Plus Jakarta Sans"], label: ["Space Mono"], "display-lg": ["Instrument Sans"], "headline-sm": ["Instrument Sans"], "body-lg": ["Instrument Sans"], "code-sm": ["IBM Plex Mono"], "editorial-body": ["Newsreader"], "body-md": ["Instrument Sans"], "label-sm": ["IBM Plex Mono"], "body-sm": ["Instrument Sans"], "headline-lg": ["Instrument Sans"], "display-lg-mobile": ["Instrument Sans"], "headline-md": ["Instrument Sans"], "label-md": ["IBM Plex Mono"]}, fontSize: {"display-lg": ["3rem", {lineHeight: "3.5rem", fontWeight: "600"}], "headline-sm": ["1.25rem", {lineHeight: "1.75rem", fontWeight: "500"}], "body-lg": ["1.125rem", {lineHeight: "1.75rem", fontWeight: "400"}], "code-sm": ["0.8125rem", {lineHeight: "1.125rem", fontWeight: "400"}], "editorial-body": ["1.125rem", {lineHeight: "1.85rem", fontWeight: "400"}], "body-md": ["1rem", {lineHeight: "1.5rem", fontWeight: "400"}], "label-sm": ["0.75rem", {lineHeight: "1rem", fontWeight: "400"}], "body-sm": ["0.875rem", {lineHeight: "1.25rem", fontWeight: "400"}], "headline-lg": ["2rem", {lineHeight: "2.5rem", fontWeight: "600"}], "display-lg-mobile": ["2rem", {lineHeight: "2.5rem", fontWeight: "600"}], "headline-md": ["1.5rem", {lineHeight: "2rem", fontWeight: "600"}], "label-md": ["0.875rem", {lineHeight: "1.25rem", fontWeight: "500"}]}}}}</script></head><body class="bg-surface font-body text-on-surface antialiased"><header class="sticky top-0 z-50 w-full h-16 px-6 lg:px-8 bg-surface-lowest border-b border-surface-variant flex items-center justify-between relative"><div class="flex items-center gap-3"><a class="flex items-center gap-3 text-on-surface hover:opacity-90 transition-opacity" href="/app"><div class="w-9 h-9 rounded-xl bg-[#001811] flex items-center justify-center text-[#ffffff] font-headline font-semibold text-base tracking-normal shadow-sm">S</div><span class="font-headline font-bold tracking-tight text-on-surface text-lg leading-none">SWENA</span></a></div><nav class="hidden md:flex items-center p-1 rounded-full bg-[#f0eee6] gap-1"><a aria-current="page" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-lowest text-on-surface shadow-sm font-headline text-sm font-medium tracking-normal transition-all" data-path="trip-planner" href="/app/plan"><span class="w-2 h-2 rounded-full bg-[#237644]"></span><span>Plan a Trip</span></a><a class="inline-flex items-center px-4 py-2 rounded-full text-on-surface-variant hover:text-on-surface font-headline text-sm font-medium tracking-normal transition-all" data-path="route-optimizer" href="/app/routes">Route Optimizer</a><a class="inline-flex items-center px-4 py-2 rounded-full text-on-surface-variant hover:text-on-surface font-headline text-sm font-medium tracking-normal transition-all" data-path="media-identifier" href="/app/media">Media Analyzer</a></nav><div class="flex items-center gap-3"><div class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-surface-variant bg-surface-lowest text-on-surface-variant cursor-pointer hover:border-outline-variant transition-colors"><span class="material-symbols-outlined text-[18px] text-on-surface-variant">search</span><span class="font-body text-sm text-on-surface-variant">Search</span><span class="px-1.5 py-0.5 rounded border border-surface-variant font-label text-[11px] text-on-surface-variant bg-surface-container-low ml-1">⌘K</span></div><div class="h-6 w-px bg-surface-variant hidden sm:block"></div><div class="relative"><button aria-expanded="true" class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-surface-container-low hover:bg-surface-container transition-all cursor-pointer border border-transparent focus:outline-none" id="travel-desk-trigger" onclick="toggleTravelDeskPopover()" type="button"><div class="w-8 h-8 rounded-full bg-[#001811] text-[#ffffff] flex items-center justify-center font-headline font-semibold text-xs tracking-wider">TD</div><div class="flex flex-col text-left"><span class="font-headline text-xs font-semibold text-on-surface leading-tight">Travel Desk</span><span class="font-label text-[10px] text-on-surface-variant leading-tight">#TD-704</span></div><span class="material-symbols-outlined text-[18px] text-on-surface-variant transition-transform" id="travel-desk-chevron" style="transform: rotate(180deg);">expand_more</span></button><div class="absolute right-0 top-full mt-2 w-80 sm:w-88 rounded-2xl bg-surface-lowest border border-surface-variant shadow-xl p-4 z-50 text-on-surface" id="travel-desk-popover"><div class="p-3 rounded-xl bg-surface-container-low flex items-start justify-between gap-3"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-[#001811] text-[#ffffff] flex items-center justify-center font-headline font-semibold text-sm shrink-0">TD</div><div class="flex flex-col"><div class="flex items-center gap-2"><span class="font-headline text-sm font-semibold text-on-surface">Travel Desk</span><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e8f5e9] text-[#237644] font-label text-[10px] font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-[#237644]"></span>Active</span></div><span class="font-label text-[11px] text-on-surface-variant mt-0.5">#TD-704 · Ops Console</span></div></div><button aria-label="Close popover" class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container transition-colors" onclick="toggleTravelDeskPopover()" type="button"><span class="material-symbols-outlined text-[18px]">close</span></button></div><div class="mt-3 p-3.5 rounded-xl border border-surface-variant bg-surface-lowest hover:bg-surface-container-low/50 transition-colors"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-on-surface">bookmark_border</span><span class="font-headline text-sm font-semibold text-on-surface">Your Journeys</span></div><span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label text-[11px] font-semibold">3 Saved</span></div><p class="font-body text-xs text-on-surface-variant mt-1.5 leading-relaxed">Access saved trip briefs, routes &amp; candidate dossiers</p></div><div class="mt-3 space-y-1 font-body text-sm"><a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-surface-container-low transition-colors" href="/app/settings"><span class="material-symbols-outlined text-[20px] text-on-surface-variant">tune</span><span class="font-medium">Desk &amp; API Settings</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-surface-container-low transition-colors" href="/app/privacy"><span class="material-symbols-outlined text-[20px] text-on-surface-variant">shield</span><span class="font-medium">Methodology &amp; Privacy</span></a></div><div class="mt-2 pt-2 border-t border-surface-variant"><button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-error hover:bg-surface-container-low transition-colors font-body text-sm font-medium" type="button"><span class="material-symbols-outlined text-[20px] text-error">logout</span><span>Sign Out</span></button></div></div></div></div></header><main class="w-full bg-surface min-h-[calc(100vh-64px)]"><div class="flex flex-col w-full">
+<!-- Session Status & Cancellation State Subbar -->
+<div class="h-10 w-full px-6 lg:px-8 bg-surface-container-low border-b border-[#D4D8D1] flex items-center justify-between text-xs"><div class="flex items-center gap-2 font-label text-on-surface-variant"><div class="flex items-center gap-3"><span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">SESSION: <strong class="text-on-surface font-semibold">TRP-2025-088</strong></span><span class="text-surface-variant">•</span><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label text-[11px] font-medium" id="subbar-status-badge"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span id="subbar-status-text">Cancellation Requested (Awaiting Confirmation)</span></span></div></div><div class="flex items-center gap-3 font-label text-xs text-on-surface-variant hidden sm:flex"><span class="tabular-nums">Last sync: Just now (14:38:12 IST)</span></div></div>
+<!-- Top Specimen & Execution Ribbon -->
+<section class="w-full bg-surface-container-low px-6 lg:px-12 py-7"><div class="max-w-7xl mx-auto flex flex-col gap-6">
+<!-- Interactive State Selector Bar -->
+<div class="flex flex-wrap items-center justify-between gap-3 p-2 bg-surface-container-highest rounded-xl text-xs font-label">
+<div class="flex items-center gap-2 pl-2 text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-[16px] text-primary">tune</span>
+<span>Cancellation State Simulator:</span>
+</div>
+<div class="flex flex-wrap gap-1.5" id="state-toggle-group">
+<button class="px-3 py-1.5 rounded-lg font-medium text-xs text-on-surface-variant hover:text-on-surface bg-surface-container transition-all" id="btn-state-requesting" onclick="setCancelState('requesting')" type="button">Requesting cancellation</button>
+<button class="px-3 py-1.5 rounded-lg font-medium text-xs bg-primary text-on-primary shadow-sm transition-all" id="btn-state-requested" onclick="setCancelState('requested')" type="button">Cancellation requested (Current)</button>
+<button class="px-3 py-1.5 rounded-lg font-medium text-xs text-on-surface-variant hover:text-on-surface bg-surface-container transition-all" id="btn-state-cancelled" onclick="setCancelState('cancelled')" type="button">Cancelled (Confirmed)</button>
+<button class="px-3 py-1.5 rounded-lg font-medium text-xs text-on-surface-variant hover:text-on-surface bg-surface-container transition-all" id="btn-state-completed" onclick="setCancelState('completed')" type="button">Planning completed first</button>
+<button class="px-3 py-1.5 rounded-lg font-medium text-xs text-on-surface-variant hover:text-on-surface bg-surface-container transition-all" id="btn-state-failed" onclick="setCancelState('failed')" type="button">Cancellation failed</button>
+</div>
+</div>
+<!-- Eyebrow & Status Row -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 rounded-full bg-primary ring-4 ring-primary-fixed"></span>
+<span class="font-label text-xs uppercase tracking-widest text-on-surface-variant font-medium">
+      Planning Session · ID: TRP-2025-088
+    </span>
+</div>
+<div class="flex items-center gap-3">
+<span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label text-xs font-semibold" id="banner-status-pill">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span id="banner-pill-text">Cancellation requested</span>
+</span>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label text-xs">
+      Server confirmation pending
+    </span>
+<span class="font-label text-xs text-on-surface-variant hidden sm:inline tabular-nums">
+      Last sync: Just now (14:38:12 IST)
+    </span>
+</div>
+</div>
+<!-- Main Headline & Narrative Context -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+<div class="max-w-3xl space-y-2">
+<h1 class="font-headline text-3xl sm:text-4xl lg:text-[42px] leading-tight text-on-surface font-normal tracking-tight" id="planning-headline">
+      Kolkata to Darjeeling Ridgeline
+    </h1>
+<p class="font-body text-base text-on-surface-variant leading-relaxed max-w-[68ch]" id="planning-subtext">
+      Hill Cart Road transit corridor, IRCTC train schedules, and mountain daylight envelopes.
+    </p>
+</div>
+<!-- Primary Header Actions Container -->
+<div class="flex items-center gap-3 shrink-0" id="header-action-container">
+<button class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-surface-container-high text-on-surface-variant font-label text-xs tracking-wide cursor-not-allowed opacity-75" type="button">
+<span class="material-symbols-outlined text-[16px] animate-pulse text-primary">hourglass_top</span>
+<span>Cancellation in progress...</span>
+</button>
+</div>
+</div>
+<!-- Dynamic Solid Cancellation State Card -->
+<div class="w-full p-5 sm:p-6 rounded-xl bg-surface-container-lowest border-l-4 border-l-primary shadow-sm transition-all" id="cancellation-state-panel">
+<!-- State content populated via script & initialized to requested -->
+<div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+<div class="flex items-start gap-4 flex-1">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center shrink-0 text-primary mt-0.5">
+<span class="material-symbols-outlined text-[24px]">hourglass_empty</span>
+</div>
+<div class="space-y-1.5 flex-1">
+<div class="flex flex-wrap items-center gap-3">
+<h2 class="font-headline text-lg sm:text-xl font-medium text-on-surface">Cancellation requested</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label text-[10px] font-semibold uppercase tracking-wider">Awaiting Server Confirmation</span>
+</div>
+<p class="font-body text-sm text-on-surface-variant leading-relaxed max-w-[80ch]">
+          Cancellation requested. Waiting for server confirmation. Any segments already resolved will be saved to your journeys.
+        </p>
+<div class="flex items-center gap-2 pt-1 font-label text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-secondary">check_circle</span>
+<span>3 corridor legs, brief parameters, and terrain benchmarks safely retained.</span>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-2.5 shrink-0 pt-2 md:pt-0">
+<button class="px-4 py-2 rounded-lg bg-primary text-on-primary font-label text-xs font-medium hover:opacity-90 transition-opacity shadow-sm" type="button">
+        Return to saved work
+      </button>
+<button class="px-4 py-2 rounded-lg border border-surface-variant text-on-surface font-label text-xs font-medium hover:bg-surface-container transition-colors" type="button">
+        Resume planning
+      </button>
+</div>
+</div>
+</div>
+<!-- Clean Progress Stage Indicator -->
+<div class="w-full bg-surface-container rounded-xl p-3 sm:p-4">
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<div class="flex items-center gap-3 p-2 rounded-lg bg-surface-container-lowest">
+<div class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-xs font-semibold">
+<span class="material-symbols-outlined text-[14px]">done</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">Stage 1 · Verified</span>
+<span class="font-body text-xs font-medium text-on-surface truncate">Brief Ingestion &amp; Constraints</span>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 rounded-lg bg-primary-fixed/50">
+<div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-xs font-bold">
+<span class="material-symbols-outlined text-[14px]">pause</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label text-[11px] uppercase tracking-wider text-primary font-semibold">Stage 2 · Paused</span>
+<span class="font-body text-xs font-semibold text-on-surface truncate">Corridor &amp; Mountain Kinematics</span>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 rounded-lg bg-surface-container-high opacity-70">
+<div class="w-6 h-6 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center font-label text-xs">
+        3
+      </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">Stage 3 · Deferred</span>
+<span class="font-body text-xs text-on-surface-variant truncate">Proposal Ledger &amp; Audited Cost</span>
+</div>
+</div>
+</div>
+</div>
+</div></section>
+<!-- Workspace Grid: Left Timeline/HITL (720-780px target) + Right Brief Ledger -->
+<div class="w-full px-6 lg:px-12 py-10">
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- LEFT & CENTER: Readable Activity Stream & Human Intervention (Col 7 / 8) -->
+<div class="lg:col-span-8 flex flex-col gap-8 min-w-0">
+<!-- 1. Readable Activity Stream Section -->
+<section class="bg-surface-container-lowest rounded-xl p-6 sm:p-8 shadow-sm"><div class="flex items-center justify-between pb-6 mb-6">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-label text-xs uppercase tracking-wider text-secondary font-semibold">Deterministic Telemetry</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="font-label text-xs text-on-surface-variant tabular-nums">4 Planning Modules</span>
+</div>
+<h2 class="font-headline text-2xl text-on-surface font-normal">Coordinated Activity Stream</h2>
+<p class="font-body text-xs text-on-surface-variant max-w-[62ch]">
+      Verifiable data calls and calculations. Active queries gracefully paused during cancellation.
+    </p>
+</div>
+<span class="material-symbols-outlined text-secondary text-2xl">account_tree</span>
+</div>
+<div class="relative pl-6 sm:pl-8 space-y-7 before:absolute before:left-3 before:top-3 before:bottom-3 before:w-0.5 before:bg-surface-variant">
+<!-- Event 1 (Completed) -->
+<div class="relative">
+<div class="absolute -left-[27px] sm:-left-[35px] top-1 w-5 h-5 rounded-full bg-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px] text-on-secondary-container">done</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<div class="flex flex-wrap items-baseline gap-2">
+<span class="font-body text-sm font-semibold text-on-surface">Brief received &amp; constraints parsed</span>
+<span class="font-label text-[11px] text-secondary tabular-nums font-medium">Completed · 4.2s</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-label text-[10px] text-on-surface-variant uppercase">Meta Extractor</span>
+</div>
+<p class="font-body text-xs text-on-surface-variant leading-relaxed">
+        Isolated 7 hard constraints: 2 travelers, heritage tea estates, daylight driving only (&lt;4.5h/day), Lepcha/Nepali culinary preference, zero pre-dawn departures.
+      </p>
+</div>
+</div>
+<!-- Event 2 (Completed + Open Grounded Source) -->
+<div class="relative">
+<div class="absolute -left-[27px] sm:-left-[35px] top-1 w-5 h-5 rounded-full bg-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px] text-on-secondary-container">done</span>
+</div>
+<div class="flex flex-col gap-2">
+<div class="flex flex-wrap items-baseline gap-2">
+<span class="font-body text-sm font-semibold text-on-surface">Checking available carrier sources &amp; timetables</span>
+<span class="font-label text-[11px] text-secondary tabular-nums font-medium">Completed · 8.1s</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-label text-[10px] text-on-surface-variant uppercase">Rail Schedule</span>
+</div>
+<p class="font-body text-xs text-on-surface-variant leading-relaxed">
+        Verified Howrah/Sealdah to NJP manifests against IRCTC timetable feeds. 12301 Rajdhani and 22302 Vande Bharat identified as compliant windows.
+      </p>
+<div class="mt-1 p-3.5 rounded-lg bg-surface-container-low space-y-2">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
+<span class="font-label text-xs font-semibold text-on-surface">IRCTC Manifest Archive (Official Portal - irctc.co.in)</span>
+</div>
+<span class="font-label text-[10px] text-on-surface-variant tabular-nums">Retrieved 14:37 IST</span>
+</div>
+<p class="font-headline italic text-xs text-on-surface leading-normal">
+          “Train 22302 operates 6 days/wk; scheduled arrival at NJP 08:35 IST provides safe 3.5h daylight buffer before Ghat ascent.”
+        </p>
+<div class="flex items-center justify-between pt-1">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label text-[10px] font-medium">
+            Deterministic Source · 100% verified
+          </span>
+<span class="font-label text-[10px] text-on-surface-variant">Hash: #IRCTC-2025-WNT-88</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Event 3 (Paused Gracefully) -->
+<div class="relative">
+<div class="absolute -left-[27px] sm:-left-[35px] top-1 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[13px] text-on-primary">pause</span>
+</div>
+<div class="flex flex-col gap-2 p-3.5 rounded-lg bg-surface-container">
+<div class="flex flex-wrap items-baseline gap-2">
+<span class="font-body text-sm font-semibold text-on-surface">Cancellation requested · Preserving partial elevation profile (leg 02)</span>
+<span class="font-label text-[11px] text-primary font-semibold tabular-nums">Paused · Saved to draft</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-highest font-label text-[10px] text-on-surface-variant font-medium uppercase">Kinematics Solver</span>
+</div>
+<div class="p-2.5 rounded bg-surface-container-lowest font-label text-xs text-on-surface-variant leading-relaxed">
+<span class="text-primary font-semibold">Status:</span> <span class="text-on-surface font-medium">Preserved Kurseong ascent profile (1,458m)</span>
+<div class="mt-1 text-[11px] text-on-surface-variant">Calculations safely finalized and cached to your journey ledger. Unresolved Mirik alternatives preserved for later resume.</div>
+</div>
+<div class="flex items-start gap-2 pt-1">
+<span class="material-symbols-outlined text-[15px] text-primary shrink-0 mt-0.5">bookmark</span>
+<p class="font-body text-xs text-on-surface-variant"><span class="font-semibold text-on-surface">Session integrity:</span> All calculated milestones remain accessible in Your Journeys so no progress is lost.</p>
+</div>
+</div>
+</div>
+<!-- Event 4 (Queued / Deferred) -->
+<div class="relative opacity-60">
+<div class="absolute -left-[27px] sm:-left-[35px] top-1 w-5 h-5 rounded-full bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-[12px] text-on-surface-variant">schedule</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex flex-wrap items-baseline gap-2">
+<span class="font-body text-sm font-medium text-on-surface-variant">Corridor proposal &amp; cash toll ledger</span>
+<span class="font-label text-[11px] text-outline">Deferred pending session resume</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-label text-[10px] text-on-surface-variant uppercase">Cost Ledger</span>
+</div>
+<p class="font-body text-xs text-on-surface-variant">Step deferred until planning resumes. No external billing queries or ledger commitments made.</p>
+</div>
+</div>
+</div></section>
+<!-- 2. Human-In-The-Loop Intervention Gate (Primary Semantic Focus) -->
+<section class="bg-surface-container-lowest rounded-xl p-6 sm:p-8 shadow-sm"><div class="flex flex-col gap-4">
+<div class="flex flex-wrap items-center justify-between gap-3 pb-3">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="font-label text-xs uppercase tracking-wider text-primary font-bold">
+        Preserved Decision Context
+      </span>
+</div>
+<span class="px-2.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-label text-[10px] font-semibold uppercase">Preserved in Draft · Read-Only</span>
+</div>
+<div class="space-y-1">
+<h3 class="font-headline text-xl sm:text-2xl text-on-surface font-normal">
+      Night 1 acclimation stop preference — Preserved in draft
+    </h3>
+<p class="font-body text-sm text-on-surface-variant leading-relaxed max-w-[66ch]">
+      Proceeding directly from NJP to Darjeeling (+2,030m) exceeds the 4.5h daylight transit boundary. Your preference below has been recorded in the saved journey draft.
+    </p>
+</div>
+<!-- Choice Radio Cards (Disabled/Preserved) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2" id="option-cards-container">
+<!-- Option A (Saved Preference) -->
+<div class="flex flex-col p-4 rounded-xl bg-secondary-container/40 border border-secondary/20" id="label-opt-a">
+<div class="flex items-center justify-between gap-2 mb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">radio_button_checked</span>
+<span class="font-body text-sm font-semibold text-on-surface">Option A: Kurseong (Current Selection)</span>
+</div>
+<span class="font-label text-xs text-secondary font-semibold tabular-nums">1,458m</span>
+</div>
+<p class="font-body text-xs text-on-surface-variant leading-relaxed">
+        Heritage Tea Bungalow route, 3h 10m from NJP via Hill Cart Road (NH-110). Direct access to Makaibari estate trails.
+      </p>
+<div class="flex items-center gap-2 mt-3 pt-2 text-[11px] font-label text-on-surface-variant">
+<span class="text-secondary font-medium">Safe buffer: 1h 40m daylight</span>
+</div>
+</div>
+<!-- Option B -->
+<div class="flex flex-col p-4 rounded-xl bg-surface-container-low opacity-75" id="label-opt-b">
+<div class="flex items-center justify-between gap-2 mb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">radio_button_unchecked</span>
+<span class="font-body text-sm font-semibold text-on-surface">Option B: Mirik</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant font-semibold tabular-nums">1,495m</span>
+</div>
+<p class="font-body text-xs text-on-surface-variant leading-relaxed">
+        Lakeside orchard route, 3h 45m from NJP via Pankhabari Ghat. Winding ascent with orange orchards and Sumendu Lake.
+      </p>
+<div class="flex items-center gap-2 mt-3 pt-2 text-[11px] font-label text-on-surface-variant">
+<span class="text-on-surface-variant">Tight buffer: 45m daylight</span>
+</div>
+</div>
+</div>
+<!-- Decision Status Footer -->
+<div class="flex flex-wrap items-center justify-between gap-4 pt-4 mt-2 border-t border-surface-variant/40">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-body text-xs">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+<span>Inputs preserved · You can re-evaluate this choice anytime you resume planning</span>
+</div>
+<span class="text-xs font-label text-on-surface-variant">Saved to Session TRP-2025-088</span>
+</div>
+</div></section>
+<!-- 3. Candidate Partial Itinerary Section -->
+<section class="bg-surface-container-lowest rounded-xl p-6 sm:p-8 shadow-sm space-y-6">
+<div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-4">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-label text-xs uppercase tracking-wider text-on-surface-variant font-semibold">Partial Draft Preview</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label text-[10px]">Incomplete (Not Finalized)</span>
+</div>
+<h3 class="font-headline text-2xl text-on-surface font-normal">Candidate Corridor Segments</h3>
+</div>
+<span class="font-label text-xs text-on-surface-variant">3 of 8 Legs Compiled</span>
+</div>
+<p class="font-body text-xs text-on-surface-variant leading-relaxed max-w-[68ch]">
+            This is an early preview of resolved segments compiled so far. Segments marked with dashed styling or warning indicators represent unverified or pending legs awaiting stop resolution.
+          </p><div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary-container/40 text-on-secondary-container font-label text-xs"><span class="material-symbols-outlined text-[16px] text-secondary">bookmark</span><span>Partial uncommitted data will be retained in your local workspace scratchpad.</span></div>
+<!-- Candidate Segments Visual Table -->
+<div class="space-y-3">
+<!-- Leg 1: Resolved -->
+<div class="flex flex-col md:flex-row md:items-center justify-between p-4 rounded-xl bg-surface-container-low gap-3">
+<div class="flex items-start sm:items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">train</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-body text-sm font-semibold text-on-surface">Kolkata (HWH) → New Jalpaiguri (NJP)</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-on-surface-variant font-label text-[10px]">Leg 01</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant">Rail: Vande Bharat Express (22302) · Executive Chair Car (EC)</span>
+</div>
+</div>
+<div class="flex items-center gap-4 pl-11 md:pl-0">
+<span class="font-label text-xs text-on-surface tabular-nums">05:55 → 14:10 (8h 15m)</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-[11px] font-medium">
+<span class="material-symbols-outlined text-[12px]">check_circle</span> Verified Schedule
+                </span>
+</div>
+</div>
+<!-- Leg 2: Candidate Under Evaluation -->
+<div class="flex flex-col md:flex-row md:items-center justify-between p-4 rounded-xl bg-surface-container/60 gap-3">
+<div class="flex items-start sm:items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest text-on-surface flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">directions_car</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-body text-sm font-semibold text-on-surface">NJP → Kurseong Tea Estate</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-on-surface-variant font-label text-[10px]">Leg 02</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant">Mountain 4WD Transfer · Pre-booked Bolero Camper (Hill Cart Rd)</span>
+</div>
+</div>
+<div class="flex items-center gap-4 pl-11 md:pl-0">
+<span class="font-label text-xs text-on-surface tabular-nums">14:40 → 17:50 (3h 10m)</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label text-[11px]">
+                  Daylight Envelope OK
+                </span>
+</div>
+</div>
+<!-- Leg 3: Pending Evaluation -->
+<div class="flex flex-col md:flex-row md:items-center justify-between p-4 rounded-xl bg-surface-container/30 opacity-75 gap-3">
+<div class="flex items-start sm:items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-body text-sm font-medium text-on-surface-variant">Kurseong → Darjeeling Observatory Ridge</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container text-on-surface-variant font-label text-[10px]">Leg 03</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant">NH-110 Ridgeline Climb via Ghoom Monastery (2,258m)</span>
+</div>
+</div>
+<div class="flex items-center gap-4 pl-11 md:pl-0">
+<span class="font-label text-xs text-on-surface-variant tabular-nums">Est. 2h 05m (32 km)</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label text-[11px]">
+                  Awaiting Night 1 Stop
+                </span>
+</div>
+</div>
+</div>
+<!-- Explicit Deterministic Unknowns Callout -->
+<div class="p-4 rounded-xl bg-surface-container-low flex items-start gap-3">
+<span class="material-symbols-outlined text-outline text-[20px] shrink-0 mt-0.5">warning</span>
+<div class="space-y-1">
+<span class="font-label text-xs uppercase tracking-wider text-on-surface font-semibold">1 Explicit Unknown Identified</span>
+<p class="font-body text-xs text-on-surface-variant leading-relaxed">
+                Local Kurseong taxi union interchange surcharge: Cash only estimate ~₹400–600, not itemized on digital FASTag or state transport feeds. Flagged for cash reserve ledger.
+              </p>
+</div>
+</div>
+</section>
+</div>
+<!-- RIGHT COLUMN: Persistent Context & Brief Ledger & Warnings (Col 4 / 5) -->
+<aside class="lg:col-span-4 flex flex-col gap-6 sticky top-28">
+<!-- Brief Ledger (Read-Only) -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm space-y-5">
+<div class="flex items-center justify-between pb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">inventory_2</span>
+<span class="font-label text-xs uppercase tracking-wider text-on-surface font-semibold">Current Brief Ledger</span>
+</div>
+<span class="font-label text-[10px] text-on-surface-variant uppercase bg-surface-container px-2 py-0.5 rounded">Read-Only</span>
+</div>
+<div class="space-y-3.5 text-xs font-body">
+<div class="flex justify-between py-1">
+<span class="text-on-surface-variant">Origin Hub</span>
+<span class="font-medium text-on-surface text-right font-label">Kolkata (CCU / HWH)</span>
+</div>
+<div class="flex justify-between py-1">
+<span class="text-on-surface-variant">Destination</span>
+<span class="font-medium text-on-surface text-right font-label">Darjeeling Ridge via Kurseong</span>
+</div>
+<div class="flex justify-between py-1">
+<span class="text-on-surface-variant">Window</span>
+<span class="font-medium text-on-surface text-right tabular-nums">Nov 12 – Nov 20, 2025</span>
+</div>
+<div class="flex justify-between py-1">
+<span class="text-on-surface-variant">Party Size</span>
+<span class="font-medium text-on-surface text-right">2 Adults (Twin/King)</span>
+</div>
+<div class="flex justify-between py-1">
+<span class="text-on-surface-variant">Mountain Driving Cap</span>
+<span class="font-semibold text-secondary text-right font-label">Strict &lt;4.5h / day</span>
+</div>
+<div class="flex justify-between py-1">
+<span class="text-on-surface-variant">Culinary Profile</span>
+<span class="font-medium text-on-surface text-right">Lepcha / Nepali Regional</span>
+</div>
+</div>
+<div class="pt-2">
+<a class="inline-flex items-center gap-1.5 text-xs font-label text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[15px]">edit</span>
+              Edit brief (will restart run)
+            </a>
+</div>
+</div>
+<!-- Active Constraints & Boundaries Panel -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm space-y-4">
+<div class="flex items-center gap-2 pb-2">
+<span class="material-symbols-outlined text-[18px] text-primary">gavel</span>
+<span class="font-label text-xs uppercase tracking-wider text-on-surface font-semibold">Active Boundary Checks</span>
+</div>
+<!-- Constraint Warning 1 -->
+<div class="p-3.5 rounded-lg bg-surface-container-low space-y-1">
+<div class="flex items-center gap-1.5 text-primary text-xs font-medium font-label">
+<span class="material-symbols-outlined text-[15px]">wb_twilight</span>
+<span>Astronomical Twilight Discontinuity</span>
+</div>
+<p class="font-body text-xs text-on-surface-variant leading-relaxed">
+              Kurseong November dusk falls strictly at 16:48 IST. Safe daylight driving policy requires reaching tea estate gates by 16:15 IST.
+            </p>
+</div>
+<!-- Constraint Warning 2 -->
+<div class="p-3.5 rounded-lg bg-surface-container-low space-y-1">
+<div class="flex items-center gap-1.5 text-secondary text-xs font-medium font-label">
+<span class="material-symbols-outlined text-[15px]">landscape</span>
+<span>Altitude Gradient Policy</span>
+</div>
+<p class="font-body text-xs text-on-surface-variant leading-relaxed">
+              Ascending &gt;2,000m directly from sea level (Kolkata: 9m) flagged. Acclimation stop at 1,450–1,500m mandatory to prevent altitude discomfort.
+            </p>
+</div>
+</div>
+<!-- Telemetry Audit Card -->
+<div class="bg-surface-container-low rounded-xl p-5 space-y-3 font-label text-xs text-on-surface-variant"><div class="flex items-center justify-between text-on-surface">
+<span class="font-semibold text-[11px] uppercase tracking-wider">Session Summary</span>
+<span class="text-primary font-semibold" id="aside-session-status">Cancellation Pending</span>
+</div>
+<div class="flex items-center justify-between text-[11px]">
+<span>Session ID:</span>
+<span class="text-on-surface font-medium">TRP-2025-088</span>
+</div>
+<div class="flex items-center justify-between text-[11px]">
+<span>Preserved Segments:</span>
+<span class="text-on-surface tabular-nums font-medium">3 of 8 Legs Compiled</span>
+</div>
+<div class="flex items-center justify-between text-[11px]">
+<span>Data Storage:</span>
+<span class="text-secondary font-medium">Saved to Your Journeys</span>
+</div></div>
+</aside>
+</div>
+</div>
+<!-- Client-side Micro-interactions -->
+<script>
+    (function() {
+      const optA = document.getElementById('opt-a');
+      const optB = document.getElementById('opt-b');
+      const labelA = document.getElementById('label-opt-a');
+      const labelB = document.getElementById('label-opt-b');
+      const confirmBtn = document.getElementById('confirm-decision-btn');
+      const skipBtn = document.getElementById('skip-decision-btn');
+      const cancelBtn = document.getElementById('cancel-run-btn');
+
+      function syncRadioVisuals() {
+        if (optA && optA.checked) {
+          labelA.classList.remove('bg-surface-container-low');
+          labelA.classList.add('bg-secondary-container/40');
+          labelB.classList.remove('bg-secondary-container/40');
+          labelB.classList.add('bg-surface-container-low');
+        } else if (optB && optB.checked) {
+          labelB.classList.remove('bg-surface-container-low');
+          labelB.classList.add('bg-secondary-container/40');
+          labelA.classList.remove('bg-secondary-container/40');
+          labelA.classList.add('bg-surface-container-low');
+        }
+      }
+
+      if (optA && optB) {
+        optA.addEventListener('change', syncRadioVisuals);
+        optB.addEventListener('change', syncRadioVisuals);
+      }
+
+      if (confirmBtn) {
+        confirmBtn.addEventListener('click', function() {
+          const originalText = confirmBtn.innerHTML;
+          confirmBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span> Resuming Solver...';
+          confirmBtn.disabled = true;
+          setTimeout(() => {
+            confirmBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">done</span> Stop Recorded (Resumed)';
+            confirmBtn.classList.remove('bg-primary');
+            confirmBtn.classList.add('bg-secondary');
+          }, 1200);
+        });
+      }
+
+      if (skipBtn) {
+        skipBtn.addEventListener('click', function() {
+          skipBtn.textContent = 'Auto-selecting Kurseong (optimal daylight)';
+          skipBtn.classList.add('text-secondary', 'font-medium');
+        });
+      }
+
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', function() {
+          const ok = confirm('Cancel planning run TRP-2025-088? This halts all worker nodes.');
+          if (ok) {
+            cancelBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span> Run Halted';
+            cancelBtn.classList.add('opacity-75');
+          }
+        });
+      }
+    })();
+  </script>
+</div></main><footer class="w-full bg-surface-container-low"><div class="w-full px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4"><div class="flex items-center gap-4 text-xs font-label text-on-surface-variant"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="text-on-surface">All Models &amp; Solvers Nominal</span></div><span class="text-surface-variant hidden md:inline">·</span><span class="text-on-surface-variant">Deterministic math verified via ledger snapshot</span></div><div class="flex items-center gap-5 text-xs text-on-surface-variant"><span class="font-label text-on-surface-variant">v2.14.8-rc</span><a class="hover:text-on-surface transition-colors" data-path="field-protocols" href="#">Field Protocols</a><a class="hover:text-on-surface transition-colors" data-path="privacy-terms" href="#">Privacy &amp; Terms</a></div></div></footer>
+<script>
+  function toggleTravelDeskPopover() {
+    const popover = document.getElementById('travel-desk-popover');
+    const btn = document.getElementById('travel-desk-trigger');
+    const chevron = document.getElementById('travel-desk-chevron');
+    if (!popover) return;
+    const isHidden = popover.classList.contains('hidden');
+    if (isHidden) {
+      popover.classList.remove('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      if (chevron) chevron.style.transform = 'rotate(180deg)';
+    } else {
+      popover.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (chevron) chevron.style.transform = 'rotate(0deg)';
+    }
+  }
+
+  document.addEventListener('click', function(event) {
+    const popover = document.getElementById('travel-desk-popover');
+    const btn = document.getElementById('travel-desk-trigger');
+    if (!popover || popover.classList.contains('hidden')) return;
+    if (!popover.contains(event.target) && !btn.contains(event.target)) {
+      popover.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      const chevron = document.getElementById('travel-desk-chevron');
+      if (chevron) chevron.style.transform = 'rotate(0deg)';
+    }
+  });
+
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      const popover = document.getElementById('travel-desk-popover');
+      const btn = document.getElementById('travel-desk-trigger');
+      if (popover && !popover.classList.contains('hidden')) {
+        popover.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        const chevron = document.getElementById('travel-desk-chevron');
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+      }
+    }
+  });
+</script>
+</body></html>

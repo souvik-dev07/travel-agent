@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+
+<html class="" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>SWENA — Sovereign Travel Intelligence</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {ink: "#1B1C18", "ink-muted": "#56604B", "primary-evergreen": "#102D25", "primary-container": "#102d25", "sage-soft": "#EEF1EA", "sage-border": "#C6CDBF", "sage-accent": "#9CAF88", "sage-dark": "#237644", "canvas-ivory": "#F7F5EF", surface: "#f2fcf6", "surface-card": "#FFFFFF", "surface-container": "#e6f0eb", "surface-variant": "#dbe5df", "surface-sage-wash": "#EEF1EA", "surface-sage-soft": "#DCE3D5", "surface-container-lowest": "#ffffff", "surface-container-low": "#ecf6f0", "surface-container-high": "#e0ebe5", primary: "#001811", "on-primary": "#ffffff", secondary: "#526442", "outline-muted": "#788579", "on-primary-fixed-variant": "#304c43", "on-surface": "#141d1a", "on-secondary": "#ffffff", "surface-container-highest": "#dbe5df", "on-surface-variant": "#414845", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#920700", "secondary-fixed-dim": "#b9cda4", "on-primary-container": "#77968b", "on-secondary-fixed-variant": "#3b4c2c", "inverse-on-surface": "#e9f3ee", tertiary: "#310100", "inverse-primary": "#aecdc1", "primary-fixed": "#c9eadd", "on-background": "#141d1a", "on-error": "#ffffff", "secondary-container": "#d2e6bc", "on-tertiary-container": "#ff513a", "surface-bright": "#f2fcf6", "tertiary-container": "#580200", "on-primary-fixed": "#022019", background: "#f2fcf6", "outline-variant": "#c1c8c4", "surface-tint": "#47645a", "primary-fixed-dim": "#aecdc1", "inverse-surface": "#29322f", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#400100", "tertiary-fixed-dim": "#ffb4a7", "secondary-fixed": "#d5e9bf", error: "#ba1a1a", "on-error-container": "#93000a", "surface-dim": "#d2dcd7", outline: "#727975", "on-secondary-container": "#576846", "on-secondary-fixed": "#111f05", "tertiary-fixed": "#ffdad4"}, fontFamily: {headline: ["Plus Jakarta Sans"], display: ["Plus Jakarta Sans"], body: ["Plus Jakarta Sans"], telemetry: ["Space Mono", "monospace"], label: ["Space Mono"]}, fontSize: {}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}}}};</script></head><body class="bg-canvas-ivory font-body text-ink antialiased"><header class="sticky top-0 left-0 right-0 z-50 bg-canvas-ivory border-b border-surface-variant/80 shadow-sm"><div class="h-16 w-full px-6 lg:px-8 flex items-center justify-between relative bg-white border-b border-surface-variant/70"><div class="flex items-center gap-3 shrink-0"><a class="flex items-center gap-3 focus:outline-none" href="#"><div class="w-9 h-9 rounded-xl bg-primary-evergreen flex items-center justify-center text-white shadow-sm"><span class="font-headline font-bold text-base tracking-wider">S</span></div><span class="font-headline font-bold tracking-tight text-ink text-base">SWENA</span></a></div><nav class="absolute left-1/2 -translate-x-1/2 hidden md:flex items-center gap-1.5 p-1.5 bg-[#EEF1EA] rounded-2xl border border-surface-variant/40"><a class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-headline font-semibold bg-white text-ink shadow-sm transition-all" data-path="plan-a-trip" href="#"><span class="w-2 h-2 rounded-full bg-secondary inline-block"></span><span>Plan a Trip</span></a><a class="px-4 py-2 rounded-xl text-xs font-headline text-ink-muted hover:text-ink hover:bg-white/60 transition-colors font-medium" data-path="route-optimizer" href="#">Route Optimizer</a><a class="px-4 py-2 rounded-xl text-xs font-headline text-ink-muted hover:text-ink hover:bg-white/60 transition-colors font-medium" data-path="media-analyzer" href="#">Media Analyzer</a></nav><div class="flex items-center gap-3 shrink-0"><button class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-surface-sage-wash text-ink-muted transition-colors text-xs font-headline border border-surface-variant/70 shadow-xs" type="button"><span class="material-symbols-outlined text-[17px]">search</span><span class="text-ink-muted">Search</span><span class="px-1.5 py-0.5 rounded bg-surface-sage-wash/60 text-[11px] text-ink-muted font-telemetry border border-surface-variant/60">⌘K</span></button><div class="relative"><button aria-expanded="false" class="flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-[#EEF1EA] hover:bg-surface-sage-soft border border-surface-variant/50 transition-colors text-left focus:outline-none cursor-pointer" id="profileDropdownBtn" type="button"><div class="w-8 h-8 rounded-full bg-primary-evergreen text-white flex items-center justify-center shrink-0 font-headline font-semibold text-xs tracking-wide">TD</div><div class="flex flex-col text-left"><span class="font-headline text-xs font-bold text-ink leading-tight">Travel Desk</span><span class="text-[11px] font-telemetry text-ink-muted leading-tight">#TD-704</span></div><span class="material-symbols-outlined text-[18px] text-ink-muted transition-transform duration-200" id="profileChevron">expand_more</span></button><div class="hidden absolute right-0 top-full mt-2.5 z-50 w-80 bg-white rounded-3xl shadow-xl border border-surface-variant/70 p-4 transition-all duration-150" id="profileDropdownMenu"><div class="flex items-center justify-between pb-3.5"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-primary-evergreen text-white flex items-center justify-center font-headline font-bold text-sm">TD</div><div><div class="flex items-center gap-2"><span class="font-headline font-bold text-sm text-ink">Travel Desk</span><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-headline font-semibold bg-[#EEF1EA] text-secondary"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>Active</span></div><span class="font-telemetry text-[11px] text-ink-muted mt-0.5 block">#TD-704 · Ops Console</span></div></div><button class="w-7 h-7 rounded-full flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-sage-wash transition-colors" id="profileDropdownCloseBtn" type="button"><span class="material-symbols-outlined text-[18px]">close</span></button></div><div class="mb-3 p-3.5 rounded-2xl bg-surface-sage-wash/40 border border-surface-variant/60 hover:bg-surface-sage-wash/70 transition-colors"><div class="flex items-center justify-between mb-1.5"><div class="flex items-center gap-2 text-ink font-headline font-bold text-xs"><span class="material-symbols-outlined text-[18px] text-ink">bookmark</span><span>Your Journeys</span></div><span class="px-2 py-0.5 rounded-full text-[11px] font-headline font-semibold bg-white text-ink shadow-xs border border-surface-variant/40">3 Saved</span></div><p class="font-body text-xs text-ink-muted leading-relaxed">Access saved trip briefs, routes &amp; candidate dossiers</p></div><div class="space-y-1 border-t border-surface-variant/50 pt-2"><a class="flex items-center gap-3 px-2 py-2 rounded-xl text-xs font-headline font-medium text-ink hover:bg-surface-sage-wash transition-colors" href="#"><span class="material-symbols-outlined text-[19px] text-ink-muted">tune</span><span>Desk &amp; API Settings</span></a><a class="flex items-center gap-3 px-2 py-2 rounded-xl text-xs font-headline font-medium text-ink hover:bg-surface-sage-wash transition-colors" href="#"><span class="material-symbols-outlined text-[19px] text-ink-muted">shield</span><span>Methodology &amp; Privacy</span></a></div><div class="border-t border-surface-variant/50 pt-2 mt-1"><a class="flex items-center gap-3 px-2 py-2 rounded-xl text-xs font-headline font-semibold text-[#E8412C] hover:bg-red-50 transition-colors" href="#"><span class="material-symbols-outlined text-[19px] text-[#E8412C]">logout</span><span>Sign Out</span></a></div></div></div></div></div><div class="h-10 w-full px-6 lg:px-8 bg-surface-container-low border-b border-surface-variant/60 flex items-center justify-between text-xs"><div class="flex items-center gap-2 font-headline text-ink-muted"><a class="hover:text-ink transition-colors" data-path="workspace" href="#">Workspace</a><span class="text-surface-variant">/</span><a class="hover:text-ink transition-colors" data-path="field-runs" href="#">Field Runs</a><span class="text-surface-variant">/</span><span class="text-ink font-medium">Kolkata to Darjeeling</span><span class="text-ink-muted font-normal">(Run TRP-2025-088)</span></div><div class="flex items-center gap-2"><span class="font-telemetry text-[11px] uppercase tracking-wider text-ink-muted">STATUS:</span><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-ink font-headline text-[11px] font-medium"><span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>Planning in progress</span></div></div></header><main class="w-full bg-canvas-ivory min-h-[calc(100vh-80px)]"><div class="flex flex-col w-full">
+<!-- Interactive Cancellation Modal (Hidden by default) -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-primary-evergreen/40 backdrop-blur-sm transition-opacity duration-200 opacity-0 pointer-events-none" id="cancellationModal">
+<div class="bg-surface-container-lowest max-w-md w-full rounded-xl shadow-xl p-6 transition-transform duration-200 scale-95 border border-surface-variant" id="cancellationCard">
+<div class="flex items-center gap-3 mb-3">
+<div class="w-9 h-9 rounded-full bg-surface-sage-wash flex items-center justify-center text-primary-evergreen">
+<span class="material-symbols-outlined text-[20px]">pause_circle</span>
+</div>
+<h3 class="font-headline font-semibold text-lg text-ink">Pause planning run?</h3>
+</div>
+<p class="font-body text-sm text-ink-muted mb-6">
+        Your travel brief, verified rail segments, and evaluated tea estate options will be saved securely to your workspace ledger. You can resume anytime without re-running route solvers.
+      </p>
+<div class="flex items-center justify-end gap-3">
+<button class="px-4 py-2 text-xs font-headline font-medium rounded-lg text-ink hover:bg-surface-sage-wash transition-colors" id="cancelModalDismiss" type="button">
+          Continue planning
+        </button>
+<button class="px-4 py-2 text-xs font-headline font-medium rounded-lg bg-surface-sage-wash text-primary-evergreen hover:bg-surface-sage-soft transition-colors border border-surface-variant" id="cancelModalConfirm" type="button">
+          Save draft &amp; exit
+        </button>
+</div>
+</div>
+</div>
+<!-- Operational Sub-Header & Controls -->
+<section class="w-full bg-canvas-ivory">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+<div class="flex flex-col">
+<div class="flex items-center gap-2 text-xs font-headline text-ink-muted">
+<span>Trip Planner</span>
+<span class="text-surface-variant">/</span>
+<span class="text-ink font-medium">Kolkata to Darjeeling Ridgeline</span>
+</div>
+<div class="flex items-center gap-2.5 mt-1">
+<h1 class="font-headline font-bold text-2xl tracking-tight text-ink">Kolkata — Darjeeling Corridor</h1>
+<span class="font-telemetry text-xs px-2.5 py-0.5 rounded-full bg-surface-sage-wash text-ink-muted border border-surface-variant/60">ID: TRP-2025-088</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest border border-surface-variant/70 shadow-sm">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-headline text-xs font-medium text-ink">Planning active · Stage 2 of 3</span>
+<span class="text-outline-muted">·</span>
+<span class="font-telemetry text-xs text-ink-muted" id="elapsedCounter">82s elapsed</span>
+</div>
+<a class="font-headline text-xs text-ink-muted hover:text-ink transition-colors px-2" href="#workspace">
+          Return to saved work
+        </a>
+<button class="text-xs font-headline text-ink-muted hover:text-ink hover:underline transition-all flex items-center gap-1 px-1 py-1" id="requestCancellationBtn" type="button">
+<span class="material-symbols-outlined text-[15px]">close</span>
+<span>Request cancellation</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Workspace Canvas -->
+<div class="w-full bg-canvas-ivory min-h-screen">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+<!-- Human-In-The-Loop Decision Gate -->
+<section class="w-full bg-surface-container-lowest rounded-xl p-5 md:p-6 shadow-sm border border-surface-variant/70" id="decisionGate">
+<div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-4">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-sage-wash text-primary-evergreen flex items-center justify-center shrink-0 mt-0.5 border border-surface-variant/50">
+<span class="material-symbols-outlined text-[22px]">alt_route</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded text-[11px] font-telemetry bg-surface-sage-wash text-ink uppercase tracking-wider border border-surface-variant/40">REQUIRED USER DECISION</span>
+<span class="font-telemetry text-xs text-ink-muted">Gate #DL-14</span>
+</div>
+<h2 class="font-headline font-semibold text-lg text-ink mt-1">Acclimatization stop preference</h2>
+<p class="font-body text-sm text-ink-muted max-w-3xl mt-1">
+                Ascending from New Jalpaiguri (114m) straight to Darjeeling (2,042m) after midday train arrival breaches the daylight mountain transit curfew (16:48 IST dusk). Select your preferred ridge stop for Night 1:
+              </p>
+</div>
+</div>
+</div>
+<!-- Decision Radios -->
+<fieldset aria-label="Acclimatization options" class="grid grid-cols-1 md:grid-cols-2 gap-4 my-5">
+<!-- Option A (Recommended) -->
+<label class="group relative rounded-xl p-4 bg-surface-sage-wash/60 hover:bg-surface-sage-wash border-2 border-primary-evergreen cursor-pointer transition-all flex flex-col justify-between shadow-xs">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<input checked="" class="w-4 h-4 text-primary-evergreen accent-primary-evergreen focus:ring-primary-evergreen" name="acclimatization" type="radio" value="kurseong"/>
+<span class="font-headline font-semibold text-sm text-ink">Kurseong (1,458m)</span>
+</div>
+<span class="px-2 py-0.5 rounded-full font-headline text-xs bg-surface-container-lowest text-secondary font-medium border border-surface-variant/50">Recommended</span>
+</div>
+<p class="font-body text-xs text-ink-muted mt-2">
+              Heritage tea bungalow stay along Hill Cart Road (NH-110). 3h 10m ascent from NJP station.
+            </p>
+<div class="mt-4 pt-3 flex items-center justify-between text-xs font-telemetry text-secondary bg-surface-container-lowest/80 rounded-lg px-3 py-2 border border-surface-variant/40">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px]">wb_sunny</span>
+                1h 40m daylight margin
+              </span>
+<span>Gradual elevation</span>
+</div>
+</label>
+<!-- Option B -->
+<label class="group relative rounded-xl p-4 bg-surface-sage-wash/30 hover:bg-surface-sage-wash/60 border border-surface-variant/80 cursor-pointer transition-all flex flex-col justify-between">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<input class="w-4 h-4 text-primary-evergreen accent-primary-evergreen focus:ring-primary-evergreen" name="acclimatization" type="radio" value="mirik"/>
+<span class="font-headline font-medium text-sm text-ink">Mirik (1,495m)</span>
+</div>
+<span class="px-2 py-0.5 rounded-full font-headline text-xs bg-surface-container-lowest text-ink-muted border border-surface-variant/40">Alternative</span>
+</div>
+<p class="font-body text-xs text-ink-muted mt-2">
+              Lake and orange orchard corridor via Pankhabari Ghat steep pass. Picturesque alpine setting.
+            </p>
+<div class="mt-4 pt-3 flex items-center justify-between text-xs font-telemetry text-ink-muted bg-surface-container-lowest/80 rounded-lg px-3 py-2 border border-surface-variant/40">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px]">info</span>
+                45m daylight margin
+              </span>
+<span>Narrow mountain hairpins</span>
+</div>
+</label>
+</fieldset>
+<!-- Actions -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+<p class="font-body text-xs text-ink-muted">
+            Planner holds seat buffers on Darjeeling Himalayan Toy Train link pending this choice.
+          </p>
+<div class="flex items-center gap-3 w-full sm:w-auto">
+<button class="w-full sm:w-auto px-4 py-2.5 rounded-lg text-ink font-headline text-xs font-medium bg-surface-sage-wash hover:bg-surface-sage-soft transition-colors text-center border border-surface-variant/60" id="autoSelectBtn" type="button">
+              Let planner optimize automatically
+            </button>
+<button class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-primary-evergreen hover:bg-ink text-white font-headline text-xs font-medium shadow-sm transition-all flex items-center justify-center gap-1.5" id="confirmSelectionBtn" type="button">
+<span>Confirm selection &amp; continue</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Main Two-Column Workspace -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Left Column: Context & Event-Driven Activity Feed (7 cols, ~60%) -->
+<div class="lg:col-span-7 space-y-6">
+<!-- Journey Brief Summary Card -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm border border-surface-variant/70">
+<div class="flex items-center justify-between pb-3 mb-3 bg-surface-sage-wash/50 -mx-5 -mt-5 px-5 pt-4 rounded-t-xl border-b border-surface-variant/60">
+<span class="font-telemetry text-xs uppercase tracking-wider text-ink-muted font-medium">CORRIDOR BRIEF</span>
+<span class="font-telemetry text-xs text-ink font-medium">8 Days · 7 Nights · 2 Travelers</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<div>
+<span class="font-headline text-xs text-ink-muted block">Corridor</span>
+<span class="font-headline text-sm text-ink font-semibold mt-0.5 block">Kolkata → Kurseong → Darjeeling</span>
+</div>
+<div>
+<span class="font-headline text-xs text-ink-muted block">Dates</span>
+<span class="font-headline text-sm text-ink font-semibold mt-0.5 block">Nov 12 – 19, 2025</span>
+</div>
+<div>
+<span class="font-headline text-xs text-ink-muted block">Pacing Doctrine</span>
+<span class="font-headline text-sm text-ink font-semibold mt-0.5 block">Daylight transit only (≤4h/day)</span>
+</div>
+</div>
+<!-- Route visualizer ribbon -->
+<div class="mt-4 pt-4 bg-surface-sage-wash/70 rounded-lg p-3 flex items-center justify-between text-xs font-headline text-ink overflow-x-auto border border-surface-variant/40">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-evergreen"></span>
+<span>CCU / Howrah</span>
+</div>
+<span class="text-ink-muted">→</span>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-evergreen"></span>
+<span>NJP Rail Junction</span>
+</div>
+<span class="text-ink-muted">→</span>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-semibold text-ink">Kurseong Ridge</span>
+</div>
+<span class="text-ink-muted">→</span>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-surface-variant"></span>
+<span class="text-ink-muted">Darjeeling Mall</span>
+</div>
+</div>
+</div>
+<!-- Activity Feed Section -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm border border-surface-variant/70">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h3 class="font-headline font-semibold text-lg text-ink">Activity stream</h3>
+<p class="font-body text-xs text-ink-muted">Real-time verification of local assets and physical route conditions</p>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-sage-wash text-secondary font-telemetry text-xs font-medium border border-surface-variant/40">4 resolved · 1 running</span>
+</div>
+<!-- Timeline Entries -->
+<div class="space-y-4">
+<!-- Item 1: Complete -->
+<div class="flex items-start gap-3">
+<div class="w-6 h-6 rounded-full bg-surface-sage-soft text-secondary flex items-center justify-center shrink-0 mt-0.5 border border-surface-variant/50">
+<span class="material-symbols-outlined text-[15px]">check</span>
+</div>
+<div class="flex-1">
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-headline font-medium text-sm text-ink">Brief parsed &amp; route constraints established</span>
+<span class="font-telemetry text-xs text-ink-muted shrink-0">4.2s</span>
+</div>
+<p class="font-body text-xs text-ink-muted mt-0.5">
+                    Extracted eastern daylight curfew (<span class="font-telemetry text-xs">16:48 IST</span> sunset), maximum 4 hours daily hill transit, and tea estate heritage lodging preferences.
+                  </p>
+</div>
+</div>
+<!-- Item 2: Complete -->
+<div class="flex items-start gap-3">
+<div class="w-6 h-6 rounded-full bg-surface-sage-soft text-secondary flex items-center justify-center shrink-0 mt-0.5 border border-surface-variant/50">
+<span class="material-symbols-outlined text-[15px]">check</span>
+</div>
+<div class="flex-1">
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-headline font-medium text-sm text-ink">Checking rail schedules &amp; train availability</span>
+<span class="font-telemetry text-xs text-ink-muted shrink-0">6.1s</span>
+</div>
+<p class="font-body text-xs text-ink-muted mt-0.5">
+                    Verified Train #22302 (Howrah to New Jalpaiguri Vande Bharat Express). Executive Chair Car holds verified seat availability, arriving NJP at <span class="font-telemetry text-xs">14:10 IST</span>.
+                  </p>
+</div>
+</div>
+<!-- Item 3: Complete -->
+<div class="flex items-start gap-3">
+<div class="w-6 h-6 rounded-full bg-surface-sage-soft text-secondary flex items-center justify-center shrink-0 mt-0.5 border border-surface-variant/50">
+<span class="material-symbols-outlined text-[15px]">check</span>
+</div>
+<div class="flex-1">
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-headline font-medium text-sm text-ink">Comparing routes &amp; mountain pass road conditions</span>
+<span class="font-telemetry text-xs text-ink-muted shrink-0">3.4s</span>
+</div>
+<p class="font-body text-xs text-ink-muted mt-0.5">
+                    Evaluated Hill Cart Road (NH-110) vs. Pankhabari bypass. Hill Cart Road selected due to gentler gradient, wider passing lanes, and low monsoon runoff damage reports.
+                  </p>
+</div>
+</div>
+<!-- Item 4: In Progress with Calm Evergreen Indicator -->
+<div class="flex items-start gap-3 bg-surface-sage-wash/60 p-3 rounded-lg border border-surface-variant/50">
+<div class="w-6 h-6 rounded-full bg-primary-evergreen text-white flex items-center justify-center shrink-0 mt-0.5">
+<span class="w-2 h-2 rounded-full bg-sage-accent animate-ping"></span>
+</div>
+<div class="flex-1">
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-headline font-medium text-sm text-ink flex items-center gap-1.5">
+                      Checking opening hours &amp; tea estate visiting schedules
+                    </span>
+<span class="font-telemetry text-xs text-secondary font-medium">In Progress</span>
+</div>
+<p class="font-body text-xs text-ink-muted mt-0.5">
+                    Querying verified estate visiting windows and active tasting room slots for mid-November harvesting shifts.
+                  </p>
+<!-- Expandable details -->
+<details class="mt-3 text-xs group" open="">
+<summary class="cursor-pointer font-headline text-xs font-medium text-ink flex items-center gap-1 list-none select-none hover:text-secondary">
+<span class="material-symbols-outlined text-[16px] group-open:rotate-90 transition-transform">chevron_right</span>
+<span>3 estate queries actively running</span>
+</summary>
+<div class="pl-4 mt-2 space-y-2 font-body text-xs text-ink-muted bg-surface-container-lowest/90 rounded-md p-2.5 border border-surface-variant/40">
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                          Makaibari Biodynamic Tea Estate (Winter shift: 09:30 – 14:00 IST)
+                        </span>
+<span class="font-telemetry text-xs text-secondary">Verified</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-sage-accent animate-pulse"></span>
+                          Margaret's Hope Tea Lounge seasonal access &amp; cellar permits
+                        </span>
+<span class="font-telemetry text-xs text-ink-muted">Checking</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                          Ghoom Monastery visiting hours (06:00 – 18:00 IST)
+                        </span>
+<span class="font-telemetry text-xs text-secondary">Verified</span>
+</div>
+</div>
+</details>
+</div>
+</div>
+<!-- Item 5: Queued -->
+<div class="flex items-start gap-3 opacity-60">
+<div class="w-6 h-6 rounded-full bg-surface-sage-soft text-outline-muted flex items-center justify-center shrink-0 mt-0.5 border border-surface-variant/50">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+</div>
+<div class="flex-1">
+<div class="flex items-baseline justify-between gap-2">
+<span class="font-headline font-medium text-sm text-ink">Synthesizing full day-by-day itinerary &amp; local transit fares</span>
+<span class="font-telemetry text-xs text-ink-muted">Queued</span>
+</div>
+<p class="font-body text-xs text-ink-muted mt-0.5">
+                    Will trigger automatically once the Kurseong ridge acclimatization selection is confirmed.
+                  </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Sidebar / Developing Results (5 cols, ~40%) -->
+<div class="lg:col-span-5 space-y-6">
+<!-- Section Header for Developing Results -->
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-headline font-semibold text-lg text-ink">Developing results</h2>
+<span class="font-body text-xs text-ink-muted">Assembled live from field data</span>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-sage-wash text-ink font-telemetry text-xs border border-surface-variant/50">
+              [Provisional · Subject to review]
+            </span>
+</div>
+<!-- Card 1: Route Corridor Preview & Elevation Ribbon -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm space-y-4 border border-surface-variant/70">
+<div class="flex items-center justify-between">
+<span class="font-headline font-semibold text-sm text-ink">Topographic Ascent Profile</span>
+<span class="font-telemetry text-xs text-ink-muted">88.4 km hill sector</span>
+</div>
+<!-- Mini Visual Elevation Ribbon / Chart -->
+<div class="bg-surface-sage-wash/60 p-3 rounded-lg border border-surface-variant/40">
+<div class="flex justify-between items-end h-20 px-2 pb-1 gap-2">
+<div class="flex flex-col items-center flex-1">
+<span class="font-telemetry text-[10px] text-ink-muted mb-1">114m</span>
+<div class="w-full bg-surface-sage-soft rounded-t h-4"></div>
+<span class="font-headline text-[10px] text-ink truncate mt-1">Siliguri</span>
+</div>
+<div class="flex flex-col items-center flex-1">
+<span class="font-telemetry text-[10px] text-secondary font-medium mb-1">1,458m</span>
+<div class="w-full bg-secondary rounded-t h-10"></div>
+<span class="font-headline text-[10px] text-ink font-medium truncate mt-1">Kurseong</span>
+</div>
+<div class="flex flex-col items-center flex-1">
+<span class="font-telemetry text-[10px] text-ink-muted mb-1">2,258m</span>
+<div class="w-full bg-surface-sage-soft rounded-t h-16"></div>
+<span class="font-headline text-[10px] text-ink truncate mt-1">Ghoom</span>
+</div>
+<!-- Darjeeling bar styled in Primary Evergreen (#102D25) -->
+<div class="flex flex-col items-center flex-1">
+<span class="font-telemetry text-[10px] text-ink-muted mb-1">2,042m</span>
+<div class="w-full bg-primary-evergreen rounded-t h-14"></div>
+<span class="font-headline text-[10px] text-ink font-medium truncate mt-1">Darjeeling</span>
+</div>
+</div>
+</div>
+<p class="font-body text-xs text-ink-muted">
+              [Provisional corridor] Steeper gradient between Sukna and Tindharia smoothed via Hill Cart Road loops. 0 hairpins exceeding Class-3 road clearance.
+            </p>
+</div>
+<!-- Card 2: Mountain Weather & Daylight Envelope -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm space-y-4 border border-surface-variant/70">
+<div class="flex items-center justify-between">
+<span class="font-headline font-semibold text-sm text-ink">Daylight &amp; Microclimate Envelope</span>
+<span class="flex items-center gap-1 font-telemetry text-xs text-secondary">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                Active Sensor Feed
+              </span>
+</div>
+<!-- Sunset warning pill -->
+<div class="flex items-center justify-between p-3 rounded-lg bg-surface-sage-wash/70 text-xs border border-surface-variant/40">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-ink text-[18px]">bedtime</span>
+<span class="font-headline text-xs text-ink">Nov 12 Sunset: <strong>16:48 IST</strong></span>
+</div>
+<span class="font-telemetry text-xs text-ink-muted">Safe mountain arrival cutoff: <strong class="text-ink">16:00 IST</strong></span>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="p-3 rounded-lg bg-surface-sage-wash/40 border border-surface-variant/40">
+<span class="font-headline text-xs text-ink-muted block">Kurseong (1,458m)</span>
+<span class="font-headline font-bold text-lg text-ink mt-1 block">16°C <span class="font-body text-xs font-normal text-ink-muted">/ 9°C</span></span>
+<span class="font-body text-xs text-secondary block mt-0.5">Clear skies, light valley mist</span>
+</div>
+<div class="p-3 rounded-lg bg-surface-sage-wash/40 border border-surface-variant/40">
+<span class="font-headline text-xs text-ink-muted block">Darjeeling Ridge (2,042m)</span>
+<span class="font-headline font-bold text-lg text-ink mt-1 block">13°C <span class="font-body text-xs font-normal text-ink-muted">/ 6°C</span></span>
+<span class="font-body text-xs text-secondary block mt-0.5">Dry, crisp Kanchenjunga horizon</span>
+</div>
+</div>
+</div>
+<!-- Card 3: Resolved Places Preview -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm space-y-3 border border-surface-variant/70">
+<div class="flex items-center justify-between">
+<span class="font-headline font-semibold text-sm text-ink">Candidate Waypoints</span>
+<span class="font-telemetry text-xs text-ink-muted">3 identified</span>
+</div>
+<!-- Waypoint 1 -->
+<div class="flex items-start justify-between p-3 rounded-lg bg-surface-sage-wash/40 border border-surface-variant/30">
+<div class="space-y-0.5">
+<div class="flex items-center gap-2">
+<span class="font-headline font-medium text-xs text-ink">Makaibari Biodynamic Estate</span>
+</div>
+<p class="font-body text-xs text-ink-muted">Kurseong · Oldest tea factory in the world</p>
+</div>
+<span class="px-2 py-0.5 rounded text-[11px] font-headline bg-surface-sage-wash text-ink border border-surface-variant/40 shrink-0">Provisional stay</span>
+</div>
+<!-- Waypoint 2 -->
+<div class="flex items-start justify-between p-3 rounded-lg bg-surface-sage-wash/40 border border-surface-variant/30">
+<div class="space-y-0.5">
+<div class="flex items-center gap-2">
+<span class="font-headline font-medium text-xs text-ink">Ghoom Monastery (Yiga Choeling)</span>
+</div>
+<p class="font-body text-xs text-ink-muted">Highest Toy Train station point · Built 1850</p>
+</div>
+<span class="px-2 py-0.5 rounded text-[11px] font-headline bg-surface-sage-wash text-secondary border border-surface-variant/40 shrink-0">Waypoint</span>
+</div>
+<!-- Waypoint 3 -->
+<div class="flex items-start justify-between p-3 rounded-lg bg-surface-sage-wash/40 border border-surface-variant/30">
+<div class="space-y-0.5">
+<div class="flex items-center gap-2">
+<span class="font-headline font-medium text-xs text-ink">Windamere Heritage Estate</span>
+</div>
+<p class="font-body text-xs text-ink-muted">Observatory Hill, Darjeeling Mall</p>
+</div>
+<span class="px-2 py-0.5 rounded text-[11px] font-headline bg-surface-sage-wash text-ink border border-surface-variant/40 shrink-0">Provisional stay</span>
+</div>
+</div>
+<!-- Card 4: Estimated Transit Costs -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm space-y-3 border border-surface-variant/70">
+<div class="flex items-center justify-between">
+<span class="font-headline font-semibold text-sm text-ink">Provisional Transit Ledger</span>
+<span class="font-telemetry text-xs text-ink-muted">INR / 2 pax</span>
+</div>
+<div class="space-y-2 text-xs font-body">
+<div class="flex items-center justify-between py-1.5 bg-surface-sage-wash/30 px-2.5 rounded border border-surface-variant/30">
+<span class="text-ink-muted">Rail (Vande Bharat Executive Chair Car)</span>
+<span class="font-telemetry text-xs text-ink font-medium">₹5,840</span>
+</div>
+<div class="flex items-center justify-between py-1.5 bg-surface-sage-wash/30 px-2.5 rounded border border-surface-variant/30">
+<span class="text-ink-muted">Dedicated Hill 4WD Vehicle (NJP → Ridge)</span>
+<span class="font-telemetry text-xs text-ink font-medium">₹12,000 – ₹15,000</span>
+</div>
+<div class="flex items-center justify-between py-1.5 bg-surface-sage-wash/30 px-2.5 rounded border border-surface-variant/30">
+<span class="text-ink-muted">Unmetered checkpost fees / Ridge permit</span>
+<span class="font-telemetry text-xs text-ink font-medium">Unknown (Cash at checkpoint)</span>
+</div>
+</div>
+<div class="pt-2 text-[11px] font-telemetry text-ink-muted flex items-center justify-between">
+<span>*Unmeasured local fees never coerced to zero.</span>
+<span class="text-ink font-medium">Estimated range: ₹17.8k – ₹20.8k</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Micro-interactions Script -->
+<script>
+    (function() {
+      // Live elapsed duration ticker
+      let elapsedSeconds = 82;
+      const counterElement = document.getElementById('elapsedCounter');
+      if (counterElement) {
+        setInterval(() => {
+          elapsedSeconds++;
+          counterElement.textContent = elapsedSeconds + 's elapsed';
+        }, 1000);
+      }
+
+      // Cancellation Modal Toggle Logic
+      const modal = document.getElementById('cancellationModal');
+      const modalCard = document.getElementById('cancellationCard');
+      const openBtn = document.getElementById('requestCancellationBtn');
+      const dismissBtn = document.getElementById('cancelModalDismiss');
+      const confirmBtn = document.getElementById('cancelModalConfirm');
+
+      function openModal() {
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        modalCard.classList.remove('scale-95');
+        modalCard.classList.add('scale-100');
+      }
+
+      function closeModal() {
+        modal.classList.add('opacity-0', 'pointer-events-none');
+        modalCard.classList.remove('scale-100');
+        modalCard.classList.add('scale-95');
+      }
+
+      if (openBtn) openBtn.addEventListener('click', openModal);
+      if (dismissBtn) dismissBtn.addEventListener('click', closeModal);
+      if (confirmBtn) {
+        confirmBtn.addEventListener('click', () => {
+          closeModal();
+          const header = document.querySelector('h1');
+          if (header) {
+            header.innerHTML = 'Kolkata — Darjeeling Corridor <span class="font-headline text-xs text-ink-muted font-normal">(Session Saved)</span>';
+          }
+        });
+      }
+
+      // Decision Gate confirmation interaction
+      const confirmDecisionBtn = document.getElementById('confirmSelectionBtn');
+      const autoSelectBtn = document.getElementById('autoSelectBtn');
+      const decisionGate = document.getElementById('decisionGate');
+
+      function resolveGate(choiceText) {
+        if (!decisionGate) return;
+        decisionGate.innerHTML = `
+          <div class="flex items-center justify-between p-4 bg-surface-sage-wash/70 rounded-lg text-ink border border-surface-variant">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-secondary text-[22px]">check_circle</span>
+              <div>
+                <span class="font-headline font-semibold text-sm text-ink">Acclimatization stop locked: ${choiceText}</span>
+                <p class="font-body text-xs text-ink-muted">Daylight curfew protected. Toy train connection scheduled for Nov 13.</p>
+              </div>
+            </div>
+            <span class="font-telemetry text-xs text-secondary font-medium">Gate Resolved</span>
+          </div>
+        `;
+      }
+
+      if (confirmDecisionBtn) {
+        confirmDecisionBtn.addEventListener('click', () => {
+          const selected = document.querySelector('input[name="acclimatization"]:checked');
+          const val = selected && selected.value === 'mirik' ? 'Mirik (1,495m)' : 'Kurseong (1,458m)';
+          resolveGate(val);
+        });
+      }
+
+      if (autoSelectBtn) {
+        autoSelectBtn.addEventListener('click', () => {
+          resolveGate('Kurseong (1,458m) [Auto-optimized for daylight margin]');
+        });
+      }
+    })();
+  </script>
+</div><script>(function() { const trigger = document.getElementById('profileDropdownBtn'); const menu = document.getElementById('profileDropdownMenu'); const closeBtn = document.getElementById('profileDropdownCloseBtn'); const chevron = document.getElementById('profileChevron'); function toggleMenu(open) { const isOpen = open !== undefined ? open : menu.classList.contains('hidden'); if (isOpen) { menu.classList.remove('hidden'); if (chevron) chevron.textContent = 'expand_less'; if (trigger) trigger.setAttribute('aria-expanded', 'true'); } else { menu.classList.add('hidden'); if (chevron) chevron.textContent = 'expand_more'; if (trigger) trigger.setAttribute('aria-expanded', 'false'); } } if (trigger && menu) { trigger.addEventListener('click', function(e) { e.stopPropagation(); toggleMenu(); }); } if (closeBtn) { closeBtn.addEventListener('click', function(e) { e.stopPropagation(); toggleMenu(false); }); } document.addEventListener('click', function(e) { if (menu && !menu.contains(e.target) && trigger && !trigger.contains(e.target)) { toggleMenu(false); } }); })();</script></main><footer class="w-full bg-surface-container-low border-t border-surface-variant/60"><div class="w-full px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4"><div class="flex items-center gap-4 text-xs font-headline text-ink-muted"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="text-ink">All Models &amp; Solvers Nominal</span></div><span class="text-surface-variant hidden md:inline">·</span><span class="text-ink-muted">Deterministic math verified via ledger snapshot</span></div><div class="flex items-center gap-5 text-xs text-ink-muted"><span class="font-telemetry text-ink-muted">v2.14.8-rc</span><a class="hover:text-ink transition-colors" data-path="field-protocols" href="#">Field Protocols</a><a class="hover:text-ink transition-colors" data-path="privacy-terms" href="#">Privacy &amp; Terms</a></div></div></footer>
+</body></html>

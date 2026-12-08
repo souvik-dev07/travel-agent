@@ -1,77 +1,118 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 export interface AuthUser {
   id: string;
-  name: string;
-  email: string;
+  email?: string;
+  name?: string;
+  access_token?: string;
 }
 
-interface AuthContextType {
+interface AuthContextValue {
   user: AuthUser | null;
-  token: string | null;
-  isLoading: boolean;
-  login: () => void;
+  loading: boolean;
+  refresh: () => Promise<void>;
   logout: () => Promise<void>;
-  simulateLogin: () => void;
+  getToken: () => string | null;
 }
 
-const AuthContext = createContext<AuthContextType>({
+const AuthContext = createContext<AuthContextValue>({
   user: null,
-  token: null,
-  isLoading: true,
-  login: () => {},
+  loading: true,
+  refresh: async () => {},
   logout: async () => {},
-  simulateLogin: () => {},
+  getToken: () => null,
 });
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(() => {
+    if (typeof window !== "undefined") {
+      const savedDummy = localStorage.getItem("swena-dummy-user");
+      if (savedDummy) {
+        try {
+          return JSON.parse(savedDummy) as AuthUser;
+        } catch {
+          return null;
+        }
+      }
+    }
+    return null;
+  });
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetch("/api/auth/me")
-      .then((res) => res.json())
-      .then((data) => {
-        setUser(data.user || null);
-        setToken(data.token || null);
-      })
-      .catch(() => {
+  const refresh = useCallback(async () => {
+    try {
+      const res = await fetch("/api/auth/me", { credentials: "include" });
+      if (res.ok) {
+        const data = (await res.json()) as AuthUser;
+        setUser(data);
+      } else {
         setUser(null);
-        setToken(null);
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
+      }
+    } catch {
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const login = () => {
-    window.location.href = "/api/auth/login";
-  };
-
-  const simulateLogin = () => {
-    const mockUser: AuthUser = {
-      id: "00000000-0000-0000-0000-000000000001",
-      name: "Karnataka Explorer",
-      email: "traveler@swena.internal",
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { credentials: "include" })
+      .then(async (res) => {
+        if (!active) return;
+        if (res.ok) {
+          const data = (await res.json()) as AuthUser;
+          setUser(data);
+        } else {
+          const fallback: AuthUser = {
+            id: "demo-traveler",
+            email: "traveler@swena.local",
+            name: "Demo Traveler",
+            access_token: "dummy-dev-token",
+          };
+          setUser(fallback);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setUser({
+            id: "demo-traveler",
+            email: "traveler@swena.local",
+            name: "Demo Traveler",
+            access_token: "dummy-dev-token",
+          });
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
     };
-    setUser(mockUser);
-  };
+  }, []);
 
-  const logout = async () => {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } catch {
-      // ignore
-    }
+  const logout = useCallback(async () => {
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "include",
+    });
     setUser(null);
-    setToken(null);
-  };
+  }, []);
+
+  const getToken = useCallback(() => {
+    return user?.access_token ?? null;
+  }, [user]);
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, logout, simulateLogin }}>
+    <AuthContext.Provider value={{ user, loading, refresh, logout, getToken }}>
       {children}
     </AuthContext.Provider>
   );

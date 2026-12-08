@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+
+<html class="" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_standard" name="shell-type"/>
+<title>Your Journeys — SWENA</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #f7f5ef;
+        color: #111a17;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    .font-mono-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-feature-settings: 'tnum' on, 'zero' on;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {darkMode: "class", theme: {extend: {colors: {canvas: "#f7f5ef", evergreen: {DEFAULT: "#102d25", hover: "#0a1f19", light: "#1c4a3e"}, sage: {DEFAULT: "#9caf88", soft: "#dce3d5", wash: "#eef1ea", border: "#c6cdbf"}, tomato: {DEFAULT: "#e8412c", hover: "#cf3522"}, ink: {DEFAULT: "#111a17", muted: "#52605b", subtle: "#85928d"}, "on-primary-fixed-variant": "#304c43", "on-surface": "#141d1a", "on-secondary": "#ffffff", "surface-container-highest": "#dbe5df", "on-surface-variant": "#414845", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#920700", "secondary-fixed-dim": "#b9cda4", "surface-container-low": "#ecf6f0", "on-primary-container": "#77968b", "on-secondary-fixed-variant": "#3b4c2c", "inverse-on-surface": "#e9f3ee", tertiary: "#310100", "inverse-primary": "#aecdc1", "primary-fixed": "#c9eadd", "on-background": "#141d1a", "on-primary": "#ffffff", "on-error": "#ffffff", "secondary-container": "#d2e6bc", "surface-variant": "#dbe5df", "on-tertiary-container": "#ff513a", "surface-bright": "#f2fcf6", "tertiary-container": "#580200", "on-primary-fixed": "#022019", secondary: "#526442", background: "#f2fcf6", "outline-variant": "#c1c8c4", surface: "#f2fcf6", "surface-tint": "#47645a", "primary-fixed-dim": "#aecdc1", "inverse-surface": "#29322f", "surface-container": "#e6f0eb", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#400100", "tertiary-fixed-dim": "#ffb4a7", "secondary-fixed": "#d5e9bf", error: "#ba1a1a", "on-error-container": "#93000a", "primary-container": "#102d25", "surface-dim": "#d2dcd7", outline: "#727975", "on-secondary-container": "#576846", primary: "#001811", "surface-container-high": "#e0ebe5", "on-secondary-fixed": "#111f05", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#ffdad4"}, fontFamily: {sans: ["Plus Jakarta Sans", "sans-serif"], mono: ["IBM Plex Mono", "monospace"], headline: ["Plus Jakarta Sans"], display: ["Plus Jakarta Sans"], body: ["Plus Jakarta Sans"], label: ["Space Mono"]}, fontSize: {}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}}}}
+  </script>
+</head>
+<body class="bg-canvas text-ink font-sans min-h-screen flex flex-col selection:bg-sage-wash selection:text-evergreen">
+<!-- Single Standardized SWENA Top Navigation -->
+<header class="sticky top-0 z-50 bg-[#f7f5ef]/90 backdrop-blur-md border-b border-[#e5e2d8]">
+<div class="max-w-7xl mx-auto h-14 px-6 flex items-center justify-between gap-4">
+<!-- Wordmark -->
+<div class="flex items-center gap-3 shrink-0">
+<a class="flex items-center gap-2 group" href="#">
+<div class="w-6 h-6 rounded bg-evergreen flex items-center justify-center text-canvas text-[11px] font-mono font-semibold tracking-wider group-hover:bg-tomato transition-colors">
+            S
+          </div>
+<span class="font-semibold text-base tracking-tight text-ink">SWENA</span>
+</a>
+</div>
+<!-- Centered Navigation Links -->
+<!-- Right Actions: Search & Travel Desk Profile -->
+<div class="flex items-center gap-3 shrink-0">
+<button class="flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#ebe8de] hover:bg-[#e0ddd2] text-ink-muted hover:text-ink transition-colors text-xs" type="button">
+<span class="material-symbols-outlined text-[16px]">search</span>
+<span class="font-mono text-[11px] text-ink-subtle">⌘K</span>
+</button>
+<div class="h-4 w-px bg-[#d8d5cb] hidden sm:block"></div>
+<div class="flex items-center gap-2.5">
+<div class="text-right hidden sm:block leading-tight">
+<p class="text-xs font-semibold text-ink">Travel Desk</p>
+<p class="text-[10px] font-mono text-ink-muted">TD-704</p>
+</div>
+<div class="w-8 h-8 rounded-full bg-evergreen flex items-center justify-center text-canvas">
+<span class="material-symbols-outlined text-[18px]">person</span>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Container -->
+<main class="w-full flex-1 max-w-7xl mx-auto px-6 py-8 flex flex-col gap-6">
+<!-- Page Header & Action Bar -->
+<div class="-mb-2">
+<a class="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-evergreen transition-colors group py-1" href="#">
+<span class="material-symbols-outlined text-[16px] group-hover:-translate-x-0.5 transition-transform">arrow_back</span>
+<span>Back to app</span>
+</a>
+</div><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#e5e2d8]">
+<div>
+<h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Your Journeys</h1>
+<p class="text-sm text-ink-muted mt-1">Access your saved trip briefs, route calculations, and place investigations.</p>
+</div>
+<div class="flex items-center gap-2.5 self-start sm:self-auto">
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-[#d8d5cb] text-ink hover:bg-[#f0ede4] text-xs font-medium shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-ink-muted">file_upload</span>
+<span>Import draft</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-evergreen hover:bg-evergreen-hover text-white text-xs font-semibold shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>+ New Trip</span>
+</button>
+</div>
+</div>
+<!-- UI State Preview Switcher (Interactive Toggle for inspection) -->
+<div class="flex flex-wrap items-center justify-between gap-3 bg-[#ede9df] p-2 rounded-xl text-xs">
+<div class="flex items-center gap-2">
+<span class="font-mono text-[10px] uppercase font-semibold text-ink-muted tracking-wider px-2">State Preview:</span>
+<div class="inline-flex p-0.5 bg-white/70 rounded-lg shadow-sm">
+<button class="px-3 py-1 rounded-md text-xs font-semibold bg-evergreen text-white transition-all" id="btn-state-populated" onclick="showState('populated')">
+            Populated (4)
+          </button>
+<button class="px-3 py-1 rounded-md text-xs font-medium text-ink-muted hover:text-ink transition-all" id="btn-state-empty" onclick="showState('empty')">
+            Empty State
+          </button>
+<button class="px-3 py-1 rounded-md text-xs font-medium text-ink-muted hover:text-ink transition-all" id="btn-state-loading" onclick="showState('loading')">
+            Loading Skeleton
+          </button>
+<button class="px-3 py-1 rounded-md text-xs font-medium text-ink-muted hover:text-ink transition-all" id="btn-state-failed" onclick="showState('failed')">
+            Failed / Sync Issue
+          </button>
+</div>
+</div>
+<div class="font-mono text-[11px] text-ink-muted px-2">
+        Total saved: <span class="font-semibold text-ink">4 entries</span>
+</div>
+</div>
+<!-- Search & Filters Bar -->
+<section class="flex flex-col gap-3 bg-white p-4 rounded-xl border border-[#e5e2d8] shadow-sm">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+<!-- Search Input -->
+<div class="md:col-span-6 relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-ink-subtle text-[18px]">search</span>
+<input class="w-full pl-9 pr-4 py-2 bg-[#f7f5ef] text-xs text-ink rounded-lg placeholder:text-ink-subtle border border-[#e5e2d8] focus:border-evergreen focus:ring-1 focus:ring-evergreen focus:outline-none transition-all" placeholder="Search saved journeys, corridors, or destinations..." type="text"/>
+</div>
+<!-- Status Filter -->
+<div class="md:col-span-3">
+<div class="relative">
+<select class="w-full appearance-none pl-3 pr-8 py-2 bg-[#f7f5ef] text-xs text-ink rounded-lg border border-[#e5e2d8] focus:border-evergreen focus:ring-1 focus:ring-evergreen focus:outline-none cursor-pointer">
+<option>All Statuses</option>
+<option>Completed / Ready</option>
+<option>Drafts / In Progress</option>
+<option>Conflicts / Needs Review</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-2.5 text-ink-subtle text-[16px] pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Sort Filter -->
+<div class="md:col-span-3">
+<div class="relative">
+<select class="w-full appearance-none pl-3 pr-8 py-2 bg-[#f7f5ef] text-xs text-ink rounded-lg border border-[#e5e2d8] focus:border-evergreen focus:ring-1 focus:ring-evergreen focus:outline-none cursor-pointer">
+<option>Sort: Last Updated (Newest first)</option>
+<option>Sort: Alphabetical (A–Z)</option>
+<option>Sort: Status</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-2.5 text-ink-subtle text-[16px] pointer-events-none">swap_vert</span>
+</div>
+</div>
+</div>
+<!-- Type Filter Chips -->
+<div class="flex items-center gap-2 pt-1 flex-wrap border-t border-[#f0ece1]">
+<span class="text-[11px] font-mono font-medium text-ink-subtle uppercase mr-1">Type:</span>
+<button class="px-2.5 py-1 rounded-full bg-evergreen text-white font-medium text-xs shadow-xs" type="button">
+          All Types (4)
+        </button>
+<button class="px-2.5 py-1 rounded-full bg-[#f7f5ef] hover:bg-sage-wash text-ink-muted hover:text-ink font-medium text-xs transition-colors border border-[#e5e2d8]" type="button">
+          Trip Itineraries (2)
+        </button>
+<button class="px-2.5 py-1 rounded-full bg-[#f7f5ef] hover:bg-sage-wash text-ink-muted hover:text-ink font-medium text-xs transition-colors border border-[#e5e2d8]" type="button">
+          Routes (1)
+        </button>
+<button class="px-2.5 py-1 rounded-full bg-[#f7f5ef] hover:bg-sage-wash text-ink-muted hover:text-ink font-medium text-xs transition-colors border border-[#e5e2d8]" type="button">
+          Place Investigations (1)
+        </button>
+</div>
+</section>
+<!-- STATE 1: POPULATED LIST VIEW (Default Active) -->
+<div class="flex flex-col gap-3" id="state-populated">
+<!-- ITEM 1: Trip Itinerary (Ready for Review) -->
+<article class="bg-white rounded-xl border border-[#e5e2d8] p-5 hover:bg-sage-wash hover:border-sage-border transition-all shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 group">
+<div class="flex flex-col gap-2 flex-1 min-w-0">
+<div class="flex items-center gap-2.5 flex-wrap">
+<!-- Tool Badge -->
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-[#f0ede4] text-ink-muted border border-[#e5e2d8]">
+<span class="material-symbols-outlined text-[13px] text-ink-subtle">calendar_today</span>
+              Trip Planner
+            </span>
+<!-- Status Badge: Ready / Success -->
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#e7f4ec] text-[#1b6b3e]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#237644]"></span>
+              Ready for Review
+            </span>
+<span class="text-xs text-ink-subtle">•</span>
+<span class="text-xs text-ink-muted">Updated 14 mins ago</span>
+</div>
+<h2 class="text-base sm:text-lg font-bold text-ink group-hover:text-evergreen transition-colors truncate">
+            Kolkata to Darjeeling Ridgeline (Hill Cart Road Corridor)
+          </h2>
+<div class="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-ink-muted">
+<span class="inline-flex items-center gap-1 font-medium text-ink">
+<span class="material-symbols-outlined text-[15px] text-ink-subtle">date_range</span>
+              8 Days, 7 Nights
+            </span>
+<span class="text-ink-subtle">•</span>
+<span>4 stops (Sealdah, Siliguri, Kurseong, Darjeeling)</span>
+<span class="text-ink-subtle">•</span>
+<span class="font-mono-num font-medium text-ink">₹44,820 est.</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+<button class="px-4 py-2 rounded-lg bg-evergreen hover:bg-evergreen-hover text-white text-xs font-semibold shadow-xs transition-colors" type="button">
+            Open
+          </button>
+<button class="p-2 rounded-lg border border-[#e5e2d8] bg-white hover:bg-[#f0ede4] text-ink-muted hover:text-ink transition-colors" title="More actions" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</article>
+<!-- ITEM 2: Kinematic Route (Feasible Route) -->
+<article class="bg-white rounded-xl border border-[#e5e2d8] p-5 hover:bg-sage-wash hover:border-sage-border transition-all shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 group">
+<div class="flex flex-col gap-2 flex-1 min-w-0">
+<div class="flex items-center gap-2.5 flex-wrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-[#f0ede4] text-ink-muted border border-[#e5e2d8]">
+<span class="material-symbols-outlined text-[13px] text-ink-subtle">alt_route</span>
+              Route Optimizer
+            </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#e7f4ec] text-[#1b6b3e]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#237644]"></span>
+              Feasible Route
+            </span>
+<span class="text-xs text-ink-subtle">•</span>
+<span class="text-xs text-ink-muted">Updated 2 hours ago</span>
+</div>
+<h2 class="text-base sm:text-lg font-bold text-ink group-hover:text-evergreen transition-colors truncate">
+            Siliguri Junction to Darjeeling Apex via Kurseong
+          </h2>
+<div class="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-ink-muted">
+<span class="inline-flex items-center gap-1 font-medium text-ink">
+<span class="material-symbols-outlined text-[15px] text-ink-subtle">straighten</span>
+              88.4 km corridor
+            </span>
+<span class="text-ink-subtle">•</span>
+<span>4 stops</span>
+<span class="text-ink-subtle">•</span>
+<span class="font-mono-num font-medium text-[#1b6b3e]">+51m sunset reserve</span>
+<span class="text-ink-subtle">•</span>
+<span>NH-55 grade ascent</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+<button class="px-4 py-2 rounded-lg bg-evergreen hover:bg-evergreen-hover text-white text-xs font-semibold shadow-xs transition-colors" type="button">
+            Open
+          </button>
+<button class="p-2 rounded-lg border border-[#e5e2d8] bg-white hover:bg-[#f0ede4] text-ink-muted hover:text-ink transition-colors" title="More actions" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</article>
+<!-- ITEM 3: Margaret's Hope (Conflict · Needs Decision) -->
+<article class="bg-white rounded-xl border border-[#e5e2d8] p-5 hover:bg-sage-wash hover:border-sage-border transition-all shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 group">
+<div class="flex flex-col gap-2 flex-1 min-w-0">
+<div class="flex items-center gap-2.5 flex-wrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-[#f0ede4] text-ink-muted border border-[#e5e2d8]">
+<span class="material-symbols-outlined text-[13px] text-ink-subtle">calendar_today</span>
+              Trip Planner
+            </span>
+<!-- Amber/Warning Badge -->
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#fdf3e7] text-[#9c5409]">
+<span class="w-1.5 h-1.5 rounded-full bg-[#d97706]"></span>
+              Conflict · Needs Decision
+            </span>
+<span class="text-xs text-ink-subtle">•</span>
+<span class="text-xs text-ink-muted">Updated yesterday</span>
+</div>
+<h2 class="text-base sm:text-lg font-bold text-ink group-hover:text-evergreen transition-colors truncate">
+            Margaret's Hope Daylight Feasibility Brief
+          </h2>
+<div class="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-ink-muted">
+<span class="font-medium text-ink">3 Days Draft</span>
+<span class="text-ink-subtle">•</span>
+<span class="text-[#b43403]">Curfew breach risk at Ghoom saddle (+45m dwell conflict)</span>
+<span class="text-ink-subtle">•</span>
+<span>2 unconfirmed transit slots</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+<button class="px-4 py-2 rounded-lg bg-white border border-evergreen text-evergreen hover:bg-sage-wash text-xs font-semibold shadow-xs transition-colors" type="button">
+            Resolve
+          </button>
+<button class="p-2 rounded-lg border border-[#e5e2d8] bg-white hover:bg-[#f0ede4] text-ink-muted hover:text-ink transition-colors" title="More actions" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</article>
+<!-- ITEM 4: Media Location Investigation (In Progress · 65%) -->
+<article class="bg-white rounded-xl border border-[#e5e2d8] p-5 hover:bg-sage-wash hover:border-sage-border transition-all shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 group">
+<div class="flex flex-col gap-2 flex-1 min-w-0">
+<div class="flex items-center gap-2.5 flex-wrap">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-[#f0ede4] text-ink-muted border border-[#e5e2d8]">
+<span class="material-symbols-outlined text-[13px] text-ink-subtle">explore</span>
+              Media Identifier
+            </span>
+<!-- Sage/Working Badge -->
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sage-wash text-evergreen border border-sage-soft">
+<span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+              In Progress · 65%
+            </span>
+<span class="text-xs text-ink-subtle">•</span>
+<span class="text-xs text-ink-muted">Updated 3 days ago</span>
+</div>
+<h2 class="text-base sm:text-lg font-bold text-ink group-hover:text-evergreen transition-colors truncate">
+            Kanchenjunga Morning Ridgeline Benchmark
+          </h2>
+<div class="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-ink-muted">
+<span class="font-medium text-ink">Candidate Point #04-A</span>
+<span class="text-ink-subtle">•</span>
+<span class="font-mono-num">26.8812° N, 88.2778° E</span>
+<span class="text-ink-subtle">•</span>
+<span>1,520m mSL</span>
+<span class="text-ink-subtle">•</span>
+<span>Awaiting horizon corroboration</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+<button class="px-4 py-2 rounded-lg bg-evergreen hover:bg-evergreen-hover text-white text-xs font-semibold shadow-xs transition-colors" type="button">
+            Resume
+          </button>
+<button class="p-2 rounded-lg border border-[#e5e2d8] bg-white hover:bg-[#f0ede4] text-ink-muted hover:text-ink transition-colors" title="More actions" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</article>
+</div>
+<!-- STATE 2: EMPTY STATE (Hidden by default, toggleable via tab switcher) -->
+<div class="hidden bg-white border border-[#e5e2d8] rounded-xl p-12 flex flex-col items-center justify-center text-center shadow-xs" id="state-empty">
+<div class="w-16 h-16 rounded-full bg-[#f4f2ea] flex items-center justify-center text-ink-subtle mb-4">
+<span class="material-symbols-outlined text-[32px]">folder_open</span>
+</div>
+<h3 class="text-xl font-bold text-ink mb-1">No journeys yet</h3>
+<p class="text-sm text-ink-muted max-w-md mb-6 leading-relaxed">
+        Start by planning an itinerary or calculating an elevation-conscious mountain route to save your progress here.
+      </p>
+<div class="flex items-center gap-3 flex-wrap justify-center">
+<button class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-evergreen hover:bg-evergreen-hover text-white text-xs font-semibold shadow-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Plan a trip</span>
+</button>
+<button class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-[#d8d5cb] hover:bg-[#f4f2ea] text-ink text-xs font-medium transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">alt_route</span>
+<span>Calculate a route</span>
+</button>
+</div>
+</div>
+<!-- STATE 3: LOADING SKELETON (Hidden by default, toggleable via tab switcher) -->
+<div class="hidden flex flex-col gap-3" id="state-loading">
+<div class="bg-white rounded-xl border border-[#e5e2d8] p-5 animate-pulse flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex flex-col gap-2.5 flex-1">
+<div class="flex items-center gap-2">
+<div class="h-4 w-20 bg-[#ece8df] rounded"></div>
+<div class="h-4 w-24 bg-[#ece8df] rounded-full"></div>
+<div class="h-3 w-16 bg-[#f2efe8] rounded"></div>
+</div>
+<div class="h-5 w-3/4 bg-[#e2ded5] rounded"></div>
+<div class="h-3 w-1/2 bg-[#ece8df] rounded"></div>
+</div>
+<div class="h-8 w-20 bg-[#ece8df] rounded-lg"></div>
+</div>
+<div class="bg-white rounded-xl border border-[#e5e2d8] p-5 animate-pulse flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex flex-col gap-2.5 flex-1">
+<div class="flex items-center gap-2">
+<div class="h-4 w-24 bg-[#ece8df] rounded"></div>
+<div class="h-4 w-20 bg-[#ece8df] rounded-full"></div>
+<div class="h-3 w-20 bg-[#f2efe8] rounded"></div>
+</div>
+<div class="h-5 w-2/3 bg-[#e2ded5] rounded"></div>
+<div class="h-3 w-2/5 bg-[#ece8df] rounded"></div>
+</div>
+<div class="h-8 w-20 bg-[#ece8df] rounded-lg"></div>
+</div>
+<div class="bg-white rounded-xl border border-[#e5e2d8] p-5 animate-pulse flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex flex-col gap-2.5 flex-1">
+<div class="flex items-center gap-2">
+<div class="h-4 w-20 bg-[#ece8df] rounded"></div>
+<div class="h-4 w-28 bg-[#ece8df] rounded-full"></div>
+<div class="h-3 w-14 bg-[#f2efe8] rounded"></div>
+</div>
+<div class="h-5 w-1/2 bg-[#e2ded5] rounded"></div>
+<div class="h-3 w-1/3 bg-[#ece8df] rounded"></div>
+</div>
+<div class="h-8 w-20 bg-[#ece8df] rounded-lg"></div>
+</div>
+</div>
+<!-- STATE 4: FAILED / SYNC ISSUE STATE (Hidden by default, toggleable via tab switcher) -->
+<div class="hidden flex flex-col gap-4" id="state-failed">
+<div class="bg-[#fef2f2] border border-[#fecaca] rounded-xl p-4 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#dc2626] text-[20px]">sync_problem</span>
+<div>
+<p class="text-xs font-semibold text-[#991b1b]">Unable to load recent drafts</p>
+<p class="text-xs text-[#b91c1c]">A network interruption prevented syncing with local storage.</p>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-lg bg-white border border-[#f87171] text-[#991b1b] hover:bg-[#fee2e2] text-xs font-semibold transition-colors shrink-0" type="button">
+          Retry
+        </button>
+</div>
+<!-- Cached partial fallback item -->
+<article class="bg-white/70 rounded-xl border border-[#e5e2d8] p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 opacity-75">
+<div class="flex flex-col gap-2 flex-1 min-w-0">
+<div class="flex items-center gap-2 text-xs text-ink-subtle">
+<span class="material-symbols-outlined text-[14px]">history</span>
+<span>Cached offline version (3 hours old)</span>
+</div>
+<h2 class="text-base font-bold text-ink">Kolkata to Darjeeling Ridgeline</h2>
+<p class="text-xs text-ink-muted">8 Days, 7 Nights · 4 stops</p>
+</div>
+<button class="px-3.5 py-1.5 rounded-lg bg-[#f0ede4] text-ink-muted text-xs font-medium cursor-not-allowed" type="button">
+          Offline
+        </button>
+</article>
+</div>
+</main>
+<!-- Clean Standardized SWENA Footer -->
+<footer class="w-full bg-[#f0ede4] border-t border-[#e2ded5] mt-auto">
+<div class="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-muted">
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-[#237644]"></span>
+<span class="text-xs font-medium text-ink">All systems operational</span>
+</div>
+<span class="text-ink-subtle">•</span>
+<span>Local drafts saved automatically</span>
+</div>
+<div class="flex items-center gap-4 text-xs font-mono">
+<span class="text-ink-subtle">v2.14.8</span>
+<a class="hover:text-ink font-sans transition-colors" href="#">Field Protocols</a>
+<a class="hover:text-ink font-sans transition-colors" href="#">Privacy &amp; Terms</a>
+</div>
+</div>
+</footer>
+<!-- State Switcher Handler Script -->
+<script>
+    function showState(stateName) {
+      const states = ['populated', 'empty', 'loading', 'failed'];
+      states.forEach(s => {
+        const el = document.getElementById('state-' + s);
+        const btn = document.getElementById('btn-state-' + s);
+        if (s === stateName) {
+          el.classList.remove('hidden');
+          btn.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-evergreen text-white transition-all';
+        } else {
+          el.classList.add('hidden');
+          btn.className = 'px-3 py-1 rounded-md text-xs font-medium text-ink-muted hover:text-ink transition-all';
+        }
+      });
+    }
+  </script>
+</body></html>

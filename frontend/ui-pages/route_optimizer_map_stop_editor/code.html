@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_standard" name="shell-type"/>
+<title>SWENA — Route Optimizer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=SUSE:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {darkMode: "class", theme: {extend: {colors: {"canvas-ivory": "#F7F5EF", "surface-solid": "#FFFFFF", "sage-wash": "#EEF1EA", "sage-soft": "#DCE3D5", "sage-border": "#C9D5C4", "sage-accent": "#5B7052", evergreen: "#102D25", "evergreen-dark": "#0B1F19", "evergreen-muted": "#40594F", tomato: "#E8412C", "tomato-hover": "#D33320", "tomato-light": "#FDECE9", "ink-dark": "#141D1A", "ink-muted": "#5C6762", "ink-subtle": "#87938D", "border-subtle": "#E5E9E2", "border-medium": "#D0D7CC", "on-primary-fixed-variant": "#304c43", "on-surface": "#141d1a", "on-secondary": "#ffffff", "surface-container-highest": "#dbe5df", "on-surface-variant": "#414845", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#920700", "secondary-fixed-dim": "#b9cda4", "surface-container-low": "#ecf6f0", "on-primary-container": "#77968b", "on-secondary-fixed-variant": "#3b4c2c", "inverse-on-surface": "#e9f3ee", tertiary: "#310100", "inverse-primary": "#aecdc1", "primary-fixed": "#c9eadd", "on-background": "#141d1a", "on-primary": "#ffffff", "on-error": "#ffffff", "secondary-container": "#d2e6bc", "surface-variant": "#dbe5df", "on-tertiary-container": "#ff513a", "surface-bright": "#f2fcf6", "tertiary-container": "#580200", "on-primary-fixed": "#022019", secondary: "#526442", background: "#f2fcf6", "outline-variant": "#c1c8c4", surface: "#f2fcf6", "surface-tint": "#47645a", "primary-fixed-dim": "#aecdc1", "inverse-surface": "#29322f", "surface-container": "#e6f0eb", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#400100", "tertiary-fixed-dim": "#ffb4a7", "secondary-fixed": "#d5e9bf", error: "#ba1a1a", "on-error-container": "#93000a", "primary-container": "#102d25", "surface-dim": "#d2dcd7", outline: "#727975", "on-secondary-container": "#576846", primary: "#001811", "surface-container-high": "#e0ebe5", "on-secondary-fixed": "#111f05", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#ffdad4"}, fontFamily: {sans: ["Instrument Sans", "SUSE", "sans-serif"], brand: ["SUSE", "Instrument Sans", "sans-serif"], mono: ["IBM Plex Mono", "monospace"], headline: ["Plus Jakarta Sans"], display: ["Plus Jakarta Sans"], body: ["Plus Jakarta Sans"], label: ["Space Mono"]}, fontSize: {}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}}}};
+  </script>
+<style>
+    @layer base {
+      html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #DCE3D5;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #C4CFC0;
+    }
+    /* Floating Map Glass HUD Controls */
+    .glass-panel {
+      background: rgba(247, 245, 239, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(201, 213, 196, 0.65);
+    }
+    @media (max-width: 1023px) {
+      .mobile-map-view #side-panel {
+        display: none !important;
+      }
+      .mobile-list-view #map-canvas-container {
+        display: none !important;
+      }
+      .mobile-list-view #side-panel {
+        display: flex !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas-ivory text-ink-dark font-sans h-full flex flex-col antialiased selection:bg-sage-soft selection:text-evergreen">
+<!-- ================= TOP STANDARDIZED SWENA NAVBAR ================= -->
+<header class="h-14 w-full bg-surface-solid border-b border-border-subtle px-4 lg:px-6 flex items-center justify-between shrink-0 z-40 relative">
+<div class="max-w-[1360px] w-full mx-auto flex items-center justify-between">
+<!-- Left: SWENA Logo -->
+<a class="flex items-center gap-3 group" href="#">
+<div class="w-8 h-8 rounded-lg bg-[#001811] flex items-center justify-center text-white font-mono font-bold text-sm tracking-tight shadow-xs">
+    S
+  </div>
+<span class="font-bold text-base tracking-tight text-[#001811]">SWENA</span>
+</a>
+<!-- Center: Segmented Navigation Pill -->
+<nav class="hidden md:flex items-center gap-1 bg-[#EEF1EA] p-1 rounded-xl">
+<a class="px-4 py-1.5 rounded-lg text-sm font-medium text-[#5C6762] hover:text-[#001811] hover:bg-white/60 transition-all" href="#">Plan a Trip</a>
+<a class="px-4 py-1.5 rounded-lg text-sm font-semibold text-[#001811] bg-white shadow-xs transition-all flex items-center gap-1.5" href="#">
+<span class="text-[#237644] font-bold text-xs">•</span>
+<span>Route Optimizer</span>
+</a>
+<a class="px-4 py-1.5 rounded-lg text-sm font-medium text-[#5C6762] hover:text-[#001811] hover:bg-white/60 transition-all" href="#">Media Analyzer</a>
+</nav>
+<!-- Right: Search (⌘K) & Travel Desk Profile Trigger with Popover -->
+<div class="flex items-center gap-3 relative">
+<button class="hidden sm:flex items-center gap-2 px-3 py-1.5 text-xs text-[#5C6762] bg-white border border-[#D0D7CC] hover:border-gray-300 rounded-lg shadow-2xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-gray-500">search</span>
+<span>Search</span>
+<kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-gray-100 rounded text-gray-500 font-semibold border border-gray-200">⌘K</kbd>
+</button>
+<div class="flex items-center gap-2 pl-2 border-l border-gray-200 relative">
+<button aria-controls="profile-popover" aria-expanded="true" aria-haspopup="true" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#EEF1EA] hover:bg-[#DCE3D5] transition-colors cursor-pointer text-left focus:outline-none" id="profile-menu-button" onclick="toggleProfilePopover(event)" type="button">
+<div class="w-6 h-6 rounded-full bg-[#001811] text-white flex items-center justify-center font-mono text-[10px] font-bold">
+        TD
+      </div>
+<div class="flex flex-col text-left">
+<span class="text-xs font-semibold text-[#001811] leading-none">Travel Desk</span>
+<span class="text-[10px] font-mono text-[#5C6762] leading-tight mt-0.5">#TD-704</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-[#5C6762] ml-0.5 transition-transform" id="profile-chevron">expand_less</span>
+</button>
+<!-- Open Travel Desk Popover Card -->
+<div aria-label="Travel Desk Account Menu" aria-modal="false" class="absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl border border-[#D4D8D1] shadow-2xl z-50 p-3.5 flex flex-col gap-3" id="profile-popover" role="dialog">
+<!-- Header Card -->
+<div class="flex items-center justify-between p-2.5 bg-[#EEF1EA]/70 rounded-xl border border-gray-100">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-9 h-9 rounded-full bg-[#001811] text-white flex items-center justify-center font-mono text-xs font-bold shrink-0">TD</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-bold text-[#001811] truncate">Travel Desk</span>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#EDF6EF] text-[#237644] font-mono text-[10px] font-semibold shrink-0">
+<span class="text-xs leading-none">•</span>Active
+</span>
+</div>
+<span class="text-[11px] font-mono text-[#5C6762] mt-0.5">#TD-704 · Ops Console</span>
+</div>
+</div>
+<button aria-label="Close menu" class="p-1 rounded-lg text-gray-500 hover:text-black hover:bg-white/80 transition-colors ml-1 cursor-pointer" id="profile-popover-close" onclick="closeProfilePopover(event)" type="button">
+<span class="material-symbols-outlined text-[18px] leading-none">close</span>
+</button>
+</div>
+<!-- Your Journeys Card -->
+<div class="p-3 rounded-xl bg-[#F7F5EF] border border-[#D0D7CC]/80 hover:border-[#102D25]/50 transition-colors cursor-pointer">
+<div class="flex items-center justify-between mb-1.5">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-[#001811]">bookmarks</span>
+<span class="text-xs font-bold text-[#001811]">Your Journeys</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-white text-[#001811] font-mono text-[10px] font-semibold border border-gray-200 shadow-2xs">3 Saved</span>
+</div>
+<p class="text-[11px] text-[#5C6762] leading-relaxed">Access saved trip briefs, routes &amp; candidate dossiers</p>
+</div>
+<!-- Settings & Methodology Links -->
+<div class="flex flex-col gap-1 pt-1 border-t border-gray-100 text-xs font-medium">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#001811] hover:bg-gray-100 transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px] text-[#5C6762]">tune</span>
+<span>Desk &amp; API Settings</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#001811] hover:bg-gray-100 transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px] text-[#5C6762]">security</span>
+<span>Methodology &amp; Privacy</span>
+</a>
+</div>
+<!-- Sign Out Action -->
+<div class="pt-1 border-t border-gray-100">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#E8412C] hover:bg-[#E8412C]/10 transition-colors text-xs font-semibold" href="#">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+<span>Sign Out</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- ================= WORKSPACE VIEWPORT (Map Canvas + Side Workstation) ================= -->
+<div class="relative flex-1 w-full overflow-hidden flex flex-row mobile-map-view" id="workspace-container">
+<!-- ================= LEFT: COMPACT SIDE EDITOR WORKSTATION (390-410px) ================= -->
+<aside class="w-full lg:w-[410px] xl:w-[430px] h-full shrink-0 bg-canvas-ivory border-r border-border-subtle flex flex-col z-20 shadow-lg lg:shadow-none" id="side-panel">
+<!-- Panel Header & Status Ribbon -->
+<div class="p-4 pb-3 border-b border-border-subtle bg-surface-solid/80 shrink-0">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-ink-subtle animate-pulse"></span>
+<span class="text-xs font-mono uppercase tracking-wider text-ink-muted font-semibold">Direct Route Optimizer</span>
+</div>
+<!-- Honest Uncalculated Route Status Badge -->
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-sage-wash text-evergreen border border-sage-border">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            Draft route · Awaiting calculation
+          </span>
+</div>
+<div class="mt-2 flex items-baseline justify-between">
+<h1 class="text-lg font-bold text-evergreen tracking-tight font-brand">Darjeeling Ghat Passage</h1>
+<span class="text-[11px] font-mono text-ink-subtle">ROT-2025-014</span>
+</div>
+<p class="text-[11px] text-ink-muted mt-1 leading-snug">
+          Stops &amp; dwells are verified against daylight curfews, hairpin grade caps, and verified road surfaces.
+        </p>
+</div>
+<!-- Scrollable Stop & Waypoint Sequence Form -->
+<div class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-4">
+<!-- 1. ORIGIN & DESTINATION CARD -->
+<div class="bg-surface-solid p-3.5 rounded-xl border border-border-subtle shadow-xs space-y-3">
+<div class="flex items-center justify-between text-xs font-mono text-ink-subtle uppercase tracking-wider">
+<span>Terminal Anchors</span>
+<span class="text-sage-accent font-semibold text-[11px]">Delta: +1,928 m</span>
+</div>
+<!-- Start / Origin Input -->
+<div class="space-y-1">
+<label class="block text-[11px] font-semibold text-evergreen flex items-center justify-between">
+<span class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>
+                Start / Origin Point
+              </span>
+<span class="font-mono text-[10px] text-ink-subtle bg-sage-wash px-1.5 py-0.5 rounded">114 m mSL</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2.5 text-emerald-700 text-[18px]">trip_origin</span>
+<input class="w-full bg-canvas-ivory pl-8 pr-3 py-2 rounded-lg text-xs font-medium text-ink-dark border border-border-subtle focus:border-evergreen focus:bg-surface-solid outline-none transition-colors" spellcheck="false" type="text" value="Siliguri Junction / NJP Terminal (WB)"/>
+</div>
+</div>
+<!-- Topology Mode Switch -->
+<div class="pt-0.5 pb-0.5">
+<div class="grid grid-cols-2 gap-1.5 bg-sage-wash p-1 rounded-lg text-[11px] font-medium text-ink-muted">
+<button class="py-1 px-2 rounded-md bg-surface-solid text-evergreen font-semibold shadow-xs flex items-center justify-center gap-1 transition-all" type="button">
+<span class="material-symbols-outlined text-[14px]">sync</span>
+                Round-trip Loop
+              </button>
+<button class="py-1 px-2 rounded-md hover:text-ink-dark flex items-center justify-center gap-1 transition-all" type="button">
+<span class="material-symbols-outlined text-[14px]">trending_flat</span>
+                One-way Terminal
+              </button>
+</div>
+</div>
+<!-- End / Destination Input -->
+<div class="space-y-1">
+<label class="block text-[11px] font-semibold text-evergreen flex items-center justify-between">
+<span class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-tomato inline-block"></span>
+                End / Destination Point
+              </span>
+<span class="font-mono text-[10px] text-ink-subtle bg-sage-wash px-1.5 py-0.5 rounded">2,042 m mSL</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2.5 text-tomato text-[18px]">location_on</span>
+<input class="w-full bg-canvas-ivory pl-8 pr-3 py-2 rounded-lg text-xs font-medium text-ink-dark border border-border-subtle focus:border-evergreen focus:bg-surface-solid outline-none transition-colors" spellcheck="false" type="text" value="Darjeeling Mall Road / Chowrasta (via Ghoom)"/>
+</div>
+</div>
+</div>
+<!-- 2. INTERMEDIATE WAYPOINT SEQUENCE -->
+<div class="bg-surface-solid p-3.5 rounded-xl border border-border-subtle shadow-xs space-y-3">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="text-xs font-bold text-evergreen uppercase tracking-wider font-mono">Intermediate Stops (4)</h2>
+<p class="text-[11px] text-ink-subtle">Reorder stops to resequence arrival corridors.</p>
+</div>
+<button class="text-[11px] font-mono text-sage-accent hover:text-evergreen font-medium underline underline-offset-2" type="button">
+              Optimize sequence
+            </button>
+</div>
+<!-- Waypoints Vertical Stack -->
+<div class="space-y-2.5 relative">
+<!-- Stop 1: Kurseong -->
+<div class="bg-canvas-ivory border border-border-subtle rounded-lg p-2.5 flex items-start gap-2.5 hover:border-sage-border transition-colors group">
+<!-- Reorder Handles -->
+<div class="flex flex-col items-center justify-center gap-0.5 text-ink-subtle pt-0.5 cursor-grab">
+<button class="p-0.5 hover:text-evergreen rounded" title="Move up" type="button"><span class="material-symbols-outlined text-[14px]">arrow_upward</span></button>
+<span class="w-5 h-5 rounded-full bg-surface-solid text-evergreen font-mono text-[11px] font-bold flex items-center justify-center border border-border-subtle">1</span>
+<button class="p-0.5 hover:text-evergreen rounded" title="Move down" type="button"><span class="material-symbols-outlined text-[14px]">arrow_downward</span></button>
+</div>
+<!-- Content -->
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1">
+<span class="text-xs font-bold text-ink-dark truncate">Kurseong (Eagle's Crag &amp; Market)</span>
+<span class="px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase bg-emerald-100 text-emerald-800 rounded">Required</span>
+</div>
+<div class="text-[10px] font-mono text-ink-subtle mt-0.5 flex items-center gap-2">
+<span>1,458 m mSL</span>
+<span>•</span>
+<span>NH-110 corridor</span>
+</div>
+<!-- Parameters (Duration & Window) -->
+<div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-border-subtle/80 text-[11px]">
+<div>
+<label class="block text-[10px] text-ink-muted">Visit Dwell</label>
+<select class="w-full bg-surface-solid text-[11px] py-1 px-1.5 rounded border border-border-subtle text-ink-dark outline-none font-mono">
+<option>1h 30m</option>
+<option selected="">2h 30m</option>
+<option>3h 00m</option>
+</select>
+</div>
+<div>
+<label class="block text-[10px] text-ink-muted">Arrival Window</label>
+<div class="text-[11px] font-mono font-medium text-ink-dark bg-surface-solid py-1 px-1.5 rounded border border-border-subtle">
+                      10:00–14:00 IST
+                    </div>
+</div>
+</div>
+</div>
+<!-- Delete Action -->
+<button class="text-ink-subtle hover:text-tomato p-1 rounded transition-colors self-start" title="Remove stop" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<!-- Stop 2: Makaibari -->
+<div class="bg-canvas-ivory border border-border-subtle rounded-lg p-2.5 flex items-start gap-2.5 hover:border-sage-border transition-colors group">
+<div class="flex flex-col items-center justify-center gap-0.5 text-ink-subtle pt-0.5 cursor-grab">
+<button class="p-0.5 hover:text-evergreen rounded" title="Move up" type="button"><span class="material-symbols-outlined text-[14px]">arrow_upward</span></button>
+<span class="w-5 h-5 rounded-full bg-surface-solid text-evergreen font-mono text-[11px] font-bold flex items-center justify-center border border-border-subtle">2</span>
+<button class="p-0.5 hover:text-evergreen rounded" title="Move down" type="button"><span class="material-symbols-outlined text-[14px]">arrow_downward</span></button>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1">
+<span class="text-xs font-bold text-ink-dark truncate">Makaibari Biodynamic Estate</span>
+<span class="px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase bg-emerald-100 text-emerald-800 rounded">Required</span>
+</div>
+<div class="text-[10px] font-mono text-ink-subtle mt-0.5 flex items-center gap-2">
+<span>1,280 m mSL</span>
+<span>•</span>
+<span>Tasting &amp; Factory Traverse</span>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-border-subtle/80 text-[11px]">
+<div>
+<label class="block text-[10px] text-ink-muted">Visit Dwell</label>
+<select class="w-full bg-surface-solid text-[11px] py-1 px-1.5 rounded border border-border-subtle text-ink-dark outline-none font-mono">
+<option>1h 00m</option>
+<option selected="">1h 45m</option>
+<option>2h 30m</option>
+</select>
+</div>
+<div>
+<label class="block text-[10px] text-ink-muted">Arrival Window</label>
+<div class="text-[11px] font-mono font-medium text-ink-dark bg-surface-solid py-1 px-1.5 rounded border border-border-subtle">
+                      12:30–16:00 IST
+                    </div>
+</div>
+</div>
+</div>
+<button class="text-ink-subtle hover:text-tomato p-1 rounded transition-colors self-start" title="Remove stop" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<!-- Stop 3: Margaret's Hope (Optional Detour) -->
+<div class="bg-canvas-ivory border border-dashed border-border-medium rounded-lg p-2.5 flex items-start gap-2.5 hover:border-sage-accent transition-colors group">
+<div class="flex flex-col items-center justify-center gap-0.5 text-ink-subtle pt-0.5 cursor-grab">
+<button class="p-0.5 hover:text-evergreen rounded" title="Move up" type="button"><span class="material-symbols-outlined text-[14px]">arrow_upward</span></button>
+<span class="w-5 h-5 rounded-full bg-surface-solid text-ink-muted font-mono text-[11px] font-semibold flex items-center justify-center border border-dashed border-border-medium">3</span>
+<button class="p-0.5 hover:text-evergreen rounded" title="Move down" type="button"><span class="material-symbols-outlined text-[14px]">arrow_downward</span></button>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1">
+<span class="text-xs font-bold text-ink-dark truncate">Margaret's Hope Pavilion</span>
+<!-- Optional Toggle Badge -->
+<button class="px-1.5 py-0.5 text-[9px] font-mono font-medium uppercase bg-sage-wash text-ink-muted hover:text-ink-dark rounded border border-border-subtle" type="button">
+                    Optional Detour
+                  </button>
+</div>
+<div class="text-[10px] font-mono text-ink-subtle mt-0.5 flex items-center gap-2">
+<span>1,520 m mSL</span>
+<span>•</span>
+<span>Conditional skip if delay &gt;40m</span>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-border-subtle/80 text-[11px]">
+<div>
+<label class="block text-[10px] text-ink-muted">Visit Dwell</label>
+<select class="w-full bg-surface-solid text-[11px] py-1 px-1.5 rounded border border-border-subtle text-ink-dark outline-none font-mono">
+<option>30m</option>
+<option selected="">45m</option>
+<option>1h 00m</option>
+</select>
+</div>
+<div>
+<label class="block text-[10px] text-ink-muted">Contingency Rule</label>
+<div class="text-[10px] font-mono text-amber-800 bg-amber-50 py-1 px-1.5 rounded border border-amber-200 truncate">
+                      Skip if ghat queue
+                    </div>
+</div>
+</div>
+</div>
+<button class="text-ink-subtle hover:text-tomato p-1 rounded transition-colors self-start" title="Remove stop" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<!-- Stop 4: Ghoom Monastery (Curfew Critical) -->
+<div class="bg-canvas-ivory border border-border-subtle rounded-lg p-2.5 flex items-start gap-2.5 hover:border-sage-border transition-colors group">
+<div class="flex flex-col items-center justify-center gap-0.5 text-ink-subtle pt-0.5 cursor-grab">
+<button class="p-0.5 hover:text-evergreen rounded" title="Move up" type="button"><span class="material-symbols-outlined text-[14px]">arrow_upward</span></button>
+<span class="w-5 h-5 rounded-full bg-surface-solid text-evergreen font-mono text-[11px] font-bold flex items-center justify-center border border-border-subtle">4</span>
+<button class="p-0.5 hover:text-evergreen rounded" title="Move down" type="button"><span class="material-symbols-outlined text-[14px]">arrow_downward</span></button>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1">
+<span class="text-xs font-bold text-ink-dark truncate">Ghoom Monastery (Yiga Choeling)</span>
+<span class="px-1.5 py-0.5 text-[9px] font-mono font-semibold uppercase bg-emerald-100 text-emerald-800 rounded">Required</span>
+</div>
+<div class="text-[10px] font-mono text-tomato mt-0.5 flex items-center gap-1 font-medium">
+<span class="material-symbols-outlined text-[12px]">schedule</span>
+<span>Curfew Check: Must pass prior to 16:30 IST fog envelope</span>
+</div>
+<div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-border-subtle/80 text-[11px]">
+<div>
+<label class="block text-[10px] text-ink-muted">Visit Dwell</label>
+<select class="w-full bg-surface-solid text-[11px] py-1 px-1.5 rounded border border-border-subtle text-ink-dark outline-none font-mono">
+<option>45m</option>
+<option selected="">1h 00m</option>
+<option>1h 30m</option>
+</select>
+</div>
+<div>
+<label class="block text-[10px] text-ink-muted">Elevation Saddle</label>
+<div class="text-[11px] font-mono font-medium text-ink-dark bg-surface-solid py-1 px-1.5 rounded border border-border-subtle">
+                      2,258 m mSL
+                    </div>
+</div>
+</div>
+</div>
+<button class="text-ink-subtle hover:text-tomato p-1 rounded transition-colors self-start" title="Remove stop" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+<!-- Add Stop Button & Quick Suggestions -->
+<div class="pt-1 space-y-2">
+<button class="w-full py-2.5 px-3 rounded-lg border border-dashed border-sage-border hover:border-evergreen hover:bg-sage-wash/60 text-evergreen text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Add candidate stop or scenic waypoint</span>
+</button>
+<!-- Concise Suggestions Chips -->
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-mono text-[10px] text-ink-subtle">Quick add:</span>
+<button class="text-[10px] font-mono bg-sage-wash hover:bg-sage-soft text-evergreen px-2 py-0.5 rounded border border-border-subtle transition-colors" type="button">
+                + Mirik Lake (+38km)
+              </button>
+<button class="text-[10px] font-mono bg-sage-wash hover:bg-sage-soft text-evergreen px-2 py-0.5 rounded border border-border-subtle transition-colors" type="button">
+                + Tiger Hill Sunrise
+              </button>
+</div>
+</div>
+</div>
+<!-- 3. COLLAPSIBLE ADVANCED ROUTE & VEHICLE SETTINGS (Collapsed by Default) -->
+<details class="group bg-surface-solid border border-border-subtle rounded-xl shadow-xs overflow-hidden">
+<summary class="p-3.5 flex items-center justify-between cursor-pointer list-none hover:bg-sage-wash/40 transition-colors select-none">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-ink-muted text-[18px] group-open:rotate-90 transition-transform">tune</span>
+<span class="text-xs font-bold text-evergreen">Advanced constraints &amp; vehicle settings</span>
+</div>
+<!-- Summary preview chip when collapsed -->
+<span class="font-mono text-[10px] bg-sage-wash text-ink-muted px-2 py-0.5 rounded border border-border-subtle group-open:hidden">
+              4WD · 07:30 IST · Daylight Curfew
+            </span>
+</summary>
+<div class="p-3.5 pt-1 space-y-3.5 border-t border-border-subtle text-xs">
+<!-- Vehicle Selector -->
+<div>
+<label class="block text-[11px] font-semibold text-evergreen mb-1.5">Vehicle Class &amp; Traction Rating</label>
+<div class="grid grid-cols-2 gap-2">
+<button class="p-2 rounded-lg text-left bg-sage-wash border-2 border-evergreen text-evergreen flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">directions_car</span>
+<div class="min-w-0">
+<p class="font-bold text-[11px] leading-tight truncate">4WD Bolero / SUV</p>
+<p class="font-mono text-[9px] text-ink-muted">High clearance</p>
+</div>
+</button>
+<button class="p-2 rounded-lg text-left bg-canvas-ivory border border-border-subtle hover:border-sage-border text-ink-dark flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px] text-ink-muted">minor_crash</span>
+<div class="min-w-0">
+<p class="font-medium text-[11px] leading-tight truncate">Sedan / Hatchback</p>
+<p class="font-mono text-[9px] text-ink-muted">Hairpin speed cap</p>
+</div>
+</button>
+</div>
+</div>
+<!-- Departure Date & Time -->
+<div class="grid grid-cols-2 gap-2">
+<div>
+<label class="block text-[10px] font-medium text-ink-muted mb-1">Departure Date</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2 text-ink-subtle text-[15px]">calendar_month</span>
+<input class="w-full bg-canvas-ivory pl-7 pr-2 py-1.5 rounded text-xs font-mono border border-border-subtle outline-none" type="text" value="Nov 14, 2025"/>
+</div>
+</div>
+<div>
+<label class="block text-[10px] font-medium text-ink-muted mb-1">Earliest Rollout</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-2 text-ink-subtle text-[15px]">schedule</span>
+<input class="w-full bg-canvas-ivory pl-7 pr-2 py-1.5 rounded text-xs font-mono border border-border-subtle outline-none" type="text" value="07:30 IST"/>
+</div>
+</div>
+</div>
+<!-- Daylight Curfew Toggle & Speed Cap -->
+<div class="space-y-2 pt-1">
+<div class="flex items-center justify-between p-2 rounded-lg bg-canvas-ivory border border-border-subtle">
+<div>
+<p class="font-semibold text-[11px] text-ink-dark">Enforce Sunset Curfew (16:45 IST)</p>
+<p class="text-[10px] text-ink-subtle">No unlit mountain descents past Ghoom saddle</p>
+</div>
+<input checked="" class="h-4 w-4 rounded text-evergreen focus:ring-evergreen border-border-medium" type="checkbox"/>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-canvas-ivory border border-border-subtle">
+<div>
+<p class="font-semibold text-[11px] text-ink-dark">Ghat Hairpin Velocity Cap</p>
+<p class="text-[10px] text-ink-subtle">NH-110 mountain speed restricted to 25 km/h</p>
+</div>
+<span class="font-mono text-[10px] font-semibold bg-sage-wash px-2 py-0.5 rounded text-evergreen">25 km/h cap</span>
+</div>
+</div>
+<!-- Short Field Hint -->
+<div class="p-2 rounded bg-sage-wash/60 text-[11px] text-ink-muted flex items-start gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-sage-accent shrink-0 mt-0.5">info</span>
+<span>Calculated against Survey of India gradient logs &amp; Rohini bypass tea carrier transit slots.</span>
+</div>
+</div>
+</details>
+</div>
+<!-- Action Footer with Signature Tomato Calculate Button -->
+<div class="p-4 bg-surface-solid border-t border-border-subtle space-y-2.5 shrink-0">
+<!-- Honest Uncalculated Route Status Indicator -->
+<div class="flex items-center justify-between text-[11px] font-mono text-ink-muted">
+<span class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-amber-400"></span>
+<span>Awaiting calculation</span>
+</span>
+<span>Corridor: 78 km nominal</span>
+</div>
+<!-- Signature Primary Action Button: "Calculate route" in Tomato (#E8412C) with dark label -->
+<button class="w-full h-11 rounded-lg bg-tomato hover:bg-tomato-hover active:scale-[0.99] text-evergreen-dark font-brand font-bold text-sm tracking-tight flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-tomato/50" type="button">
+<span class="material-symbols-outlined text-[18px]">alt_route</span>
+<span>Calculate route</span>
+</button>
+<div class="grid grid-cols-2 gap-2 text-xs">
+<button class="py-2 px-3 rounded-md bg-canvas-ivory hover:bg-sage-wash text-ink-muted hover:text-ink-dark font-medium border border-border-subtle transition-colors text-center" type="button">
+            Reset inputs
+          </button>
+<button class="py-2 px-3 rounded-md bg-canvas-ivory hover:bg-sage-wash text-ink-muted hover:text-ink-dark font-medium border border-border-subtle transition-colors text-center" type="button">
+            Save draft
+          </button>
+</div>
+</div>
+</aside>
+<!-- ================= RIGHT: DOMINANT INTERACTIVE MAP CANVAS ================= -->
+<main class="relative flex-1 h-full bg-[#E8EFE5] overflow-hidden flex items-center justify-center select-none" id="map-canvas-container">
+<!-- TOPOGRAPHIC GIS MAP CANVAS BACKGROUND (Vector Topography & Contours) -->
+<svg class="absolute inset-0 w-full h-full object-cover pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialgradient cx="70%" cy="30%" id="elevationGrad" r="65%">
+<stop offset="0%" stop-color="#D7E4D3" stop-opacity="0.9"></stop>
+<stop offset="60%" stop-color="#E5EEE2" stop-opacity="0.8"></stop>
+<stop offset="100%" stop-color="#EFF5EC" stop-opacity="0.6"></stop>
+</radialgradient>
+<lineargradient id="corridorShine" x1="20%" x2="70%" y1="90%" y2="20%">
+<stop offset="0%" stop-color="#2D5A46" stop-opacity="0.15"></stop>
+<stop offset="50%" stop-color="#5B7052" stop-opacity="0.25"></stop>
+<stop offset="100%" stop-color="#C9D5C4" stop-opacity="0.1"></stop>
+</lineargradient>
+<!-- Pattern for GIS Grid Crosses -->
+<pattern height="120" id="gisGrid" patternunits="userSpaceOnUse" width="120">
+<path d="M 60 55 L 60 65 M 55 60 L 65 60" fill="none" opacity="0.6" stroke="#BACAB5" stroke-width="0.8"></path>
+</pattern>
+</defs>
+<!-- Base Hillshade Fill -->
+<rect fill="url(#elevationGrad)" height="100%" width="100%"></rect>
+<!-- GIS Grid Overlay -->
+<rect fill="url(#gisGrid)" height="100%" width="100%"></rect>
+<!-- Topographic Contour Lines -->
+<g fill="none" opacity="0.85" stroke="#BACAB5" stroke-width="1.1">
+<!-- 200m contour -->
+<path d="M-50,750 C120,740 220,700 350,720 C500,740 680,820 1200,800"></path>
+<!-- 600m contour -->
+<path d="M-50,620 C180,610 280,560 420,580 C580,600 750,670 1250,640"></path>
+<!-- 1000m contour -->
+<path d="M-20,500 C150,470 320,440 480,470 C640,500 800,530 1300,490" stroke-width="1.3"></path>
+<text fill="#7C9277" font-family="monospace" font-size="9" letter-spacing="1" x="70" y="492">1000m</text>
+<!-- 1400m contour (Kurseong Bench) -->
+<path d="M40,390 C200,360 380,330 540,370 C720,410 920,410 1350,380"></path>
+<text fill="#7C9277" font-family="monospace" font-size="9" letter-spacing="1" x="210" y="355">1400m KURSEONG SADDLE</text>
+<!-- 1800m contour -->
+<path d="M120,290 C280,260 460,230 630,270 C800,300 1020,310 1400,280" stroke-width="1.3"></path>
+<text fill="#7C9277" font-family="monospace" font-size="9" letter-spacing="1" x="320" y="255">1800m</text>
+<!-- 2200m contour (Ghoom Ridge Apex) -->
+<path d="M220,180 C360,150 560,130 730,170 C900,210 1120,200 1450,180"></path>
+<text fill="#7C9277" font-family="monospace" font-size="9" letter-spacing="1" x="580" y="145">2200m GHOOM CREST</text>
+<!-- 2400m contour (Tiger Hill) -->
+<path d="M360,100 C480,80 660,70 820,105 C980,130 1180,110 1500,90"></path>
+</g>
+<!-- Corridor Swath / Feasibility Kinematic Envelope (Soft highlight) -->
+<path d="M 180,720 Q 320,530 460,370 T 720,170" fill="none" stroke="url(#corridorShine)" stroke-linecap="round" stroke-width="84"></path>
+<!-- Verified Road Alignment Polyline (Pending solver path indicated with dashed benchmark line) -->
+<path d="M 200,740 L 310,540 L 380,450 L 520,340 L 640,240 L 730,165" fill="none" opacity="0.6" stroke="#5B7052" stroke-dasharray="4 6" stroke-width="2.5"></path>
+<!-- Secondary Forest & Mountain Terrain Features -->
+<path d="M 520,340 Q 560,300 580,270" fill="none" stroke="#BACAB5" stroke-dasharray="2 3" stroke-width="1.5"></path>
+</svg>
+<!-- ================= FLOATING GLASS HUD: TOP RIGHT CONTROLS ================= -->
+<div class="absolute top-4 right-4 z-20 flex flex-col items-end gap-2.5">
+<!-- Map Layer Switcher (Glass Styling) -->
+<div class="glass-panel p-1 rounded-xl shadow-sm flex items-center gap-1 text-xs">
+<button class="px-2.5 py-1 rounded-lg bg-surface-solid text-evergreen font-semibold shadow-xs flex items-center gap-1 font-mono text-[11px]" type="button">
+<span class="material-symbols-outlined text-[14px] text-sage-accent">terrain</span>
+            Contours
+          </button>
+<button class="px-2.5 py-1 rounded-lg hover:bg-surface-solid/60 text-ink-muted hover:text-ink-dark transition-colors font-mono text-[11px] flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">wb_twilight</span>
+            Curfew Rim
+          </button>
+<button class="px-2.5 py-1 rounded-lg hover:bg-surface-solid/60 text-ink-muted hover:text-ink-dark transition-colors font-mono text-[11px] flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">pin_drop</span>
+            Nodes
+          </button>
+</div>
+<!-- Solar Daylight Telemetry HUD (Glass Styling) -->
+<div class="glass-panel px-3 py-2 rounded-xl shadow-sm flex items-center gap-3 text-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-amber-600 text-[18px]">light_mode</span>
+<div>
+<div class="font-mono text-[10px] text-ink-subtle leading-tight">SOLAR WINDOW</div>
+<div class="font-mono text-[11px] font-semibold text-evergreen">05:42 – 16:48 IST</div>
+</div>
+</div>
+<div class="h-6 w-px bg-sage-border"></div>
+<div class="text-right">
+<div class="font-mono text-[10px] text-ink-subtle leading-tight">REMAINING LIGHT</div>
+<div class="font-mono text-[11px] font-bold text-emerald-800">9h 06m feasible</div>
+</div>
+</div>
+</div>
+<!-- ================= FLOATING GLASS HUD: BOTTOM RIGHT ZOOM CONTROLS ================= -->
+<div class="absolute bottom-6 right-4 z-20 flex flex-col gap-1.5">
+<div class="glass-panel p-1 rounded-xl shadow-sm flex flex-col items-center">
+<button class="w-8 h-8 rounded-lg hover:bg-surface-solid flex items-center justify-center text-ink-dark font-bold text-base transition-colors" title="Zoom in" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+<div class="w-5 h-px bg-sage-border my-0.5"></div>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-solid flex items-center justify-center text-ink-dark font-bold text-base transition-colors" title="Zoom out" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+</div>
+<button class="glass-panel w-10 h-10 rounded-xl shadow-sm flex items-center justify-center text-ink-dark hover:bg-surface-solid transition-colors" title="Recenter Darjeeling Corridor" type="button">
+<span class="material-symbols-outlined text-[18px]">my_location</span>
+</button>
+</div>
+<!-- ================= FLOATING GLASS HUD: BOTTOM LEFT COORD STAMP ================= -->
+<div class="absolute bottom-6 left-6 z-20 hidden md:flex items-center gap-3 glass-panel px-3 py-1.5 rounded-xl text-[11px] font-mono text-ink-muted shadow-sm">
+<span class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+          WGS84 26.7271° N, 88.4316° E
+        </span>
+<span class="text-sage-border">|</span>
+<span>Survey of India Datum 2024</span>
+<span class="text-sage-border">|</span>
+<span>Corridor: Siliguri ➔ Darjeeling via NH-110</span>
+</div>
+<!-- ================= MAP PINNED WAYPOINT NODES ================= -->
+<!-- Node 0: SILIGURI ORIGIN (Bottom Left) -->
+<div class="absolute left-[16%] bottom-[16%] -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center group cursor-pointer">
+<div class="w-6 h-6 rounded-full bg-emerald-700 text-canvas-ivory border-2 border-surface-solid shadow-md flex items-center justify-center text-[10px] font-mono font-bold group-hover:scale-110 transition-transform">
+          0
+        </div>
+<!-- Solid Label Card -->
+<div class="mt-1.5 bg-surface-solid px-2 py-1 rounded-md shadow-md border border-border-subtle text-center whitespace-nowrap">
+<p class="text-[11px] font-bold text-ink-dark leading-tight">Siliguri Terminal</p>
+<p class="font-mono text-[9px] text-ink-subtle">114 m mSL · Hub</p>
+</div>
+</div>
+<!-- Node 1: KURSEONG (Lower-Mid) -->
+<div class="absolute left-[33%] bottom-[38%] -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center group cursor-pointer">
+<div class="w-6 h-6 rounded-full bg-evergreen text-canvas-ivory border-2 border-surface-solid shadow-md flex items-center justify-center text-[10px] font-mono font-bold group-hover:scale-110 transition-transform">
+          1
+        </div>
+<div class="mt-1.5 bg-surface-solid px-2 py-1 rounded-md shadow-md border border-border-subtle text-center whitespace-nowrap">
+<p class="text-[11px] font-bold text-ink-dark leading-tight">Kurseong</p>
+<p class="font-mono text-[9px] text-ink-subtle">1,458 m · 2h 30m dwell</p>
+</div>
+</div>
+<!-- Node 2: MAKAIBAIRI (Center-Mid) -->
+<div class="absolute left-[44%] bottom-[50%] -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center group cursor-pointer">
+<div class="w-6 h-6 rounded-full bg-evergreen text-canvas-ivory border-2 border-surface-solid shadow-md flex items-center justify-center text-[10px] font-mono font-bold group-hover:scale-110 transition-transform">
+          2
+        </div>
+<div class="mt-1.5 bg-surface-solid px-2 py-1 rounded-md shadow-md border border-border-subtle text-center whitespace-nowrap">
+<p class="text-[11px] font-bold text-ink-dark leading-tight">Makaibari Estate</p>
+<p class="font-mono text-[9px] text-ink-subtle">1,280 m · Tea tasting</p>
+</div>
+</div>
+<!-- Node 3: MARGARET'S HOPE (Upper-Mid Detour) -->
+<div class="absolute left-[54%] top-[40%] -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center group cursor-pointer opacity-90">
+<div class="w-6 h-6 rounded-full bg-canvas-ivory text-ink-muted border-2 border-dashed border-sage-accent shadow-md flex items-center justify-center text-[10px] font-mono font-semibold group-hover:scale-110 transition-transform">
+          3
+        </div>
+<div class="mt-1.5 bg-surface-solid px-2 py-1 rounded-md shadow-md border border-dashed border-border-medium text-center whitespace-nowrap">
+<div class="flex items-center gap-1 justify-center">
+<span class="text-[11px] font-medium text-ink-dark leading-tight">Margaret's Hope</span>
+<span class="text-[8px] font-mono bg-sage-wash text-ink-muted px-1 rounded">Detour</span>
+</div>
+<p class="font-mono text-[9px] text-ink-subtle">1,520 m · 45m dwell</p>
+</div>
+</div>
+<!-- Node 4: GHOOM MONASTERY (High Ridge Apex) -->
+<div class="absolute left-[66%] top-[25%] -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center group cursor-pointer">
+<div class="w-6 h-6 rounded-full bg-tomato text-surface-solid border-2 border-surface-solid shadow-md flex items-center justify-center text-[10px] font-mono font-bold group-hover:scale-110 transition-transform animate-bounce">
+          4
+        </div>
+<div class="mt-1.5 bg-surface-solid px-2.5 py-1 rounded-md shadow-md border border-tomato/30 text-center whitespace-nowrap">
+<p class="text-[11px] font-bold text-tomato leading-tight">Ghoom Monastery</p>
+<p class="font-mono text-[9px] text-ink-muted">2,258 m · Curfew 16:30 IST</p>
+</div>
+</div>
+<!-- Node 5: DARJEELING TERMINAL (Top Apex Target) -->
+<div class="absolute left-[76%] top-[14%] -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center group cursor-pointer">
+<div class="w-7 h-7 rounded-full bg-evergreen text-canvas-ivory border-2 border-surface-solid shadow-lg flex items-center justify-center text-[11px] font-mono font-bold group-hover:scale-110 transition-transform">
+          ★
+        </div>
+<div class="mt-1.5 bg-surface-solid px-2.5 py-1.5 rounded-md shadow-md border border-border-subtle text-center whitespace-nowrap">
+<p class="text-xs font-bold text-evergreen leading-tight">Darjeeling Mall Road</p>
+<p class="font-mono text-[9px] text-ink-subtle">2,042 m mSL · Circuit Apex</p>
+</div>
+</div>
+<!-- ================= CENTER HONEST STATUS DIALOG OVERLAY ================= -->
+<div class="relative z-30 max-w-sm mx-4 bg-surface-solid/95 backdrop-blur-md p-5 rounded-2xl shadow-xl border border-border-medium text-center flex flex-col items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-sage-wash text-evergreen flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">route</span>
+</div>
+<div class="space-y-1">
+<div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-amber-50 text-amber-900 border border-amber-200">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            Draft route · Awaiting calculation
+          </div>
+<h2 class="text-sm font-bold text-evergreen tracking-tight font-brand">Topography &amp; Waypoints Indexed</h2>
+<p class="text-xs text-ink-muted leading-relaxed">
+            Click <strong class="text-ink-dark">Calculate route</strong> to generate kinematic velocity passes, daylight feasibility envelopes, and verified mountain road surfaces.
+          </p>
+</div>
+<!-- Metric Summary Tag Pills -->
+<div class="grid grid-cols-3 gap-2 w-full pt-1 border-t border-border-subtle text-center">
+<div class="p-1.5 rounded bg-canvas-ivory">
+<span class="font-mono text-[9px] text-ink-subtle block">WAYPOINTS</span>
+<span class="font-mono text-xs font-bold text-evergreen">4 stops</span>
+</div>
+<div class="p-1.5 rounded bg-canvas-ivory">
+<span class="font-mono text-[9px] text-ink-subtle block">DWELL TOTAL</span>
+<span class="font-mono text-xs font-bold text-evergreen">5h 00m</span>
+</div>
+<div class="p-1.5 rounded bg-canvas-ivory">
+<span class="font-mono text-[9px] text-ink-subtle block">MAX CLIMB</span>
+<span class="font-mono text-xs font-bold text-emerald-800">2,258 m</span>
+</div>
+</div>
+<button class="w-full py-2 px-3 rounded-lg bg-tomato hover:bg-tomato-hover text-evergreen-dark font-brand font-bold text-xs tracking-tight shadow-xs flex items-center justify-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">alt_route</span>
+<span>Calculate route now</span>
+</button>
+</div>
+</main>
+</div>
+<!-- Interactive script for mobile map/list switch -->
+<script>
+    function setViewMode(mode) {
+      const container = document.getElementById('workspace-container');
+      const listBtn = document.getElementById('toggle-list-btn');
+      const mapBtn = document.getElementById('toggle-map-btn');
+
+      if (mode === 'list') {
+        container.classList.remove('mobile-map-view');
+        container.classList.add('mobile-list-view');
+        listBtn.classList.add('bg-surface-solid', 'text-evergreen', 'shadow-xs');
+        listBtn.classList.remove('text-ink-muted');
+        mapBtn.classList.remove('bg-surface-solid', 'text-evergreen', 'shadow-xs');
+        mapBtn.classList.add('text-ink-muted');
+      } else {
+        container.classList.remove('mobile-list-view');
+        container.classList.add('mobile-map-view');
+        mapBtn.classList.add('bg-surface-solid', 'text-evergreen', 'shadow-xs');
+        mapBtn.classList.remove('text-ink-muted');
+        listBtn.classList.remove('bg-surface-solid', 'text-evergreen', 'shadow-xs');
+        listBtn.classList.add('text-ink-muted');
+      }
+    }
+  </script>
+<script id="profile-popover-controller">
+function closeProfilePopover(e) {
+  if (e) {
+    e.stopPropagation();
+    e.preventDefault();
+  }
+  const popover = document.getElementById('profile-popover');
+  const button = document.getElementById('profile-menu-button');
+  const chevron = document.getElementById('profile-chevron');
+  if (popover) {
+    popover.style.display = 'none';
+  }
+  if (button) {
+    button.setAttribute('aria-expanded', 'false');
+  }
+  if (chevron) {
+    chevron.textContent = 'expand_more';
+  }
+}
+
+function openProfilePopover(e) {
+  if (e) {
+    e.stopPropagation();
+    e.preventDefault();
+  }
+  const popover = document.getElementById('profile-popover');
+  const button = document.getElementById('profile-menu-button');
+  const chevron = document.getElementById('profile-chevron');
+  if (popover) {
+    popover.style.display = 'flex';
+  }
+  if (button) {
+    button.setAttribute('aria-expanded', 'true');
+  }
+  if (chevron) {
+    chevron.textContent = 'expand_less';
+  }
+}
+
+function toggleProfilePopover(e) {
+  if (e) {
+    e.stopPropagation();
+    e.preventDefault();
+  }
+  const popover = document.getElementById('profile-popover');
+  if (!popover) return;
+  const isHidden = window.getComputedStyle(popover).display === 'none' || popover.style.display === 'none';
+  if (isHidden) {
+    openProfilePopover();
+  } else {
+    closeProfilePopover();
+  }
+}
+
+document.addEventListener('click', function(e) {
+  const popover = document.getElementById('profile-popover');
+  const button = document.getElementById('profile-menu-button');
+  if (!popover || !button) return;
+  if (!popover.contains(e.target) && !button.contains(e.target)) {
+    closeProfilePopover();
+  }
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeProfilePopover();
+  }
+});
+</script></body></html>

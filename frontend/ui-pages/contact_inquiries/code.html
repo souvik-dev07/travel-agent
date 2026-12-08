@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+
+<html class="" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Contact — SWENA Sovereign Travel Intelligence</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {darkMode: "class", theme: {extend: {colors: {canvas: "#F7F5EF", evergreen: {DEFAULT: "#102D25", hover: "#183F34", subtle: "#1c4a3d", light: "#EAEFEA"}, sage: {DEFAULT: "#9CAF88", light: "#E7EDE3", border: "#C5D3BF", dark: "#4B5E46"}, tomato: {DEFAULT: "#E8412C", hover: "#D0321F", subtle: "#FDEDEB"}, surface: "#f2fcf6", card: "#FFFFFF", border: "#E2DFC8", muted: "#6B726C", oncanvas: "#131E19", "on-primary-fixed-variant": "#304c43", "on-surface": "#141d1a", "on-secondary": "#ffffff", "surface-container-highest": "#dbe5df", "on-surface-variant": "#414845", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#920700", "secondary-fixed-dim": "#b9cda4", "surface-container-low": "#ecf6f0", "on-primary-container": "#77968b", "on-secondary-fixed-variant": "#3b4c2c", "inverse-on-surface": "#e9f3ee", tertiary: "#310100", "inverse-primary": "#aecdc1", "primary-fixed": "#c9eadd", "on-background": "#141d1a", "on-primary": "#ffffff", "on-error": "#ffffff", "secondary-container": "#d2e6bc", "surface-variant": "#dbe5df", "on-tertiary-container": "#ff513a", "surface-bright": "#f2fcf6", "tertiary-container": "#580200", "on-primary-fixed": "#022019", secondary: "#526442", background: "#f2fcf6", "outline-variant": "#c1c8c4", "surface-tint": "#47645a", "primary-fixed-dim": "#aecdc1", "inverse-surface": "#29322f", "surface-container": "#e6f0eb", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#400100", "tertiary-fixed-dim": "#ffb4a7", "secondary-fixed": "#d5e9bf", error: "#ba1a1a", "on-error-container": "#93000a", "primary-container": "#102d25", "surface-dim": "#d2dcd7", outline: "#727975", "on-secondary-container": "#576846", primary: "#001811", "surface-container-high": "#e0ebe5", "on-secondary-fixed": "#111f05", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#ffdad4"}, fontFamily: {editorial: ["Newsreader", "Georgia", "serif"], body: ["Plus Jakarta Sans"], mono: ["IBM Plex Mono", "monospace"], headline: ["Plus Jakarta Sans"], display: ["Plus Jakarta Sans"], label: ["Space Mono"]}, fontSize: {}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}}}}
+  </script>
+<style>
+    body {
+      background-color: #F7F5EF;
+      color: #131E19;
+      font-family: 'Instrument Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection {
+      background-color: #C5D3BF;
+      color: #102D25;
+    }
+    .custom-ring:focus-within {
+      border-color: #102D25;
+      box-shadow: 0 0 0 1px #102D25;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-oncanvas min-h-screen flex flex-col justify-between antialiased selection:bg-sage-light">
+<!-- ================= TOP NAVIGATION ================= -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-[#F7F5EF]/95 backdrop-blur-md border-b border-[#E3E0CE] transition-all duration-200">
+<div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+<!-- Wordmark -->
+<a class="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-evergreen rounded-lg" data-path="swena-sovereign-travel-intelligence" href="#swena-sovereign-travel-intelligence">
+<div class="w-8 h-8 rounded-lg bg-evergreen flex items-center justify-center text-canvas font-mono text-xs font-semibold tracking-wider transition-colors shadow-sm">
+          SW
+        </div>
+<div class="flex flex-col">
+<span class="text-base tracking-[0.2em] font-bold text-evergreen uppercase leading-tight font-body">SWENA</span>
+<span class="text-[9px] font-mono tracking-widest text-muted uppercase">Travel Intelligence</span>
+</div>
+</a>
+<!-- Center Nav Links -->
+<nav class="hidden md:flex items-center gap-8 text-[14px] tracking-normal font-medium">
+<a class="text-muted hover:text-evergreen transition-colors py-1" data-path="swena-sovereign-travel-intelligence" href="#swena-sovereign-travel-intelligence">Home</a>
+<a class="text-muted hover:text-evergreen transition-colors py-1" data-path="about" href="#about">About</a>
+<a aria-current="page" class="text-evergreen font-semibold border-b-2 border-evergreen py-1" data-path="contact" href="#contact">Contact</a>
+</nav>
+<!-- Right Action CTA -->
+<div class="flex items-center gap-4">
+<a class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide bg-tomato text-white hover:bg-tomato-hover transition-all duration-150 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-tomato focus-visible:ring-offset-2" data-path="plan-a-trip" href="#plan-a-trip">
+          Plan a trip
+        </a>
+</div>
+</div>
+</header>
+<!-- ================= MAIN CONTENT ================= -->
+<main class="pt-28 pb-16 md:pt-32 md:pb-24 flex-grow">
+<div class="max-w-7xl mx-auto px-6">
+<!-- Prototype Interactive State Switcher Demo Bar -->
+<div class="mb-10 p-3 sm:p-3.5 bg-white border border-[#E2DFC8] rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+<div class="flex items-center gap-2 text-muted font-mono">
+<span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span>
+<span class="font-medium text-oncanvas">Form Preview Mode:</span>
+</div>
+<div class="inline-flex items-center bg-[#F7F5EF] p-1 rounded-lg border border-[#E2DFC8] gap-1 font-body">
+<button class="px-3 py-1.5 rounded-md font-medium text-xs transition-colors bg-evergreen text-white shadow-xs" id="btn-state-idle" onclick="switchState('idle')">
+            Idle
+          </button>
+<button class="px-3 py-1.5 rounded-md font-medium text-xs text-muted hover:text-evergreen transition-colors" id="btn-state-submitting" onclick="switchState('submitting')">
+            Submitting
+          </button>
+<button class="px-3 py-1.5 rounded-md font-medium text-xs text-muted hover:text-evergreen transition-colors" id="btn-state-success" onclick="switchState('success')">
+            Success
+          </button>
+<button class="px-3 py-1.5 rounded-md font-medium text-xs text-muted hover:text-evergreen transition-colors" id="btn-state-failure" onclick="switchState('failure')">
+            Failure
+          </button>
+</div>
+</div>
+<!-- Balanced 2-Column Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+<!-- Left Column: Title, Rationale, and Useful Reference Cards (5 Cols) -->
+<div class="lg:col-span-5 flex flex-col gap-8">
+<div class="flex flex-col gap-3">
+<span class="text-xs font-mono uppercase tracking-widest text-tomato font-semibold">Contact</span>
+<h1 class="font-editorial text-4xl sm:text-5xl font-medium tracking-tight text-evergreen leading-[1.12]">Get in touch.</h1>
+<p class="text-[17px] leading-relaxed text-[#414845] mt-1 font-body">
+              Have questions about SWENA, route data, or travel planning? Send us a message and our team will get back to you.
+            </p>
+</div>
+<!-- Helpful Contact Information Cards (Clean, Balanced & Jargon-free) -->
+<div class="flex flex-col gap-4">
+<div class="bg-white p-5 rounded-xl border border-[#E5E2D0] flex items-start gap-4">
+<div class="w-10 h-10 rounded-lg bg-sage-light flex items-center justify-center text-evergreen shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">explore</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="text-sm font-semibold text-evergreen">Route &amp; Corridor Feedback</h3>
+<p class="text-xs text-[#525B56] leading-relaxed">
+                  Notice changes in mountain pass statuses, seasonal openings, or pavement conditions? Let us know so we can update regional route baselines.
+                </p>
+</div>
+</div>
+<div class="bg-white p-5 rounded-xl border border-[#E5E2D0] flex items-start gap-4">
+<div class="w-10 h-10 rounded-lg bg-sage-light flex items-center justify-center text-evergreen shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">handshake</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="text-sm font-semibold text-evergreen">Partnerships &amp; Field Research</h3>
+<p class="text-xs text-[#525B56] leading-relaxed">
+                  We collaborate with alpine research teams, local transit guides, and geospatial organizations across the Himalayas and Western Ghats.
+                </p>
+</div>
+</div>
+<div class="bg-white p-5 rounded-xl border border-[#E5E2D0] flex items-start gap-4">
+<div class="w-10 h-10 rounded-lg bg-sage-light flex items-center justify-center text-evergreen shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[20px]">schedule</span>
+</div>
+<div class="flex flex-col gap-1">
+<h3 class="text-sm font-semibold text-evergreen">Direct Assistance</h3>
+<p class="text-xs text-[#525B56] leading-relaxed">
+                  Need personalized itinerary guidance or experiencing issues with our trip generation tools? Our support team is here to assist.
+                </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Solid White Card Container (7 Cols) -->
+<div class="lg:col-span-7">
+<div class="bg-white border border-[#E0DDC8] rounded-2xl p-6 sm:p-10 shadow-sm relative">
+<!-- Global Failure Notification Banner (Preserving inputs) -->
+<div class="hidden mb-6 p-4 rounded-xl bg-tomato-subtle border border-[#F3C2BC] text-[#8A1A0C]" id="failure-banner">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-tomato shrink-0 mt-0.5 text-lg">error</span>
+<div class="flex-grow">
+<h4 class="text-xs font-semibold uppercase tracking-wider font-mono">Transmission Error</h4>
+<p class="text-xs mt-0.5 leading-relaxed font-body">Message could not be sent. Please check your connection and try again.</p>
+</div>
+<button class="shrink-0 px-3 py-1 rounded bg-tomato text-white text-xs font-medium hover:bg-tomato-hover transition-colors" onclick="submitFormSimulated()" type="button">
+                  Retry
+                </button>
+</div>
+</div>
+<!-- SUCCESS STATE VIEW -->
+<div class="hidden flex-col items-center text-center py-12 px-4 gap-4" id="success-view">
+<div class="w-14 h-14 rounded-full bg-sage-light text-evergreen flex items-center justify-center mb-2 shadow-xs">
+<span class="material-symbols-outlined text-3xl">check_circle</span>
+</div>
+<h2 class="font-editorial text-2xl sm:text-3xl font-medium text-evergreen">Message sent.</h2>
+<p class="text-sm text-[#414845] max-w-md leading-relaxed">
+                Thank you for reaching out. We will review your note shortly and get back to you as soon as possible.
+              </p>
+<div class="pt-6">
+<button class="px-6 py-2.5 rounded-[10px] text-xs font-semibold tracking-wide border border-evergreen text-evergreen hover:bg-[#F2F6F3] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-evergreen" onclick="resetFormToIdle()" type="button">
+                  Send another message
+                </button>
+</div>
+</div>
+<!-- MAIN FORM (Visible in Idle, Submitting, and Failure states) -->
+<form class="flex flex-col gap-6" id="contact-form" novalidate="" onsubmit="event.preventDefault(); submitFormSimulated();">
+<div class="flex flex-col pb-4 border-b border-[#ECE8D7]">
+<h2 class="text-xl sm:text-2xl font-editorial font-medium text-evergreen">Send a message</h2>
+<p class="text-xs text-muted font-body mt-1">Please provide your details below and we will route your inquiry directly.</p>
+</div>
+<!-- Name Field -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="text-xs font-mono font-medium text-evergreen uppercase tracking-wide" for="contact-name">
+                    Your Name <span class="text-tomato font-bold">*</span>
+</label>
+<span class="hidden text-xs text-tomato font-body" id="name-error">Please enter your name</span>
+</div>
+<input class="w-full px-4 py-3 bg-[#FAF9F5] border border-[#DDD9C5] rounded-[10px] text-sm text-oncanvas placeholder:text-muted/50 focus:bg-white focus:outline-none focus:border-evergreen focus:ring-1 focus:ring-evergreen transition-all" id="contact-name" name="name" oninput="clearError('name')" placeholder="e.g. Maya Roy" type="text" value="Rohan Mehta"/>
+</div>
+<!-- Email Field -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="text-xs font-mono font-medium text-evergreen uppercase tracking-wide" for="contact-email">
+                    Email Address <span class="text-tomato font-bold">*</span>
+</label>
+<span class="hidden text-xs text-tomato font-body" id="email-error">Please enter a valid email</span>
+</div>
+<input class="w-full px-4 py-3 bg-[#FAF9F5] border border-[#DDD9C5] rounded-[10px] text-sm text-oncanvas placeholder:text-muted/50 focus:bg-white focus:outline-none focus:border-evergreen focus:ring-1 focus:ring-evergreen transition-all" id="contact-email" name="email" oninput="clearError('email')" placeholder="name@domain.com" type="email" value="rohan.mehta@example.com"/>
+</div>
+<!-- Topic Selection (Radio pill group) -->
+<div class="flex flex-col gap-2">
+<label class="text-xs font-mono font-medium text-evergreen uppercase tracking-wide">
+                  Topic <span class="text-tomato font-bold">*</span>
+</label>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="radiogroup">
+<label class="topic-label flex items-center gap-3 p-3 rounded-[10px] bg-[#FAF9F5] border border-[#DDD9C5] cursor-pointer hover:border-sage transition-all has-[:checked]:border-evergreen has-[:checked]:bg-sage-light/60">
+<input checked="" class="text-evergreen focus:ring-evergreen focus:ring-offset-0 border-[#C5D3BF] w-4 h-4" name="topic" type="radio" value="general"/>
+<span class="text-xs font-medium text-oncanvas">General inquiry</span>
+</label>
+<label class="topic-label flex items-center gap-3 p-3 rounded-[10px] bg-[#FAF9F5] border border-[#DDD9C5] cursor-pointer hover:border-sage transition-all has-[:checked]:border-evergreen has-[:checked]:bg-sage-light/60">
+<input class="text-evergreen focus:ring-evergreen focus:ring-offset-0 border-[#C5D3BF] w-4 h-4" name="topic" type="radio" value="route-data"/>
+<span class="text-xs font-medium text-oncanvas">Route &amp; terrain data</span>
+</label>
+<label class="topic-label flex items-center gap-3 p-3 rounded-[10px] bg-[#FAF9F5] border border-[#DDD9C5] cursor-pointer hover:border-sage transition-all has-[:checked]:border-evergreen has-[:checked]:bg-sage-light/60">
+<input class="text-evergreen focus:ring-evergreen focus:ring-offset-0 border-[#C5D3BF] w-4 h-4" name="topic" type="radio" value="trip-planning"/>
+<span class="text-xs font-medium text-oncanvas">Trip planning feedback</span>
+</label>
+<label class="topic-label flex items-center gap-3 p-3 rounded-[10px] bg-[#FAF9F5] border border-[#DDD9C5] cursor-pointer hover:border-sage transition-all has-[:checked]:border-evergreen has-[:checked]:bg-sage-light/60">
+<input class="text-evergreen focus:ring-evergreen focus:ring-offset-0 border-[#C5D3BF] w-4 h-4" name="topic" type="radio" value="partnerships"/>
+<span class="text-xs font-medium text-oncanvas">Partnerships</span>
+</label>
+</div>
+</div>
+<!-- Message Field -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="text-xs font-mono font-medium text-evergreen uppercase tracking-wide" for="contact-message">
+                    Message <span class="text-tomato font-bold">*</span>
+</label>
+<div class="flex items-center gap-2">
+<span class="hidden text-xs text-tomato font-body" id="message-error">Message cannot be empty</span>
+<span class="text-[11px] font-mono text-muted" id="char-indicator">73 / 1200</span>
+</div>
+</div>
+<textarea class="w-full p-4 bg-[#FAF9F5] border border-[#DDD9C5] rounded-[10px] text-sm text-oncanvas placeholder:text-muted/50 focus:bg-white focus:outline-none focus:border-evergreen focus:ring-1 focus:ring-evergreen leading-relaxed transition-all resize-y" id="contact-message" maxlength="1200" name="message" oninput="updateMessageCount(this); clearError('message')" placeholder="Write your message here..." rows="5">Inquiring about seasonal route road status between Manali and Padum via Shinku La.</textarea>
+</div>
+<!-- Submit Action Button: Evergreen #102D25, hover #183F34, min-height 44px, rounded 10px -->
+<div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+<button class="w-full sm:w-auto min-h-[44px] min-w-[200px] px-8 py-3 rounded-[10px] bg-evergreen text-canvas hover:bg-evergreen-hover font-semibold text-xs tracking-wider uppercase transition-all duration-150 shadow-sm flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-evergreen focus-visible:ring-offset-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed" id="submit-btn" type="submit">
+<span class="hidden animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" id="submit-spinner"></span>
+<span id="submit-label">Send message</span>
+</button>
+<span class="text-[11px] text-muted font-mono text-center sm:text-right">
+                  Response sent via verified email
+                </span>
+</div>
+</form>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- ================= FOOTER ================= -->
+<footer class="bg-evergreen text-[#A2B1A8] py-14 text-xs border-t border-[#1D4036] font-body">
+<div class="max-w-7xl mx-auto px-6">
+<div class="grid grid-cols-2 md:grid-cols-5 gap-8 pb-12 border-b border-[#1E4338]">
+<!-- Brand Column -->
+<div class="col-span-2">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-7 h-7 rounded-lg border border-[#2B5446] bg-[#16362C] flex items-center justify-center text-sage-light font-mono text-xs font-semibold">
+              SW
+            </div>
+<span class="text-sm font-semibold tracking-widest text-white uppercase font-body">SWENA</span>
+</div>
+<p class="text-xs text-[#8DA095] leading-relaxed max-w-sm mb-4">
+            Sovereign travel intelligence instrument for the Indian subcontinent. Built for terrain realities, inspectable public sources, and clear decision handoffs.
+          </p>
+<div class="text-[11px] font-mono text-[#6A7E73]">
+            Sovereign Travel Intelligence &amp; Cartography
+          </div>
+</div>
+<!-- Product Links -->
+<div>
+<h4 class="text-xs font-mono uppercase text-white tracking-wider mb-4">Intelligence</h4>
+<ul class="space-y-2.5">
+<li><a class="hover:text-white transition-colors" data-path="plan-a-trip" href="#plan-a-trip">Trip Planner</a></li>
+<li><a class="hover:text-white transition-colors" data-path="route-optimizer" href="#route-optimizer">Route Optimizer</a></li>
+<li><a class="hover:text-white transition-colors" data-path="media-location-identifier" href="#media-location-identifier">Media Identifier</a></li>
+<li><a class="hover:text-white transition-colors" data-path="your-journeys" href="#your-journeys">Saved Journeys</a></li>
+</ul>
+</div>
+<!-- Company Links -->
+<div>
+<h4 class="text-xs font-mono uppercase text-white tracking-wider mb-4">Company</h4>
+<ul class="space-y-2.5">
+<li><a class="hover:text-white transition-colors" data-path="about" href="#about">About SWENA</a></li>
+<li><a class="text-white font-medium hover:text-white transition-colors" data-path="contact" href="#contact">Contact</a></li>
+<li><a class="hover:text-white transition-colors" data-path="swena-sovereign-travel-intelligence" href="#swena-sovereign-travel-intelligence">Cartography</a></li>
+</ul>
+</div>
+<!-- System & Legal Links -->
+<div>
+<h4 class="text-xs font-mono uppercase text-white tracking-wider mb-4">System</h4>
+<ul class="space-y-2.5">
+<li><a class="hover:text-white transition-colors" href="#">Terms of Service</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Privacy Policy</a></li>
+<li><a class="hover:text-white transition-colors" href="#">System Status</a></li>
+</ul>
+</div>
+</div>
+<!-- Bottom Bar -->
+<div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] font-mono text-[#6A7E73]">
+<div>
+          © 2025 SWENA. All rights reserved. Sovereign travel intelligence.
+        </div>
+<div class="text-center md:text-right">
+          Archival ground verification and high-pass terrain models.
+        </div>
+</div>
+</div>
+</footer>
+<!-- ================= INTERACTIVE LOGIC & STATE HANDLING ================= -->
+<script>
+    function updateMessageCount(textarea) {
+      const counter = document.getElementById('char-indicator');
+      if (counter) {
+        counter.textContent = `${textarea.value.length} / 1200`;
+      }
+    }
+
+    function clearError(field) {
+      const el = document.getElementById(`${field}-error`);
+      if (el) el.classList.add('hidden');
+    }
+
+    function switchState(state) {
+      const form = document.getElementById('contact-form');
+      const successView = document.getElementById('success-view');
+      const failureBanner = document.getElementById('failure-banner');
+      const submitBtn = document.getElementById('submit-btn');
+      const submitLabel = document.getElementById('submit-label');
+      const submitSpinner = document.getElementById('submit-spinner');
+      
+      // Update toggle buttons styling
+      const states = ['idle', 'submitting', 'success', 'failure'];
+      states.forEach(s => {
+        const btn = document.getElementById(`btn-state-${s}`);
+        if (btn) {
+          if (s === state) {
+            btn.className = "px-3 py-1.5 rounded-md font-medium text-xs transition-colors bg-evergreen text-white shadow-xs";
+          } else {
+            btn.className = "px-3 py-1.5 rounded-md font-medium text-xs text-muted hover:text-evergreen transition-colors";
+          }
+        }
+      });
+
+      // Clear inline errors
+      clearError('name');
+      clearError('email');
+      clearError('message');
+
+      if (state === 'idle') {
+        form.classList.remove('hidden');
+        successView.classList.add('hidden');
+        failureBanner.classList.add('hidden');
+        
+        // Unlock fields
+        setFormDisabled(false);
+        submitBtn.disabled = false;
+        submitSpinner.classList.add('hidden');
+        submitLabel.textContent = "Send message";
+      } 
+      else if (state === 'submitting') {
+        form.classList.remove('hidden');
+        successView.classList.add('hidden');
+        failureBanner.classList.add('hidden');
+        
+        // Lock fields & show spinner
+        setFormDisabled(true);
+        submitBtn.disabled = true;
+        submitSpinner.classList.remove('hidden');
+        submitLabel.textContent = "Sending message...";
+      } 
+      else if (state === 'success') {
+        form.classList.add('hidden');
+        successView.classList.remove('hidden');
+        failureBanner.classList.add('hidden');
+        setFormDisabled(false);
+        submitBtn.disabled = false;
+        submitSpinner.classList.add('hidden');
+        submitLabel.textContent = "Send message";
+      } 
+      else if (state === 'failure') {
+        // Keeps all entered text in form fields, reveals error banner
+        form.classList.remove('hidden');
+        successView.classList.add('hidden');
+        failureBanner.classList.remove('hidden');
+        setFormDisabled(false);
+        submitBtn.disabled = false;
+        submitSpinner.classList.add('hidden');
+        submitLabel.textContent = "Send message";
+      }
+    }
+
+    function setFormDisabled(disabled) {
+      document.getElementById('contact-name').disabled = disabled;
+      document.getElementById('contact-email').disabled = disabled;
+      document.getElementById('contact-message').disabled = disabled;
+      const radios = document.querySelectorAll('input[name="topic"]');
+      radios.forEach(r => r.disabled = disabled);
+    }
+
+    function submitFormSimulated() {
+      const name = document.getElementById('contact-name').value.trim();
+      const email = document.getElementById('contact-email').value.trim();
+      const message = document.getElementById('contact-message').value.trim();
+
+      let hasError = false;
+
+      if (!name) {
+        document.getElementById('name-error').classList.remove('hidden');
+        hasError = true;
+      }
+      if (!email || !email.includes('@')) {
+        document.getElementById('email-error').classList.remove('hidden');
+        hasError = true;
+      }
+      if (!message) {
+        document.getElementById('message-error').classList.remove('hidden');
+        hasError = true;
+      }
+
+      if (hasError) return;
+
+      // Start submitting state
+      switchState('submitting');
+
+      // Simulate network response
+      setTimeout(() => {
+        switchState('success');
+      }, 1200);
+    }
+
+    function resetFormToIdle() {
+      document.getElementById('contact-form').reset();
+      updateMessageCount(document.getElementById('contact-message'));
+      switchState('idle');
+    }
+
+    // Initialize character counter
+    window.addEventListener('DOMContentLoaded', () => {
+      const msg = document.getElementById('contact-message');
+      if (msg) updateMessageCount(msg);
+    });
+  </script>
+</body></html>

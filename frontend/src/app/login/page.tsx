@@ -1,100 +1,85 @@
 "use client";
 
-import React, { Suspense } from "react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { ShieldAlert, Compass, LogIn, ArrowLeft, KeyRound, ExternalLink } from "lucide-react";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-
-function LoginContent() {
-  const searchParams = useSearchParams();
-  const error = searchParams.get("error");
-  const details = searchParams.get("details");
-  const message = searchParams.get("message");
-
-  return (
-    <div className="w-full max-w-md bg-[#15271F] border border-[#233E32] rounded-3xl p-8 shadow-2xl space-y-6">
-      <div className="flex items-center gap-3 border-b border-[#233E32] pb-5">
-        <div className="w-10 h-10 rounded-xl bg-[#102D25] border border-[#B7C9AD]/20 flex items-center justify-center text-[#B7C9AD]">
-          <Compass className="w-5 h-5" />
-        </div>
-        <div>
-          <h1 className="text-lg font-bold text-[#F7F7F2]">SWENA Authentication</h1>
-          <p className="text-xs text-[#A9B8AD]">Sovereign OAuth 2.1 / OIDC</p>
-        </div>
-      </div>
-
-      {error && (
-        <div className="bg-[#271E15] border border-amber-500/30 rounded-2xl p-4 text-xs space-y-2">
-          <div className="flex items-center gap-2 text-amber-400 font-semibold">
-            <ShieldAlert className="w-4 h-4 shrink-0" />
-            <span>Identity Provider Notice: {error}</span>
-          </div>
-          <p className="text-[#A9B8AD] leading-relaxed">
-            {details ||
-              message ||
-              "Authentication request was not completed by the authorization server."}
-          </p>
-          {error === "oauth_unconfigured" && (
-            <div className="bg-[#0D1915] p-3 rounded-xl border border-[#233E32] space-y-1 font-mono text-[11px] text-[#B7C9AD]">
-              <div className="text-[10px] uppercase text-[#A9B8AD] font-sans font-semibold">
-                Required Setup (.env.local):
-              </div>
-              <div>AUTH_ISSUER=https://auth.swyra.internal</div>
-              <div>CLIENT_ID=your_client_id</div>
-              <div>CLIENT_SECRET=your_client_secret</div>
-            </div>
-          )}
-        </div>
-      )}
-
-      <div className="space-y-3">
-        <a
-          href="/api/auth/login"
-          className="btn-sage w-full py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 text-sm shadow-lg cursor-pointer"
-        >
-          <LogIn className="w-4 h-4" />
-          <span>Sign In via SWYRA Auth</span>
-        </a>
-
-        <a
-          href="https://github.com/SGOD-pro/OAuth2.1"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-outline-forest w-full py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5"
-        >
-          <span>SWYRA Auth Documentation</span>
-          <ExternalLink className="w-3 h-3" />
-        </a>
-      </div>
-
-      <div className="pt-4 border-t border-[#233E32] flex items-center justify-between text-xs text-[#A9B8AD]">
-        <Link href="/" className="hover:text-[#F7F7F2] flex items-center gap-1">
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Home</span>
-        </Link>
-        <span className="flex items-center gap-1 text-[11px]">
-          <KeyRound className="w-3 h-3 text-[#B7C9AD]" />
-          RFC 8252 + PKCE S256
-        </span>
-      </div>
-    </div>
-  );
-}
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/providers/AuthProvider";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const { refresh } = useAuth();
+  const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      const dummyUser = {
+        id: "demo-traveler",
+        email: email.trim() || "traveler@swena.local",
+        name: "Demo Traveler",
+        access_token: "dummy-dev-token",
+      };
+      localStorage.setItem("swena-dummy-user", JSON.stringify(dummyUser));
+      await refresh();
+      router.push("/dashboard");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to sign in");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[#0D1915] text-[#F7F7F2] flex flex-col font-sans">
-      <Navbar />
-      <main className="flex-1 flex items-center justify-center px-4 py-32">
-        <Suspense
-          fallback={<div className="text-xs text-[#A9B8AD]">Loading authentication view...</div>}
-        >
-          <LoginContent />
-        </Suspense>
-      </main>
-      <Footer />
+    <div className="mx-auto flex max-w-md flex-col px-4 py-16 sm:px-6">
+      <div className="rounded-[16px] border border-border-subtle bg-surface-card p-6 sm:p-8">
+        <h1 className="text-2xl font-semibold tracking-tight text-evergreen">
+          Sign in to SWENA
+        </h1>
+        <p className="mt-2 text-sm text-text-muted">
+          Access your saved trip briefs, active planning jobs, and published
+          corridor itineraries.
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <div>
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-text"
+            >
+              Email address
+            </label>
+            <input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="traveler@example.com"
+              className="mt-1.5 w-full min-h-[44px] rounded-[10px] border border-border bg-bg px-3.5 text-sm text-text placeholder:text-text-muted focus:border-evergreen focus:outline-none focus:ring-2 focus:ring-evergreen/20"
+            />
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="rounded-[10px] border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm text-error"
+            >
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full min-h-[44px] rounded-[10px] bg-tomato px-4 text-sm font-semibold text-on-tomato hover:opacity-95 disabled:opacity-50 transition-opacity"
+          >
+            {submitting ? "Signing in..." : "Sign in"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

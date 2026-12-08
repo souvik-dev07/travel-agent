@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+
+<html class="" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_standard" name="shell-type"/>
+<title>Plan partially ready · Kolkata to Darjeeling Ridgeline — SWENA</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {darkMode: "class", theme: {extend: {colors: {"canvas-ivory": "#F7F5EF", "surface-warm": "#FAF9F5", "surface-card": "#FFFFFF", "surface-sage-wash": "#EEF1EA", "surface-sage-soft": "#DCE3D5", "sage-border": "#C9D4C0", "sage-text": "#3A4D39", "sage-muted": "#526442", tomato: "#E8412C", "tomato-hover": "#D03522", "tomato-wash": "#FDF2F0", "amber-warn": "#D97706", "amber-wash": "#FEF3C7", "amber-border": "#FCD34D", "amber-text": "#92400E", "forest-dark": "#15271F", "on-surface": "#141d1a", "on-surface-variant": "#414845", "surface-border": "#E5EBE3", "on-primary-fixed-variant": "#304c43", "on-secondary": "#ffffff", "surface-container-highest": "#dbe5df", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#920700", "secondary-fixed-dim": "#b9cda4", "surface-container-low": "#ecf6f0", "on-primary-container": "#77968b", "on-secondary-fixed-variant": "#3b4c2c", "inverse-on-surface": "#e9f3ee", tertiary: "#310100", "inverse-primary": "#aecdc1", "primary-fixed": "#c9eadd", "on-background": "#141d1a", "on-primary": "#ffffff", "on-error": "#ffffff", "secondary-container": "#d2e6bc", "surface-variant": "#dbe5df", "on-tertiary-container": "#ff513a", "surface-bright": "#f2fcf6", "tertiary-container": "#580200", "on-primary-fixed": "#022019", secondary: "#526442", background: "#f2fcf6", "outline-variant": "#c1c8c4", surface: "#f2fcf6", "surface-tint": "#47645a", "primary-fixed-dim": "#aecdc1", "inverse-surface": "#29322f", "surface-container": "#e6f0eb", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#400100", "tertiary-fixed-dim": "#ffb4a7", "secondary-fixed": "#d5e9bf", error: "#ba1a1a", "on-error-container": "#93000a", "primary-container": "#102d25", "surface-dim": "#d2dcd7", outline: "#727975", "on-secondary-container": "#576846", primary: "#001811", "surface-container-high": "#e0ebe5", "on-secondary-fixed": "#111f05", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#ffdad4"}, fontFamily: {headline: ["Plus Jakarta Sans"], display: ["Plus Jakarta Sans"], body: ["Plus Jakarta Sans"], mono: ["IBM Plex Mono", "monospace"], editorial: ["Newsreader", "serif"], label: ["Space Mono"]}, fontSize: {}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}}}}
+  </script>
+</head>
+<body class="bg-canvas-ivory font-body text-on-surface min-h-screen flex flex-col antialiased selection:bg-surface-sage-soft selection:text-sage-text">
+<!-- TOP STANDARDIZED SWENA NAVIGATION BAR -->
+<header class="fixed top-0 left-0 w-full z-50 bg-[#F7F5EF]/95 backdrop-blur-md border-b border-surface-border">
+<div class="h-14 w-full px-6 lg:px-8 flex items-center justify-between gap-4 max-w-7xl mx-auto relative">
+<!-- Brand Logo: Evergreen rounded square badge with white 'S' glyph and 'SWENA' text beside it -->
+<a class="flex items-center gap-2.5 shrink-0 hover:opacity-90 transition-opacity" href="#">
+<div class="w-7 h-7 rounded-lg bg-[#0d2218] text-white flex items-center justify-center font-display font-semibold text-xs tracking-wider shadow-sm">
+        S
+      </div>
+<span class="font-headline font-bold text-base tracking-tight text-[#0d1915]">SWENA</span>
+</a>
+<!-- Centered segmented navigation pill container matching IMAGE_5 -->
+<nav class="hidden md:flex items-center gap-1.5 p-1 rounded-full bg-[#eef2eb] border border-surface-border/70 mx-auto">
+<a class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium bg-surface-card text-on-surface shadow-xs transition-all" href="#">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+<span>Plan a Trip</span>
+</a>
+<a class="px-3.5 py-1.5 rounded-full text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+        Route Optimizer
+      </a>
+<a class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<span>Media Analyzer</span>
+</a>
+</nav>
+<!-- Right controls: Search pill and Profile trigger pill -->
+<div class="flex items-center gap-3 shrink-0 relative">
+<!-- Search pill -->
+<button class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg border border-surface-border bg-surface-card hover:bg-surface-warm transition-all text-on-surface-variant hover:text-on-surface shadow-2xs text-xs" type="button">
+<span class="material-symbols-outlined text-[17px] text-on-surface-variant">search</span>
+<span class="text-xs text-on-surface-variant">Search</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-sage-wash border border-surface-border font-mono text-[10px] text-on-surface-variant font-semibold tracking-wide">⌘K</span>
+</button>
+<div class="h-4 w-px bg-surface-border hidden sm:block"></div>
+<!-- Profile trigger pill -->
+<button aria-expanded="true" class="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-surface-sage-wash/70 hover:bg-surface-sage-wash border border-surface-border/80 transition-all text-left shadow-2xs group" id="desk-trigger" onclick="document.getElementById('desk-popover').classList.toggle('hidden')" type="button">
+<div class="w-7 h-7 rounded-full bg-[#0d2218] text-white flex items-center justify-center font-mono font-bold text-[11px] shrink-0">
+          TD
+        </div>
+<div class="flex flex-col leading-tight">
+<span class="text-xs font-semibold text-on-surface">Travel Desk</span>
+<span class="font-mono text-[10px] text-on-surface-variant">#TD-704</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:text-on-surface transition-transform">expand_less</span>
+</button>
+<!-- Interactive Travel Desk Popover matching IMAGE_4 -->
+<div class="absolute right-0 top-12 w-80 bg-surface-card rounded-2xl border border-surface-border shadow-xl p-4 flex flex-col gap-3.5 z-50 text-on-surface" id="desk-popover">
+<!-- Popover Header -->
+<div class="flex items-center justify-between p-2 rounded-xl bg-surface-warm/80 border border-surface-border/60">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-[#0d2218] text-white flex items-center justify-center font-mono font-bold text-xs shrink-0">
+              TD
+            </div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1.5">
+<span class="font-headline font-semibold text-sm text-on-surface">Travel Desk</span>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-status-success/10 text-status-success font-medium text-[10px]">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success"></span>
+                  Active
+                </span>
+</div>
+<span class="font-mono text-[11px] text-on-surface-variant">#TD-704 · Ops Console</span>
+</div>
+</div>
+<button class="w-6 h-6 rounded-md hover:bg-surface-sage-wash text-on-surface-variant flex items-center justify-center transition-colors" onclick="document.getElementById('desk-popover').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<!-- 'Your Journeys' card -->
+<a class="p-3.5 rounded-xl border border-surface-border bg-surface-card hover:bg-surface-warm transition-all flex flex-col gap-1.5 shadow-2xs group" href="#">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2 font-headline font-semibold text-sm text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-on-surface">bookmark</span>
+<span>Your Journeys</span>
+</div>
+<span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-surface-warm border border-surface-border font-bold text-on-surface flex items-center gap-1">
+<span class="font-semibold">3</span> Saved
+            </span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+            Access saved trip briefs, routes &amp; candidate dossiers
+          </p>
+</a>
+<!-- Middle Action Rows -->
+<div class="flex flex-col gap-0.5">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-warm text-xs font-medium text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">tune</span>
+<span>Desk &amp; API Settings</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-warm text-xs font-medium text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">shield</span>
+<span>Methodology &amp; Privacy</span>
+</a>
+</div>
+<div class="h-px w-full bg-surface-border"></div>
+<!-- Sign Out row -->
+<button class="flex items-center gap-3 px-3 py-1.5 rounded-lg hover:bg-error-container/20 text-xs font-medium text-error transition-colors text-left w-full" type="button">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+<span>Sign Out</span>
+</button>
+</div>
+</div>
+</div>
+<!-- SUB-BAR METADATA & TELEMETRY -->
+<div class="h-9 w-full px-6 lg:px-8 bg-surface-sage-wash/80 border-t border-surface-border flex items-center justify-between text-xs">
+<div class="max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
+<div class="flex items-center gap-2.5 font-mono text-[11px] overflow-x-auto whitespace-nowrap">
+<span class="px-2 py-0.5 rounded bg-surface-card border border-surface-border font-semibold text-on-surface text-[10px]">SESSION: TRP-2025-088</span>
+<span class="text-on-surface-variant/40">•</span>
+<span class="text-on-surface font-medium">Kolkata to Darjeeling Ridgeline</span>
+<span class="text-on-surface-variant/40">•</span>
+<span class="px-2 py-0.5 rounded-full bg-amber-wash text-amber-text border border-amber-border font-semibold text-[10px] uppercase flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-warn animate-pulse"></span>
+          Partial Plan (5 of 8 Days Resolved)
+        </span>
+</div>
+<div class="hidden lg:flex items-center gap-3 text-[11px] font-mono text-on-surface-variant shrink-0">
+<span>LAT 27.0410° N</span>
+<span>LON 88.2663° E</span>
+<span class="font-medium text-amber-warn">CORRIDOR_BLOCKER_HELD</span>
+</div>
+</div>
+</div>
+</header>
+<!-- MAIN PROPOSAL CANVAS -->
+<main class="w-full pt-[93px] bg-canvas-ivory flex-1 pb-16">
+<div class="max-w-7xl mx-auto px-6 lg:px-8 pt-7 flex flex-col gap-8">
+<!-- SECTION 1: HEADER & STATUS ACTIONS -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-2">
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="font-mono text-[10px] font-semibold tracking-wider text-sage-muted uppercase px-2 py-0.5 rounded bg-surface-sage-wash border border-sage-border">
+              CORRIDOR SPECIMEN · PROPOSAL v1.4
+            </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-wash border border-amber-border text-amber-text font-mono text-[10px] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-warn"></span>
+              Plan partially ready
+            </span>
+<span class="font-mono text-[11px] text-on-surface-variant/70 hidden sm:inline">
+              SHA256: 7f8c92...ea10
+            </span>
+</div>
+<h1 class="font-headline text-3xl lg:text-[36px] tracking-tight text-on-surface font-normal leading-tight">
+            Kolkata to Darjeeling Ridgeline
+          </h1>
+<p class="font-mono text-xs text-on-surface-variant flex flex-wrap items-center gap-x-2.5 gap-y-1">
+<span><strong class="text-on-surface font-medium">Window:</strong> Nov 12 – Nov 19, 2025 (Illustrative)</span>
+<span class="text-on-surface-variant/40">•</span>
+<span>8 Days, 7 Nights</span>
+<span class="text-on-surface-variant/40">•</span>
+<span>2 Travelers</span>
+<span class="text-on-surface-variant/40">•</span>
+<span class="text-amber-text font-medium">Hill Cart Road Corridor (NH-110 · Landslide Clearance Pending)</span>
+</p>
+</div>
+<!-- Sub-bar action cluster -->
+<div class="flex flex-wrap items-center gap-2.5 shrink-0">
+<button class="px-3.5 py-2 rounded bg-surface-card border border-surface-border text-xs font-medium text-on-surface hover:bg-surface-warm transition-all flex items-center gap-1.5 shadow-2xs" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">tune</span>
+            Request changes
+          </button>
+<button class="px-3.5 py-2 rounded bg-surface-card border border-surface-border text-xs font-medium text-on-surface hover:bg-surface-warm transition-all flex items-center gap-1.5 shadow-2xs" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">ios_share</span>
+            Export partial dossier
+          </button>
+<button class="px-4 py-2 rounded bg-tomato hover:bg-tomato-hover text-white text-xs font-medium transition-all flex items-center gap-2 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">bookmark_add</span>
+<span>Save partial plan</span>
+<span class="px-1.5 py-0.2 rounded bg-white/20 text-[10px] font-mono tracking-tight font-semibold uppercase">Partial</span>
+</button>
+</div>
+</section>
+<!-- SECTION 2: THREE-ROW RECONCILIATION SUMMARY CARD -->
+<section class="w-full bg-surface-card rounded-xl border border-surface-border shadow-xs overflow-hidden">
+<div class="px-5 py-3.5 bg-surface-warm border-b border-surface-border flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-amber-warn">rule</span>
+<span class="font-headline font-medium text-sm text-on-surface">Synthesis Reconciliation Summary</span>
+</div>
+<span class="font-mono text-[11px] text-amber-text bg-amber-wash border border-amber-border px-2 py-0.5 rounded font-semibold">
+            STATUS: 5 / 8 DAYS CONFIRMED
+          </span>
+</div>
+<div class="divide-y divide-surface-border">
+<!-- Row 1: What is ready -->
+<div class="p-4 sm:p-5 flex flex-col md:flex-row md:items-start gap-4">
+<div class="md:w-48 shrink-0 flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-sage-muted shrink-0"></span>
+<span class="font-mono text-xs font-semibold text-sage-text uppercase tracking-wider">What is ready</span>
+</div>
+<div class="flex-1 text-xs text-on-surface leading-relaxed">
+<p class="font-medium text-on-surface">
+                Days 1 to 4 fully resolved
+              </p>
+<p class="text-on-surface-variant mt-1">
+                Kolkata rail transit (Vande Bharat 22302 confirmed schedule), Kurseong acclimatization staging, Makaibari biodynamic tea estate walk, and Darjeeling crest arrival via Ghoom saddle (2,258m). Verified transit times and confirmed accommodation base rates applied.
+              </p>
+</div>
+<span class="shrink-0 self-start px-2 py-0.5 rounded bg-surface-sage-wash text-sage-text font-mono text-[10px] font-semibold border border-sage-border">
+              DAYS 1–4 LOCKED
+            </span>
+</div>
+<!-- Row 2: What is missing -->
+<div class="p-4 sm:p-5 flex flex-col md:flex-row md:items-start gap-4 bg-amber-wash/20">
+<div class="md:w-48 shrink-0 flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-amber-warn shrink-0"></span>
+<span class="font-mono text-xs font-semibold text-amber-text uppercase tracking-wider">What is missing</span>
+</div>
+<div class="flex-1 text-xs text-on-surface leading-relaxed">
+<p class="font-medium text-amber-text">
+                Days 5 to 7 corridor clearance unverified
+              </p>
+<p class="text-on-surface-variant mt-1">
+                UNESCO Darjeeling Himalayan Railway (DHR) toy train seasonal steam Joyride operational timetable, Mirik Lake ridge detour road clearance post-monsoon (Sukhiapokhri single-lane bypass), and Rohini Ghat descent slip clearance bulletin from PWD Darjeeling Division.
+              </p>
+</div>
+<span class="shrink-0 self-start px-2 py-0.5 rounded bg-amber-wash text-amber-text font-mono text-[10px] font-semibold border border-amber-border">
+              3 CLEARANCES HELD
+            </span>
+</div>
+<!-- Row 3: Operational effect -->
+<div class="p-4 sm:p-5 flex flex-col md:flex-row md:items-start gap-4 bg-surface-warm/40">
+<div class="md:w-48 shrink-0 flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-on-surface-variant shrink-0"></span>
+<span class="font-mono text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Operational effect</span>
+</div>
+<div class="flex-1 text-xs text-on-surface leading-relaxed">
+<p class="font-medium text-on-surface">
+                Corridor calculations incomplete; total budget &amp; return timing open
+              </p>
+<p class="text-on-surface-variant mt-1">
+                Full corridor transit duration and total budget cannot be finalized. Return rail boarding buffer on Day 7 remains uncalibrated against the strict 16:45 IST dusk mountain driving curfew. Fares and timings for unverified sectors are suppressed to avoid speculative planning.
+              </p>
+</div>
+<span class="shrink-0 self-start px-2 py-0.5 rounded bg-surface-card text-on-surface-variant font-mono text-[10px] font-semibold border border-surface-border">
+              TOTAL BUDGET WITHHELD
+            </span>
+</div>
+</div>
+</section>
+<!-- SECTION 3: EDITORIAL HERO PLATE -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+<div class="lg:col-span-5 flex flex-col gap-4">
+<div class="flex items-center gap-2 text-sage-muted font-mono text-[11px] font-semibold uppercase tracking-wider">
+<span class="w-2 h-2 rounded-full bg-sage-muted"></span>
+            Corridor Calibration · Eastern Himalaya
+          </div>
+<h2 class="font-headline text-2xl lg:text-3xl text-on-surface font-normal leading-snug">
+            Ascending from the Bengal plains into the lower ridges along the historic 1861 cartway.
+          </h2>
+<p class="font-body text-sm text-on-surface-variant leading-relaxed">
+            This audited proposal balances gentle acclimatization stops at Kurseong (1,458m) with heritage tea estate trails, strictly avoiding rushed early-morning mountain transits and enforcing daylight driving windows. Days 1 through 4 are mathematically validated.
+          </p>
+<div class="flex flex-col gap-2 pt-1 font-mono text-xs">
+<div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-surface-card border border-surface-border">
+<span class="material-symbols-outlined text-[17px] text-sage-muted">speed</span>
+<span class="text-on-surface"><strong>Pacing:</strong> Restful (&lt;4.0h transit/day across resolved mountain legs)</span>
+</div>
+<div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-surface-card border border-surface-border">
+<span class="material-symbols-outlined text-[17px] text-sage-muted">altitude</span>
+<span class="text-on-surface"><strong>Elevation Gain:</strong> +2,030m net vertical staging via Kurseong</span>
+</div>
+<div class="flex items-center gap-2.5 p-2.5 rounded-lg bg-surface-card border border-amber-border bg-amber-wash/20">
+<span class="material-symbols-outlined text-[17px] text-amber-warn">wb_twilight</span>
+<span class="text-amber-text"><strong>Curfew:</strong> Daylight Driving Only (Strict 16:45 IST sunset cutoff; Day 7 pending)</span>
+</div>
+</div>
+</div>
+<div class="lg:col-span-7 flex flex-col gap-2">
+<div class="relative w-full h-[320px] lg:h-[350px] rounded-xl overflow-hidden shadow-xs border border-surface-border bg-surface-card">
+<img alt="Darjeeling Himalayan tea terraces descending into morning mist" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuByfByaqv0y0cIYju8M45eYOyLeFqDmDtAAXRDHJjeOTrCvrs_WDvl28E6_SNIXnBIFpmvOOaCw6Nn2v0INlIe6KVsj1uh5bLcNzBfuvq9xNu-oYgln94g1TQz8-jBs2BpfysQe97eiYAVy0he9jTB1pvph75BVRY339J0C1E3Bx3R1ZGIqstua2KQ0VICpksYUQQ8uM4JohqVow_hQNkzDRAcXMoxa2bwK22WQAl8"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/85 via-transparent to-transparent"></div>
+<div class="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4 text-white">
+<div class="flex flex-col">
+<span class="font-mono text-[10px] uppercase tracking-widest text-white/80">Active Viewpoint Benchmark</span>
+<span class="font-headline text-lg font-normal">Kanchenjunga Range above Makaibari Ridges</span>
+<span class="font-mono text-xs text-white/70">Elev. 1,458m · Darjeeling Sub-division · Morning visibility index: 94%</span>
+</div>
+<div class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded bg-black/60 backdrop-blur text-white text-[11px] font-mono border border-white/20">
+<span class="material-symbols-outlined text-[14px] text-amber-border">photo_camera</span>
+<span>Plate 04-A</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between text-[11px] font-mono text-on-surface-variant px-1">
+<span>Survey Reference: SOI Ridge Map Quadrangle 78-A/8</span>
+<span>Verified Optical Window: 05:40–08:15 IST</span>
+</div>
+</div>
+</section>
+<!-- SECTION 4: MAIN OPERATIONAL MATRIX (DAY-BY-DAY TIMELINE + RIGHT CONTEXT & MAP) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- LEFT COLUMN: DAY-BY-DAY ITINERARY -->
+<div class="lg:col-span-7 flex flex-col gap-6">
+<div class="border-b border-surface-border pb-3">
+<div class="flex items-center gap-2 text-sage-muted font-mono text-xs uppercase tracking-wider font-semibold">
+<span>Operational Corridor Ledger</span>
+<span>•</span>
+<span>8-Day Specimen</span>
+</div>
+<h3 class="font-headline text-2xl text-on-surface font-normal mt-1">Daily Phase Execution</h3>
+<p class="font-mono text-xs text-on-surface-variant mt-0.5">
+              Days 1–4 display verified carrier run-times. Days 5–7 withhold speculative hours pending physical field clearance.
+            </p>
+</div>
+<div class="relative flex flex-col gap-5 pl-4 border-l-2 border-sage-border/80">
+<!-- DAY 1 (FULLY RESOLVED) -->
+<div class="relative bg-surface-card rounded-lg p-5 border border-surface-border shadow-xs">
+<div class="absolute -left-[23px] top-5 w-3.5 h-3.5 rounded-full bg-sage-muted ring-4 ring-canvas-ivory"></div>
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-sage-wash text-sage-text border border-sage-border">DAY 1 · NOV 12</span>
+<span class="px-2 py-0.5 rounded bg-surface-sage-wash text-sage-text font-mono text-[10px] font-semibold">RESOLVED</span>
+</div>
+<span class="font-mono text-xs text-sage-muted font-medium">Howrah (HWH) → NJP → Kurseong</span>
+</div>
+<h4 class="font-headline text-lg font-normal text-on-surface mt-2">Vande Bharat Express (22302) &amp; Hill Cart Road Ascent</h4>
+<div class="mt-3 flex flex-col gap-2 text-xs font-body text-on-surface-variant">
+<div class="flex items-start gap-2">
+<span class="font-mono text-on-surface font-semibold shrink-0">05:55 IST</span>
+<span>Depart Howrah Railway Station Platform 8 via 22302 Vande Bharat. 8h 15m smooth broad-gauge transit. Breakfast &amp; lunch included in carrier manifest.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-mono text-on-surface font-semibold shrink-0">14:10 IST</span>
+<span>Arrival New Jalpaiguri (NJP). Meet pre-reserved 4WD driver at reserved station porch. Baggage load &amp; route clearance.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-mono text-on-surface font-semibold shrink-0">14:40 IST</span>
+<span>Ascent via Hill Cart Road (NH-110). Passing Sukna checkpost, entering lower pine terraces.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-mono text-on-surface font-semibold shrink-0">17:50 IST</span>
+<span>Arrival Makaibari Tea Estate Heritage Bungalow, Kurseong (1,458m). First altitude rest pause.</span>
+</div>
+</div>
+<div class="mt-3 p-2.5 rounded bg-surface-warm border border-surface-border text-xs font-mono text-on-surface-variant flex items-start gap-2">
+<span class="material-symbols-outlined text-sage-muted text-[16px] shrink-0 mt-0.5">analytics</span>
+<span><strong>Pacing note:</strong> 3h 10m mountain road transit calibrated at 24 km/h winding factor with 30m buffer.</span>
+</div>
+</div>
+<!-- DAY 2 (FULLY RESOLVED) -->
+<div class="relative bg-surface-card rounded-lg p-5 border border-surface-border shadow-xs">
+<div class="absolute -left-[23px] top-5 w-3.5 h-3.5 rounded-full bg-sage-muted ring-4 ring-canvas-ivory"></div>
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-sage-wash text-sage-text border border-sage-border">DAY 2 · NOV 13</span>
+<span class="px-2 py-0.5 rounded bg-surface-sage-wash text-sage-text font-mono text-[10px] font-semibold">RESOLVED</span>
+</div>
+<span class="font-mono text-xs text-sage-muted font-medium">Kurseong Acclimatization Spine</span>
+</div>
+<h4 class="font-headline text-lg font-normal text-on-surface mt-2">Eagle’s Crag Viewpoint &amp; Makaibari Biodynamic Tea Walk</h4>
+<div class="mt-3 flex flex-col gap-2 text-xs font-body text-on-surface-variant">
+<div class="flex items-start gap-2">
+<span class="font-mono text-on-surface font-semibold shrink-0">08:30 IST</span>
+<span>Morning walk up to Eagle’s Crag observatory (panoramic vantage of Siliguri plains and Teesta riverbed). Gentle cardio acclimation.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-mono text-on-surface font-semibold shrink-0">11:00 IST</span>
+<span>Guided Makaibari organic factory walk: leaf withering bays, orthodox rolling tables, and tasting session led by resident planter.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-mono text-on-surface font-semibold shrink-0">18:00 IST</span>
+<span>Traditional Lepcha dinner tasting at homestay (fiddlehead greens and organic mountain fare).</span>
+</div>
+</div>
+<div class="mt-3 text-xs font-mono text-sage-muted flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px]">directions_walk</span>
+<span>Dwell: 6.0h active walking &amp; cultural immersion · Net zero mountain vehicle transit</span>
+</div>
+</div>
+<!-- DAY 3 (FULLY RESOLVED) -->
+<div class="relative bg-surface-card rounded-lg p-5 border border-surface-border shadow-xs">
+<div class="absolute -left-[23px] top-5 w-3.5 h-3.5 rounded-full bg-sage-muted ring-4 ring-canvas-ivory"></div>
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-sage-wash text-sage-text border border-sage-border">DAY 3 · NOV 14</span>
+<span class="px-2 py-0.5 rounded bg-surface-sage-wash text-sage-text font-mono text-[10px] font-semibold">RESOLVED</span>
+</div>
+<span class="font-mono text-xs text-sage-muted font-medium">Kurseong → Ghoom Saddle → Darjeeling</span>
+</div>
+<h4 class="font-headline text-lg font-normal text-on-surface mt-2">The High Ridge Traverse via Ghoom Pass (2,258m)</h4>
+<div class="mt-3 flex flex-col gap-2 text-xs font-body text-on-surface-variant">
+<div class="flex items-start gap-2">
+<span class="font-mono text-on-surface font-semibold shrink-0">09:30 IST</span>
+<span>32 km scenic ridge drive departing Kurseong. Steady ascent along the historic narrow-gauge track alignment.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-mono text-on-surface font-semibold shrink-0">11:15 IST</span>
+<span>Stop at Yiga Choeling (Old Ghoom Monastery), established 1850. Viewing 15-ft Maitreya Buddha statue.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-mono text-on-surface font-semibold shrink-0">14:00 IST</span>
+<span>Check-in: Windamere Heritage Hotel on Observatory Hill. Afternoon high tea in Daisy Dozer lounge.</span>
+</div>
+</div>
+<div class="mt-3 p-2.5 rounded bg-surface-warm border border-surface-border text-xs font-mono text-on-surface-variant">
+<strong>Drive specification:</strong> 32 km mountain ridge drive (2h 05m). Maximum altitude reached: 2,258m at Ghoom Railway Summit.
+              </div>
+</div>
+<!-- DAY 4 (FULLY RESOLVED) -->
+<div class="relative bg-surface-card rounded-lg p-5 border border-surface-border shadow-xs">
+<div class="absolute -left-[23px] top-5 w-3.5 h-3.5 rounded-full bg-sage-muted ring-4 ring-canvas-ivory"></div>
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-sage-wash text-sage-text border border-sage-border">DAY 4 · NOV 15</span>
+<span class="px-2 py-0.5 rounded bg-surface-sage-wash text-sage-text font-mono text-[10px] font-semibold">RESOLVED</span>
+</div>
+<span class="font-mono text-xs text-sage-muted font-medium">Darjeeling Core Ridgeline</span>
+</div>
+<h4 class="font-headline text-lg font-normal text-on-surface mt-2">HMI Museum Exploration &amp; Mall Road Pedestrian Stroll</h4>
+<div class="mt-3 flex flex-col gap-2 text-xs font-body text-on-surface-variant">
+<div class="flex items-start gap-2">
+<span class="font-mono text-on-surface font-semibold shrink-0">05:15 IST</span>
+<span>Tiger Hill sunrise viewpoint approach (2,590m). Clear optical horizon towards Kanchenjunga massif.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-mono text-on-surface font-semibold shrink-0">10:00 IST</span>
+<span>Himalayan Mountaineering Institute (HMI) archive visit &amp; Padmaja Naidu Himalayan Zoological Park.</span>
+</div>
+<div class="flex items-start gap-2">
+<span class="font-mono text-on-surface font-semibold shrink-0">16:00 IST</span>
+<span>Vehicle-free promenade around Chowrasta and Observatory Hill path. Evening sunset over Sikkim valley.</span>
+</div>
+</div>
+</div>
+<!-- DAY 5 (UNRESOLVED SEGMENT) -->
+<div class="relative bg-amber-wash/20 rounded-lg p-5 border border-dashed border-amber-warn/70 shadow-2xs">
+<div class="absolute -left-[23px] top-5 w-3.5 h-3.5 rounded-full bg-amber-warn ring-4 ring-canvas-ivory"></div>
+<div class="flex flex-wrap items-center justify-between gap-2">
+<span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-card text-on-surface border border-surface-border">DAY 5 · NOV 16</span>
+<span class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-wash text-amber-text border border-amber-border flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-warn"></span>
+                  Pending Corridor Validation · Schedule Provisional
+                </span>
+</div>
+<h4 class="font-headline text-lg font-normal text-on-surface mt-2">UNESCO DHR Joyride &amp; Glenary's Bakery</h4>
+<div class="mt-3 p-3 rounded bg-amber-wash/60 border border-amber-border/70 text-xs text-amber-text flex flex-col gap-1.5">
+<div class="flex items-center gap-1.5 font-mono font-semibold">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span>Timings &amp; Steam Engine Slots Withheld</span>
+</div>
+<p class="font-body text-amber-text/90 leading-relaxed">
+                  Timetable clearance pending seasonal narrow-gauge maintenance update from DHR Kurseong Operations. Operating speeds, exact departure minutes, and fare allocations are strictly withheld until track certification is received.
+                </p>
+</div>
+</div>
+<!-- DAY 6 (UNRESOLVED SEGMENT) -->
+<div class="relative bg-amber-wash/20 rounded-lg p-5 border border-dashed border-amber-warn/70 shadow-2xs">
+<div class="absolute -left-[23px] top-5 w-3.5 h-3.5 rounded-full bg-amber-warn ring-4 ring-canvas-ivory"></div>
+<div class="flex flex-wrap items-center justify-between gap-2">
+<span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-card text-on-surface border border-surface-border">DAY 6 · NOV 17</span>
+<span class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-wash text-amber-text border border-amber-border flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-warn"></span>
+                  Pending Corridor Validation
+                </span>
+</div>
+<h4 class="font-headline text-lg font-normal text-on-surface mt-2">Mirik Lake Ridge Detour via Pankhabari</h4>
+<div class="mt-3 p-3 rounded bg-amber-wash/60 border border-amber-border/70 text-xs text-amber-text flex flex-col gap-1.5">
+<div class="flex items-center gap-1.5 font-mono font-semibold">
+<span class="material-symbols-outlined text-[16px]">report</span>
+<span>Road Passage Unverified · Sukhiapokhri Bypass</span>
+</div>
+<p class="font-body text-amber-text/90 leading-relaxed">
+                  Descent along the southwestern ridgeline toward Sumendu Lake (Mirik, 1,495m) unverified post-October monsoon runoff. Local Sukhiapokhri road condition unconfirmed. Dwell times and transit hours withheld.
+                </p>
+</div>
+</div>
+<!-- DAY 7 (UNRESOLVED SEGMENT) -->
+<div class="relative bg-amber-wash/20 rounded-lg p-5 border border-dashed border-amber-warn/70 shadow-2xs">
+<div class="absolute -left-[23px] top-5 w-3.5 h-3.5 rounded-full bg-amber-warn ring-4 ring-canvas-ivory"></div>
+<div class="flex flex-wrap items-center justify-between gap-2">
+<span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-card text-on-surface border border-surface-border">DAY 7 · NOV 18</span>
+<span class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-wash text-amber-text border border-amber-border flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-warn"></span>
+                  Pending Corridor Validation
+                </span>
+</div>
+<h4 class="font-headline text-lg font-normal text-on-surface mt-2">Rohini Ghat Descent to Siliguri &amp; Rail Return</h4>
+<div class="mt-3 p-3 rounded bg-amber-wash/60 border border-amber-border/70 text-xs text-amber-text flex flex-col gap-1.5">
+<div class="flex items-center gap-1.5 font-mono font-semibold">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>Descent Route Timing Uncalibrated</span>
+</div>
+<p class="font-body text-amber-text/90 leading-relaxed">
+                  Awaiting PWD single-lane slip clearance bulletin for the Rohini/Pankhabari ghat descent. Safe station arrival margin at New Jalpaiguri cannot be guaranteed prior to 18:00 IST train departure without road clearance.
+                </p>
+</div>
+</div>
+<!-- DAY 8 (CONDITIONAL ARRIVAL) -->
+<div class="relative bg-surface-card/60 rounded-lg p-5 border border-surface-border shadow-2xs opacity-85">
+<div class="absolute -left-[23px] top-5 w-3.5 h-3.5 rounded-full bg-on-surface-variant/40 ring-4 ring-canvas-ivory"></div>
+<div class="flex flex-wrap items-center justify-between gap-2">
+<span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface-warm text-on-surface border border-surface-border">DAY 8 · NOV 19</span>
+<span class="font-mono text-xs text-on-surface-variant font-medium">Contingent on Day 7 Clearance</span>
+</div>
+<h4 class="font-headline text-lg font-normal text-on-surface mt-2">Arrival at Kolkata (Howrah / Sealdah)</h4>
+<p class="mt-2 text-xs font-body text-on-surface-variant">
+                Morning arrival in Kolkata terminates the corridor sequence. Timetable confirmation strictly dependent on Day 7 mountain descent verification.
+              </p>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: TOPOGRAPHY, CONTEXT & TRAVEL WARNINGS -->
+<div class="lg:col-span-5 flex flex-col gap-6 sticky top-24">
+<!-- TOPOGRAPHY & CARTOGRAPHIC CANVAS -->
+<div class="bg-surface-card rounded-xl p-5 border border-surface-border shadow-xs">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-amber-warn text-[20px]">map</span>
+<span class="font-headline text-base text-on-surface font-medium">Corridor Topography</span>
+</div>
+<span class="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-wash text-amber-text border border-amber-border font-semibold">
+                PARTIAL GEOMETRY
+              </span>
+</div>
+<div class="relative w-full h-72 rounded-lg overflow-hidden bg-forest-dark p-4 flex flex-col justify-between text-white">
+<div class="flex justify-between items-start z-10">
+<div class="bg-black/60 backdrop-blur px-2 py-0.5 rounded text-[10px] font-mono text-amber-border">
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-warn animate-pulse mr-1"></span>
+                  SECTOR 3–5 UNMAPPED
+                </div>
+<div class="text-[10px] font-mono text-white/60 text-right">
+                  QUADRANGLE 78-A<br/>SURVEY BENCHMARK
+                </div>
+</div>
+<!-- Topographic SVG Profile -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" fill="none" viewbox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+<!-- Contour lines -->
+<path d="M-20 70 C80 40, 200 95, 420 60" stroke="#224032" stroke-dasharray="2 3" stroke-width="1"></path>
+<path d="M-20 130 C100 90, 220 170, 420 120" stroke="#224032" stroke-width="1"></path>
+<path d="M-20 190 C120 150, 260 220, 420 180" stroke="#224032" stroke-width="1"></path>
+<path d="M-20 250 C140 230, 280 280, 420 240" stroke="#224032" stroke-dasharray="2 3" stroke-width="1"></path>
+<!-- Verified Segment (NJP to Kurseong) -->
+<path d="M190 280 L190 220" stroke="#9CAF88" stroke-linecap="round" stroke-width="3"></path>
+<circle cx="190" cy="280" fill="#9CAF88" r="4.5"></circle>
+<circle cx="190" cy="220" fill="#9CAF88" r="4.5"></circle>
+<text fill="#FAF9F5" font-family="IBM Plex Mono" font-size="9.5" font-weight="600" x="202" y="283">[1] NJP / Siliguri (120m) · Verified</text>
+<text fill="#FAF9F5" font-family="IBM Plex Mono" font-size="9.5" font-weight="600" x="202" y="223">[2] Kurseong (1,458m) · Verified</text>
+<!-- Tentative Segment (Kurseong to Darjeeling) -->
+<path d="M190 220 L205 160" stroke="#9CAF88" stroke-dasharray="3 3" stroke-width="2"></path>
+<circle cx="205" cy="160" fill="#9CAF88" r="4"></circle>
+<text fill="#FAF9F5" font-family="IBM Plex Mono" font-size="9.5" font-weight="600" x="217" y="163">[3] Darjeeling Crest (2,042m)</text>
+<!-- Unresolved Sectors (Mirik Detour & Rohini Descent) -->
+<path d="M205 160 C170 145, 140 180, 150 210" stroke="#D97706" stroke-dasharray="4 4" stroke-width="2"></path>
+<circle cx="150" cy="210" fill="none" r="5" stroke="#D97706" stroke-dasharray="2 2" stroke-width="2"></circle>
+<text fill="#FCD34D" font-family="IBM Plex Mono" font-size="9.5" font-weight="600" x="42" y="213">[4] Mirik Detour · Clearance Pending</text>
+<path d="M150 210 L190 280" stroke="#D97706" stroke-dasharray="3 3" stroke-width="1.5"></path>
+<text fill="#FCD34D" font-family="IBM Plex Mono" font-size="8.5" x="180" y="250">Descent uncalibrated</text>
+</svg>
+<div class="z-10 bg-black/75 backdrop-blur p-2 rounded text-[10px] font-mono flex items-center justify-between border border-white/10">
+<div class="flex items-center gap-1.5 text-white/90">
+<span class="w-2.5 h-1 bg-[#9CAF88] rounded"></span>
+<span>Resolved Waypoints</span>
+</div>
+<div class="flex items-center gap-1.5 text-amber-border">
+<span class="w-2.5 h-0.5 border-b-2 border-amber-warn border-dashed"></span>
+<span>Clearance Pending</span>
+</div>
+</div>
+</div>
+<div class="mt-3 flex flex-col gap-2">
+<div class="p-2.5 rounded bg-surface-warm border border-surface-border flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<span class="font-mono font-semibold text-sage-muted">[Resolved]</span>
+<span class="font-medium text-on-surface">Kolkata ↔ New Jalpaiguri</span>
+</div>
+<span class="font-mono text-[11px] text-on-surface-variant">568 km · 8h 15m</span>
+</div>
+<div class="p-2.5 rounded bg-surface-warm border border-surface-border flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<span class="font-mono font-semibold text-sage-muted">[Resolved]</span>
+<span class="font-medium text-on-surface">NJP → Kurseong (Makaibari)</span>
+</div>
+<span class="font-mono text-[11px] text-on-surface-variant">48 km · 3h 10m</span>
+</div>
+<div class="p-2.5 rounded bg-amber-wash/30 border border-amber-border/70 flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<span class="font-mono font-semibold text-amber-text">[Unresolved]</span>
+<span class="font-medium text-amber-text">Mirik Ridge Detour &amp; Descent</span>
+</div>
+<span class="font-mono text-[11px] text-amber-text font-medium">Clearance Pending</span>
+</div>
+</div>
+</div>
+<!-- ASTRONOMICAL & WEATHER FEEDS -->
+<div class="bg-surface-card rounded-xl p-5 border border-surface-border shadow-xs">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sage-muted text-[18px]">thermostat</span>
+<span class="font-headline text-base text-on-surface font-medium">Astronomical &amp; Weather Feeds</span>
+</div>
+<span class="font-mono text-[10px] text-on-surface-variant uppercase">IMD BULLETIN 14:00 IST</span>
+</div>
+<div class="grid grid-cols-2 gap-3 text-xs">
+<div class="p-3 rounded-lg bg-surface-warm border border-surface-border">
+<div class="font-mono text-[11px] font-semibold text-on-surface">KURSEONG (1,458m)</div>
+<div class="text-base font-bold text-on-surface mt-1">16°C <span class="text-xs font-normal text-on-surface-variant">/ 9°C</span></div>
+<div class="text-[11px] text-on-surface-variant mt-0.5">Clear skies · Stable barometric trend</div>
+<div class="font-mono text-[10px] text-sage-muted mt-2">Sunrise 05:42 · Sunset 16:48</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-warm border border-surface-border">
+<div class="font-mono text-[11px] font-semibold text-on-surface">DARJEELING (2,042m)</div>
+<div class="text-base font-bold text-on-surface mt-1">13°C <span class="text-xs font-normal text-on-surface-variant">/ 6°C</span></div>
+<div class="text-[11px] text-on-surface-variant mt-0.5">Crisp horizon; early morning valley fog</div>
+<div class="font-mono text-[10px] text-sage-muted mt-2">Sunrise 05:44 · Sunset 16:47</div>
+</div>
+</div>
+</div>
+<!-- UNIFIED TRAVEL WARNING CARD (SINGLE, CLEAN CONTEXT CARD) -->
+<div class="bg-surface-card rounded-xl p-5 border border-amber-border/80 shadow-xs bg-amber-wash/10">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-amber-warn text-[20px]">warning</span>
+<span class="font-headline text-base text-amber-text font-medium">Active Travel Warnings</span>
+</div>
+<div class="flex flex-col gap-2.5 text-xs">
+<div class="p-2.5 rounded bg-surface-card border border-amber-border/60">
+<strong class="font-medium text-on-surface">Unverified Road Slip Clearance:</strong>
+<p class="text-on-surface-variant mt-0.5">
+                  PWD Darjeeling Division morning bulletin is pending for the Sonada bypass and Pankhabari descent. Travel times cannot be guaranteed.
+                </p>
+</div>
+<div class="p-2.5 rounded bg-surface-card border border-amber-border/60">
+<strong class="font-medium text-on-surface">Strict Daylight Mountain Curfew:</strong>
+<p class="text-on-surface-variant mt-0.5">
+                  Descent driving past 16:45 IST is prohibited under SWENA pacing standards due to unlit fog belts on the lower ghats.
+                </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 5: ITEMIZED FISCAL ACCOUNTING (HONEST UNKNOWNS & KNOWN PARTIAL SUBTOTAL) -->
+<section class="w-full bg-surface-card rounded-xl border border-surface-border shadow-xs overflow-hidden">
+<div class="p-5 bg-surface-warm border-b border-surface-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div>
+<div class="flex items-center gap-2 text-sage-muted font-mono text-[11px] uppercase tracking-wider font-semibold">
+<span>Deterministic Accounting</span>
+<span>•</span>
+<span>Ledger v1.4</span>
+</div>
+<h3 class="font-headline text-xl text-on-surface font-normal mt-0.5">Itemized Corridor Tariffs &amp; Explicit Unknowns</h3>
+</div>
+<span class="font-mono text-xs px-2.5 py-1 rounded bg-amber-wash border border-amber-border text-amber-text font-semibold self-start sm:self-auto">
+            TOTAL CANNOT BE FINALIZED
+          </span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left text-xs font-body border-collapse min-w-[620px]">
+<thead>
+<tr class="bg-surface-sage-wash/70 text-on-surface-variant font-mono text-[11px] uppercase tracking-wider border-b border-surface-border">
+<th class="py-3 px-5 font-semibold">Line Item &amp; Operator Scope</th>
+<th class="py-3 px-4 font-semibold">Status / Confidence</th>
+<th class="py-3 px-4 font-semibold">Audit Trace / Source</th>
+<th class="py-3 px-5 text-right font-semibold">Tariff (INR)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-border text-on-surface">
+<!-- Item 1: Rail -->
+<tr class="hover:bg-surface-warm/60">
+<td class="py-3.5 px-5">
+<div class="font-medium text-on-surface">IRCTC Vande Bharat Executive Chair Car (2 pax return)</div>
+<div class="text-[11px] text-on-surface-variant font-mono">Howrah (HWH) ↔ New Jalpaiguri (NJP) · Seat allocation locked</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-sage-wash text-sage-text font-mono text-[10px] font-semibold border border-sage-border">
+                    VERIFIED FARE
+                  </span>
+</td>
+<td class="py-3.5 px-4 font-mono text-[11px] text-on-surface-variant">IRCTC Tariff Matrix 2024.11</td>
+<td class="py-3.5 px-5 text-right font-mono font-semibold text-sm tabular-nums">₹5,840</td>
+</tr>
+<!-- Item 2: Makaibari Staging -->
+<tr class="hover:bg-surface-warm/60">
+<td class="py-3.5 px-5">
+<div class="font-medium text-on-surface">Kurseong Makaibari Heritage Homestay (2 nights staging)</div>
+<div class="text-[11px] text-on-surface-variant font-mono">2 pax inclusive breakfast &amp; estate garden fees</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-sage-wash text-sage-text font-mono text-[10px] font-semibold border border-sage-border">
+                    VERIFIED FARE
+                  </span>
+</td>
+<td class="py-3.5 px-4 font-mono text-[11px] text-on-surface-variant">Direct Property Rate Card</td>
+<td class="py-3.5 px-5 text-right font-mono font-semibold text-sm tabular-nums">₹14,400</td>
+</tr>
+<!-- Item 3: Darjeeling Windamere -->
+<tr class="hover:bg-surface-warm/60">
+<td class="py-3.5 px-5">
+<div class="font-medium text-on-surface">Windamere Heritage Hotel, Observatory Hill (2 nights locked)</div>
+<div class="text-[11px] text-on-surface-variant font-mono">Heritage colonial wing · confirmed reservation base rate</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-sage-wash text-sage-text font-mono text-[10px] font-semibold border border-sage-border">
+                    VERIFIED FARE
+                  </span>
+</td>
+<td class="py-3.5 px-4 font-mono text-[11px] text-on-surface-variant">Windamere Published Tariff</td>
+<td class="py-3.5 px-5 text-right font-mono font-semibold text-sm tabular-nums">₹28,000</td>
+</tr>
+<!-- Item 4: Unresolved DHR -->
+<tr class="bg-amber-wash/15">
+<td class="py-3.5 px-5">
+<div class="font-medium text-amber-text flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-amber-warn">pending</span>
+                    UNESCO DHR Steam Joyride (Day 5)
+                  </div>
+<div class="text-[11px] text-amber-text/80 font-mono">Darjeeling ↔ Ghoom loop · Joyride schedule provisional</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-wash text-amber-text font-mono text-[10px] font-bold border border-amber-border">
+                    UNKNOWN
+                  </span>
+</td>
+<td class="py-3.5 px-4 font-mono text-amber-text text-[11px]">DHR Maintenance Window</td>
+<td class="py-3.5 px-5 text-right font-mono text-amber-text font-semibold">Pending Resolution</td>
+</tr>
+<!-- Item 5: Unresolved Mountain Transit Sector 2 -->
+<tr class="bg-amber-wash/15">
+<td class="py-3.5 px-5">
+<div class="font-medium text-amber-text flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-amber-warn">pending</span>
+                    Dedicated 4WD Mountain Transit (Days 5–7: Mirik &amp; Rohini)
+                  </div>
+<div class="text-[11px] text-amber-text/80 font-mono">Contingent on bypass route selection (NH-110 vs NH-55 bypass)</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-wash text-amber-text font-mono text-[10px] font-bold border border-amber-border">
+                    UNKNOWN
+                  </span>
+</td>
+<td class="py-3.5 px-4 font-mono text-amber-text text-[11px]">Union Tariff Pending Route</td>
+<td class="py-3.5 px-5 text-right font-mono text-amber-text font-semibold">Pending Resolution</td>
+</tr>
+<!-- Item 6: Unresolved Local Cess -->
+<tr class="bg-amber-wash/15">
+<td class="py-3.5 px-5">
+<div class="font-medium text-amber-text flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-amber-warn">pending</span>
+                    Village Panchayat Environmental Cess &amp; Stand Surcharges
+                  </div>
+<div class="text-[11px] text-amber-text/80 font-mono">Unmetered mountain checkpoints · Mandatory cash slip at barrier</div>
+</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-wash text-amber-text font-mono text-[10px] font-bold border border-amber-border">
+                    UNKNOWN
+                  </span>
+</td>
+<td class="py-3.5 px-4 font-mono text-amber-text text-[11px]">Local Gate Slip Only</td>
+<td class="py-3.5 px-5 text-right font-mono text-amber-text font-semibold">Unknown</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Ledger Footer Summary -->
+<div class="p-4 bg-surface-warm border-t border-surface-border flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-amber-warn text-[18px]">account_balance_wallet</span>
+<span class="font-mono text-on-surface">
+              Known Partial Subtotal: <strong class="text-sm font-semibold text-on-surface">₹48,240</strong>
+<span class="text-amber-text font-medium ml-1">(Incomplete · Excludes Days 5–7 unverified sectors)</span>
+</span>
+</div>
+<div class="font-mono text-[11px] text-amber-text px-2.5 py-1 rounded bg-amber-wash border border-amber-border">
+            Total ledger withheld to prevent inaccurate projections
+          </div>
+</div>
+</section>
+<!-- SECTION 6: RECOVERY ACTION BLOCK -->
+<section class="w-full bg-surface-card rounded-xl p-6 sm:p-7 border border-amber-border/90 shadow-xs bg-amber-wash/15">
+<div class="flex flex-col gap-5">
+<div class="flex items-center gap-2 text-amber-text font-mono text-xs uppercase tracking-wider font-semibold">
+<span class="material-symbols-outlined text-[18px] text-amber-warn">fact_check</span>
+<span>Corridor Resolution Required to Finalize Dossier</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+<div class="lg:col-span-7 flex flex-col gap-2">
+<h3 class="font-headline text-2xl text-on-surface font-normal">
+                How would you like to resolve the unverified sectors?
+              </h3>
+<p class="font-body text-xs text-on-surface-variant leading-relaxed">
+                The corridor solver paused at Day 5 due to unconfirmed road conditions on the Sonada–Ghoom single-lane stretch. You can reroute via the established NH-55 bypass to lock in a finalized 8-day plan immediately, modify constraints, or store the partial specimen.
+              </p>
+</div>
+<!-- Recovery Buttons -->
+<div class="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col gap-2.5">
+<!-- Primary Action 1 -->
+<button class="w-full px-4 py-2.5 rounded bg-tomato hover:bg-tomato-hover text-white text-xs font-semibold transition-all flex items-center justify-between shadow-sm" type="button">
+<span>Resolve with NH-55 Bypass (Recalculate Corridor)</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+<!-- Secondary Action 2 -->
+<button class="w-full px-4 py-2.5 rounded bg-surface-card hover:bg-surface-warm text-on-surface border border-surface-border text-xs font-medium transition-all flex items-center justify-between shadow-2xs" type="button">
+<span>Edit brief constraints</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">tune</span>
+</button>
+<!-- Tertiary Action 3 -->
+<button class="w-full px-4 py-2 rounded bg-surface-sage-wash hover:bg-surface-sage-soft text-sage-text border border-sage-border text-xs font-medium transition-all flex items-center justify-between" type="button">
+<span>Save partial plan to Your Journeys (Marked Partial)</span>
+<span class="material-symbols-outlined text-[15px]">bookmark</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- STANDARDIZED FOOTER -->
+<footer class="w-full bg-[#FAF9F5] border-t border-surface-border py-4 mt-auto">
+<div class="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-3 text-xs font-mono text-on-surface-variant">
+<div class="flex items-center gap-2 text-left">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-warn shrink-0"></span>
+<span>Corridor solver halted on unverified field notices · Speculative numbers suppressed</span>
+</div>
+<div class="text-center font-editorial italic text-on-surface-variant/80 text-[13px]">
+        All examples, timestamps, and numbers shown on this page are strictly illustrative.
+      </div>
+<div class="flex items-center gap-3 text-right shrink-0 text-[11px]">
+<span class="font-semibold text-on-surface">v2.14.8-rc</span>
+<span class="text-on-surface-variant/40">•</span>
+<a class="hover:text-on-surface transition-colors" href="#">Field Protocols</a>
+<span class="text-on-surface-variant/40">•</span>
+<a class="hover:text-on-surface transition-colors" href="#">Privacy &amp; Terms</a>
+</div>
+</div>
+</footer>
+</body></html>

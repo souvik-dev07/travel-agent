@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+
+<html class="" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_standard" name="shell-type"/>
+<title>Your Journeys — SWENA</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #f7f5ef;
+        color: #111a17;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+    }
+    .font-mono-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-feature-settings: 'tnum' on, 'zero' on;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {darkMode: "class", theme: {extend: {colors: {canvas: "#f7f5ef", evergreen: {DEFAULT: "#102d25", hover: "#0a1f19", light: "#1c4a3e"}, sage: {DEFAULT: "#9caf88", soft: "#dce3d5", wash: "#eef1ea", border: "#c6cdbf"}, tomato: {DEFAULT: "#e8412c", hover: "#cf3522"}, ink: {DEFAULT: "#111a17", muted: "#52605b", subtle: "#85928d"}, "on-primary-fixed-variant": "#304c43", "on-surface": "#141d1a", "on-secondary": "#ffffff", "surface-container-highest": "#dbe5df", "on-surface-variant": "#414845", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#920700", "secondary-fixed-dim": "#b9cda4", "surface-container-low": "#ecf6f0", "on-primary-container": "#77968b", "on-secondary-fixed-variant": "#3b4c2c", "inverse-on-surface": "#e9f3ee", tertiary: "#310100", "inverse-primary": "#aecdc1", "primary-fixed": "#c9eadd", "on-background": "#141d1a", "on-primary": "#ffffff", "on-error": "#ffffff", "secondary-container": "#d2e6bc", "surface-variant": "#dbe5df", "on-tertiary-container": "#ff513a", "surface-bright": "#f2fcf6", "tertiary-container": "#580200", "on-primary-fixed": "#022019", secondary: "#526442", background: "#f2fcf6", "outline-variant": "#c1c8c4", surface: "#f2fcf6", "surface-tint": "#47645a", "primary-fixed-dim": "#aecdc1", "inverse-surface": "#29322f", "surface-container": "#e6f0eb", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#400100", "tertiary-fixed-dim": "#ffb4a7", "secondary-fixed": "#d5e9bf", error: "#ba1a1a", "on-error-container": "#93000a", "primary-container": "#102d25", "surface-dim": "#d2dcd7", outline: "#727975", "on-secondary-container": "#576846", primary: "#001811", "surface-container-high": "#e0ebe5", "on-secondary-fixed": "#111f05", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#ffdad4"}, fontFamily: {sans: ["Plus Jakarta Sans", "sans-serif"], mono: ["IBM Plex Mono", "monospace"], headline: ["Plus Jakarta Sans"], display: ["Plus Jakarta Sans"], body: ["Plus Jakarta Sans"], label: ["Space Mono"]}, fontSize: {}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}}}}
+  </script>
+</head>
+<body class="bg-canvas text-ink font-sans min-h-screen flex flex-col selection:bg-sage-wash selection:text-evergreen">
+<!-- Single Standardized SWENA Top Navigation -->
+<header class="sticky top-0 z-50 bg-[#f7f5ef]/90 backdrop-blur-md border-b border-[#e5e2d8]"><div class="max-w-[1360px] mx-auto px-6 lg:px-8 h-16 flex items-center justify-between relative">
+<!-- Left: SWENA Logo -->
+<a class="flex items-center gap-2.5 group" href="#">
+<div class="w-8 h-8 rounded-lg bg-evergreen flex items-center justify-center text-white font-mono font-bold text-sm tracking-tight shadow-sm">
+      S
+    </div>
+<div class="flex items-baseline gap-1.5">
+<span class="font-bold text-lg tracking-tight text-evergreen">SWENA</span>
+</div>
+</a>
+<!-- Center: Segmented Navigation Pills -->
+<nav class="hidden md:flex items-center gap-1 bg-[#F2F4F0] p-1 rounded-xl">
+<a class="px-4 py-1.5 rounded-lg text-sm font-medium text-muted-gray hover:text-evergreen hover:bg-white/70 transition-all" href="#">Plan a Trip</a>
+<a class="px-4 py-1.5 rounded-lg text-sm font-medium text-muted-gray hover:text-evergreen hover:bg-white/70 transition-all" href="#">Route Optimizer</a>
+<a class="px-4 py-1.5 rounded-lg text-sm font-semibold text-evergreen bg-white shadow-2xs transition-all flex items-center gap-1.5" href="#">
+<span class="w-1.5 h-1.5 rounded-full bg-[#237644]"></span>
+<span>Media Analyzer</span>
+</a>
+</nav>
+<!-- Right: Search (⌘K) & Travel Desk User Pill with Popover -->
+<div class="flex items-center gap-3">
+<button class="hidden sm:flex items-center gap-2 px-3 py-1.5 text-xs text-muted-gray bg-white border border-gray-200 hover:border-gray-300 rounded-lg shadow-2xs transition-colors cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[16px] text-gray-500">search</span>
+<span>Search</span>
+<kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-gray-100 rounded text-gray-500 font-semibold border border-gray-200">⌘K</kbd>
+</button>
+<div class="relative pl-2 border-l border-gray-200">
+<button aria-controls="profile-popover" aria-expanded="true" aria-haspopup="true" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-sage-wash hover:bg-sage-soft transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-evergreen/20" id="profile-menu-button" onclick="toggleProfilePopover(event)" type="button">
+<div class="w-6 h-6 rounded-full bg-evergreen text-white flex items-center justify-center font-mono text-[10px] font-bold">
+          TD
+        </div>
+<div class="flex flex-col text-left">
+<span class="text-xs font-semibold text-evergreen leading-none">Travel Desk</span>
+<span class="text-[10px] font-mono text-muted-gray leading-tight">#TD-704</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-muted-gray ml-0.5 transition-transform" id="profile-chevron">expand_less</span>
+</button>
+<!-- Popover Menu (visible by default matching design snapshot) -->
+<div aria-label="Travel Desk Account Menu" aria-modal="false" class="absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl border border-[#D4D8D1] shadow-2xl z-50 p-3 flex flex-col gap-2.5" id="profile-popover" role="dialog">
+<!-- Popover Header -->
+<div class="flex items-center justify-between p-2.5 bg-sage-wash/60 rounded-xl border border-gray-100">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-9 h-9 rounded-full bg-evergreen text-white flex items-center justify-center font-mono text-xs font-bold shrink-0">TD</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-bold text-evergreen truncate">Travel Desk</span>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#EDF6EF] text-[#237644] font-mono text-[10px] font-semibold shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-[#237644]"></span>Active
+                </span>
+</div>
+<span class="text-[11px] font-mono text-muted-gray">#TD-704 · Ops Console</span>
+</div>
+</div>
+<button aria-label="Close menu" class="p-1 rounded-lg text-muted-gray hover:text-evergreen hover:bg-white/80 transition-colors ml-1 cursor-pointer" id="profile-popover-close" onclick="closeProfilePopover(event)" type="button">
+<span class="material-symbols-outlined text-[18px] leading-none">close</span>
+</button>
+</div>
+<!-- Your Journeys Card -->
+<div class="p-3 rounded-xl bg-canvas-ivory border border-gray-200/80 hover:border-evergreen/60 transition-colors cursor-pointer">
+<div class="flex items-center justify-between mb-1.5">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-evergreen">bookmarks</span>
+<span class="text-xs font-bold text-evergreen">Your Journeys</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-white text-evergreen font-mono text-[10px] font-semibold border border-gray-200">3 Saved</span>
+</div>
+<p class="text-[11px] text-muted-gray leading-relaxed">Access saved trip briefs, routes &amp; candidate dossiers</p>
+</div>
+<!-- Links -->
+<div class="flex flex-col gap-0.5 pt-1 border-t border-gray-100 text-xs font-medium">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-evergreen hover:bg-gray-100 transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px] text-muted-gray">tune</span>
+<span>Desk &amp; API Settings</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-evergreen hover:bg-gray-100 transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px] text-muted-gray">shield</span>
+<span>Methodology &amp; Privacy</span>
+</a>
+</div>
+<!-- Sign Out -->
+<div class="pt-1 border-t border-gray-100">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-tomato hover:bg-tomato/10 transition-colors text-xs font-semibold" href="#">
+<span class="material-symbols-outlined text-[16px]">logout</span>
+<span>Sign Out</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div></header>
+<!-- Main Content Container -->
+<main class="w-full flex-1 max-w-7xl mx-auto px-6 py-8 flex flex-col gap-6"><div class="flex flex-col w-full">
+<!-- Sub-header / Tool Context Protocol Ribbon -->
+<div class="w-full bg-surface-sage-wash/80 backdrop-blur-md rounded-xl p-4 mb-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="px-2.5 py-1 rounded bg-primary-container text-surface-container-lowest font-telemetry-sm text-telemetry-sm">
+        TOOL 03 · DIRECT INSTRUMENT
+      </div>
+<div class="h-4 w-px bg-surface-sage-container"></div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">landscape</span>
+<span class="font-label-md text-label-md text-primary">Media Location Identifier</span>
+<span class="font-body-sm text-body-sm text-outline">(Photographic Terrain Analysis)</span>
+</div>
+</div>
+<div class="flex items-center gap-3 self-end md:self-auto">
+<span class="inline-flex items-center gap-1.5 font-telemetry-sm text-telemetry-sm text-status-success">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+        ALOS-30 DEM Mesh Active
+      </span>
+<span class="font-telemetry-sm text-telemetry-sm text-outline">SRTM-GL1 Synced</span>
+</div>
+</div>
+<!-- Editorial Section Title Header -->
+<div class="mb-8">
+<div class="flex items-center gap-2 mb-1.5 text-secondary">
+<span class="material-symbols-outlined text-[18px]">travel_explore</span>
+<span class="font-label-sm text-label-sm">Optical Cartographic Solver</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Identify a place from an image</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-3xl mt-2 leading-relaxed">
+      Upload a landscape photograph, mountain horizon, or architectural snapshot. SWENA matches ridge profiles, temple geometry, and sun shadows against terrain elevation models.
+    </p>
+</div>
+<!-- Interactive State Demonstration Bar -->
+<div class="bg-surface-container-lowest p-2 rounded-xl shadow-sm mb-8 flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-2 px-2">
+<span class="material-symbols-outlined text-outline text-[18px]">layers</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Preview Design States:</span>
+</div>
+<div class="flex flex-wrap items-center gap-1.5">
+<button class="px-3 py-1.5 rounded-lg text-label-sm font-label-sm bg-primary text-surface-container-lowest transition-all" id="btn-state-ready" onclick="switchMediaState('ready')">
+        Media Selected (Ready)
+      </button>
+<button class="px-3 py-1.5 rounded-lg text-label-sm font-label-sm bg-surface-sage-wash text-on-surface-variant hover:text-primary transition-all" id="btn-state-dropzone" onclick="switchMediaState('dropzone')">
+        Initial / Dropzone State
+      </button>
+<button class="px-3 py-1.5 rounded-lg text-label-sm font-label-sm bg-surface-sage-wash text-on-surface-variant hover:text-primary transition-all" id="btn-state-progress" onclick="switchMediaState('progress')">
+        Upload &amp; Processing
+      </button>
+<button class="px-3 py-1.5 rounded-lg text-label-sm font-label-sm bg-surface-sage-wash text-on-surface-variant hover:text-primary transition-all" id="btn-state-unsupported" onclick="switchMediaState('unsupported')">
+        Unsupported File Error
+      </button>
+<button class="px-3 py-1.5 rounded-lg text-label-sm font-label-sm bg-surface-sage-wash text-on-surface-variant hover:text-primary transition-all" id="btn-state-failed" onclick="switchMediaState('failed')">
+        Upload Failed / Retry
+      </button>
+</div>
+</div>
+<!-- Main Workstation Layout (12-Column Responsive Bento) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
+<!-- Left Column: Primary Media Workbench (7 Cols) -->
+<div class="lg:col-span-7 flex flex-col gap-6">
+<!-- View State 1: Media Selected (Default Ready) -->
+<div class="flex flex-col gap-6" id="view-state-ready">
+<div class="relative bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm group">
+<!-- Main Landscape Preview -->
+<div class="relative w-full aspect-[16/10] overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.01]" data-alt="Photographic morning landscape of the Himalayan mountain ridge near Darjeeling showing rugged snowcapped peaks, pine forest silhouettes in the foreground mist, atmospheric haze with early directional sunlight, natural green and cool white tones captured on professional full-frame lens." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1FntGLaz5OhNyyIjew4dipilKSgLA8ujPeOeSOto53_bgy90gx-J4kfkeWQnJRnogCQMi7k49p3Ie0BmCARIZBiTAOc-eXNSzem5xSka5CBZ0IX469ctyzKOKZt5OBNm1QuwM-rLPD7oR8JcyZ5FaL-oahXdBumQG0_aQ_aPtkmq_yIXuNDKfyIw6QX-yCBQTY0MNjYMkQ2-2dscYa2-9XtOhLckec9x78YHC4Rg"/>
+<!-- Mountain Contour Detection Overlay Graphic -->
+<div class="absolute inset-0 pointer-events-none p-4 flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container/85 text-surface-container-lowest font-telemetry-sm text-telemetry-sm backdrop-blur-md">
+<span class="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse"></span>
+                  Ridge Horizon Extracted (4,280 Pts)
+                </span>
+<span class="font-telemetry-sm text-telemetry-sm px-2.5 py-1 rounded-full bg-surface-container-lowest/85 text-primary backdrop-blur-md">
+                  Azimuth Range: 350°–035° N
+                </span>
+</div>
+<!-- SVG Synthetic Ridge Vector Overlay -->
+<svg class="w-full h-24 text-secondary/60 opacity-80" fill="none" preserveaspectratio="none" viewbox="0 0 400 100">
+<path d="M0,75 L45,62 L90,48 L140,58 L190,28 L230,42 L280,20 L330,50 L370,38 L400,60" stroke="currentColor" stroke-dasharray="3 3" stroke-width="1.75"></path>
+<circle cx="190" cy="28" fill="#E8412C" r="4"></circle>
+<circle cx="280" cy="20" fill="#E8412C" r="4"></circle>
+<text class="font-telemetry-sm text-[9px]" fill="currentColor" x="195" y="24">Peak α (Est. 6,812m)</text>
+</svg>
+</div>
+<!-- Apple-inspired Glass Floating Action Bar -->
+<div class="absolute bottom-4 left-4 right-4 flex items-center justify-center">
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-canvas-ivory/85 backdrop-blur-md shadow-md text-primary">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-surface-container-lowest text-primary font-label-sm text-label-sm transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">cached</span>
+<span>Replace image</span>
+</button>
+<div class="h-3.5 w-px bg-surface-sage-container"></div>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-surface-container-lowest text-primary font-label-sm text-label-sm transition-colors" onclick="openExifModal()" type="button">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span>Inspect EXIF metadata</span>
+</button>
+<div class="h-3.5 w-px bg-surface-sage-container"></div>
+<button class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full hover:bg-surface-sage-wash text-tertiary-container font-label-sm text-label-sm transition-colors" onclick="switchMediaState('dropzone')" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+<span>Remove</span>
+</button>
+</div>
+</div>
+</div>
+<!-- File Technical Metadata Badge -->
+<div class="px-5 py-3.5 bg-surface-container-lowest flex flex-wrap items-center justify-between gap-3 text-outline">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">image</span>
+<span class="font-telemetry-md text-telemetry-md text-primary font-semibold">Kanchenjunga_Morning_Ridge.jpg</span>
+<span class="font-telemetry-sm text-telemetry-sm text-outline">· 4.8 MB</span>
+</div>
+<div class="flex items-center gap-3 font-telemetry-sm text-telemetry-sm">
+<span>3840 × 2160 px</span>
+<span>•</span>
+<span>JPEG (sRGB 8-bit)</span>
+<span class="px-2 py-0.5 rounded bg-surface-sage-wash text-secondary">EXIF Valid</span>
+</div>
+</div>
+</div>
+<!-- EXIF Inspector Slide-down Box -->
+<div class="bg-surface-container-low rounded-xl p-5 shadow-sm flex flex-col gap-4" id="exif-panel">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">photo_camera</span>
+<h3 class="font-title-md text-title-md text-primary">Camera &amp; Lens Optical Telemetry</h3>
+</div>
+<span class="font-telemetry-sm text-telemetry-sm px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">Extracted from header</span>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+<div class="bg-surface-container-lowest p-3 rounded-lg">
+<p class="font-telemetry-sm text-telemetry-sm text-outline">Focal Length</p>
+<p class="font-title-md text-title-md text-primary mt-0.5">35.0 mm</p>
+<p class="font-telemetry-sm text-telemetry-sm text-outline">Full-frame equivalent</p>
+</div>
+<div class="bg-surface-container-lowest p-3 rounded-lg">
+<p class="font-telemetry-sm text-telemetry-sm text-outline">Sensitivity</p>
+<p class="font-title-md text-title-md text-primary mt-0.5">ISO 100</p>
+<p class="font-telemetry-sm text-telemetry-sm text-outline">Native low-gain</p>
+</div>
+<div class="bg-surface-container-lowest p-3 rounded-lg">
+<p class="font-telemetry-sm text-telemetry-sm text-outline">Aperture / Shutter</p>
+<p class="font-title-md text-title-md text-primary mt-0.5">ƒ/8.0 · 1/320s</p>
+<p class="font-telemetry-sm text-telemetry-sm text-outline">Sharp depth plane</p>
+</div>
+<div class="bg-surface-container-lowest p-3 rounded-lg">
+<p class="font-telemetry-sm text-telemetry-sm text-outline">GPS Coordinate Tag</p>
+<p class="font-title-md text-title-md text-tertiary-container mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">location_off</span>
+<span>Not detected</span>
+</p>
+<p class="font-telemetry-sm text-telemetry-sm text-outline">Requires optical solver</p>
+</div>
+</div>
+</div>
+</div>
+<!-- View State 2: Initial Dropzone State -->
+<div class="hidden flex flex-col gap-6" id="view-state-dropzone">
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-sm flex flex-col items-center justify-center text-center">
+<div class="w-16 h-16 rounded-full bg-surface-sage-wash flex items-center justify-center text-primary mb-4">
+<span class="material-symbols-outlined text-[32px]">add_photo_alternate</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-primary mb-1">Drag and drop field imagery here</h2>
+<p class="font-body-md text-body-md text-outline max-w-md mb-6">
+            Upload clear horizon profiles, ridgelines, alpine cols, or landmark vernacular architecture.
+          </p>
+<div class="flex items-center gap-3">
+<button class="px-5 py-2.5 rounded-lg bg-primary text-surface-container-lowest font-label-md text-label-md flex items-center gap-2 shadow-sm hover:bg-dark-surface transition-colors" onclick="switchMediaState('ready')" type="button">
+<span class="material-symbols-outlined text-[18px]">folder_open</span>
+<span>Browse files</span>
+</button>
+<span class="font-body-sm text-body-sm text-outline">or paste image buffer</span>
+</div>
+<div class="mt-8 pt-6 w-full flex flex-col sm:flex-row items-center justify-between gap-3 text-left bg-surface-container-low p-4 rounded-xl">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-secondary text-[20px]">check_circle</span>
+<div>
+<p class="font-label-sm text-label-sm text-primary">Supported raster formats</p>
+<p class="font-telemetry-sm text-telemetry-sm text-outline">JPEG, PNG, WebP up to 25 MB</p>
+</div>
+</div>
+<div class="text-right">
+<span class="inline-block px-2.5 py-1 rounded bg-surface-sage-wash text-primary font-telemetry-sm text-telemetry-sm">HEIC auto-converted</span>
+</div>
+</div>
+</div>
+</div>
+<!-- View State 3: Upload & Processing Progress -->
+<div class="hidden flex flex-col gap-6" id="view-state-progress">
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-sm flex flex-col gap-6">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-sage-wash flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px] animate-spin">progress_activity</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-primary">Uploading &amp; Calibrating Raster</h3>
+<p class="font-telemetry-sm text-telemetry-sm text-outline">Kanchenjunga_Morning_Ridge.jpg (4.8 MB)</p>
+</div>
+</div>
+<span class="font-telemetry-md text-telemetry-md text-primary font-semibold">68%</span>
+</div>
+<!-- Progress Visual -->
+<div class="w-full bg-surface-container rounded-full h-2.5 overflow-hidden">
+<div class="bg-secondary h-2.5 rounded-full transition-all duration-300" style="width: 68%"></div>
+</div>
+<div class="grid grid-cols-3 gap-3 pt-2 text-center">
+<div class="bg-surface-container-low p-3 rounded-lg">
+<p class="font-telemetry-sm text-telemetry-sm text-outline">Transfer Rate</p>
+<p class="font-telemetry-md text-telemetry-md text-primary font-semibold mt-1">6.2 MB/s</p>
+</div>
+<div class="bg-surface-container-low p-3 rounded-lg">
+<p class="font-telemetry-sm text-telemetry-sm text-outline">Integrity Check</p>
+<p class="font-telemetry-md text-telemetry-md text-status-success font-semibold mt-1">SHA-256 Valid</p>
+</div>
+<div class="bg-surface-container-low p-3 rounded-lg">
+<p class="font-telemetry-sm text-telemetry-sm text-outline">Time Remaining</p>
+<p class="font-telemetry-md text-telemetry-md text-primary font-semibold mt-1 font-mono-num">~0.3s</p>
+</div>
+</div>
+</div>
+</div>
+<!-- View State 4: Unsupported File Error -->
+<div class="hidden flex flex-col gap-6" id="view-state-unsupported">
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-sm flex flex-col gap-4">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-error-container text-error flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">error</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<h3 class="font-title-md text-title-md text-primary">Unsupported format: HEVC_Video_Clip.mov</h3>
+<span class="px-2 py-0.5 rounded bg-error-container text-error font-telemetry-sm text-telemetry-sm">MIME Rejected</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2 leading-relaxed">
+                Video files and motion formats cannot be processed directly by the static terrain modeler. Please export and upload a single sharp still frame in JPEG, PNG, or WebP.
+              </p>
+</div>
+</div>
+<div class="bg-surface-sage-wash/60 p-4 rounded-lg flex items-center justify-between gap-4 mt-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-[18px]">info</span>
+<span class="font-body-sm text-body-sm text-outline">Supported: Still photographic rasters up to 25 MB</span>
+</div>
+<button class="px-4 py-2 rounded-lg bg-primary text-surface-container-lowest font-label-sm text-label-sm hover:bg-dark-surface transition-colors" onclick="switchMediaState('ready')" type="button">
+              Choose another file
+            </button>
+</div>
+</div>
+</div>
+<!-- View State 5: Upload Failure / Retry -->
+<div class="hidden flex flex-col gap-6" id="view-state-failed">
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-sm flex flex-col gap-5">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container text-tertiary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">cloud_off</span>
+</div>
+<div class="flex-1">
+<h3 class="font-title-md text-title-md text-primary">Upload failed: Connection timed out at 78%</h3>
+<p class="font-body-md text-body-md text-outline mt-1">
+                The secure transfer stream was interrupted before parity checksum verification could finalize.
+              </p>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-3 pt-2">
+<button class="px-4 py-2 rounded-lg bg-primary text-surface-container-lowest font-label-sm text-label-sm flex items-center gap-2 hover:bg-dark-surface transition-colors" onclick="switchMediaState('progress')" type="button">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+<span>Retry upload</span>
+</button>
+<button class="px-4 py-2 rounded-lg bg-surface-sage-wash text-primary font-label-sm text-label-sm hover:bg-surface-sage-soft transition-colors" onclick="switchMediaState('dropzone')" type="button">
+              Choose smaller file
+            </button>
+</div>
+</div>
+</div>
+<!-- Explicit Policy & Media Constraint Notice -->
+<div class="p-4 rounded-xl bg-surface-sage-wash/70 text-on-surface-variant flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">policy</span>
+<div class="flex-1 font-body-sm text-body-sm space-y-1">
+<p class="font-semibold text-primary">Strict Media Constraints</p>
+<p class="text-outline">
+            HEIC rasters are automatically converted in browser memory. Video frames, raw camera files (.CR3, .NEF, .ARW), and web URL scraping are not currently supported to preserve cryptographic proof of provenance.
+          </p>
+</div>
+</div>
+<!-- Optional Clue Context Input -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<label class="font-title-md text-title-md text-primary flex items-center gap-2" for="user-clue">
+<span>Any additional clues or context</span>
+<span class="font-body-sm text-body-sm text-outline font-normal">(optional)</span>
+</label>
+<span class="font-telemetry-sm text-telemetry-sm text-outline">Max 300 chars</span>
+</div>
+<textarea class="w-full rounded-lg bg-surface-container-low text-primary p-3.5 font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-secondary/50 placeholder:text-outline transition-all" id="user-clue" placeholder="e.g., Taken looking north from a tea garden near Kurseong or Darjeeling in November morning light." rows="3">Taken looking north from a tea garden near Kurseong or Darjeeling in November morning light.</textarea>
+<p class="font-body-sm text-body-sm text-outline flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-secondary">lightbulb</span>
+          Mentioning the approximate state, altitude band, or season narrows candidate terrain quadrangles from 140 to 6.
+        </p>
+</div>
+<!-- Primary Action CTA & Trip Decoupling Assurance -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col gap-4">
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+<div class="flex items-center gap-2">
+<button class="w-full sm:w-auto px-6 py-3 rounded-lg bg-tertiary-container hover:bg-tertiary text-surface-container-lowest font-label-md text-label-md font-semibold flex items-center justify-center gap-2.5 shadow-md transition-all active:scale-[0.99]" onclick="triggerIdentification()" type="button">
+<span class="material-symbols-outlined text-[20px]">travel_explore</span>
+<span>Identify place</span>
+</button>
+<button class="px-4 py-3 rounded-lg bg-surface-sage-wash text-primary font-label-sm text-label-sm hover:bg-surface-sage-soft transition-colors" onclick="switchMediaState('dropzone')" type="button">
+              Reset
+            </button>
+</div>
+<button class="text-secondary hover:text-primary font-label-sm text-label-sm flex items-center justify-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">bookmark_add</span>
+<span>Save image to drafts</span>
+</button>
+</div>
+<!-- Strict Honest Flow Notice -->
+<div class="pt-3 flex items-center gap-2 text-outline font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-secondary text-[16px] shrink-0">verified_user</span>
+<span>
+<strong class="text-primary font-medium">Independent analysis:</strong> Identifying a place does not automatically create or schedule a trip in your workspace.
+          </span>
+</div>
+</div>
+</div>
+<!-- Right Column: Analytical Engine Pipeline & Diagnostics (5 Cols) -->
+<div class="lg:col-span-5 flex flex-col gap-6">
+<!-- Analysis Pipeline Status Card -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col gap-5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">account_tree</span>
+<h3 class="font-title-md text-title-md text-primary">Photographic Solver Pipeline</h3>
+</div>
+<span class="font-telemetry-sm text-telemetry-sm px-2.5 py-1 rounded bg-surface-container text-on-surface-variant font-mono-num">
+            PIPELINE-V4
+          </span>
+</div>
+<!-- Pipeline Stages -->
+<div class="space-y-4">
+<!-- Step 1 -->
+<div class="flex items-start gap-3.5 p-3.5 rounded-lg bg-surface-container-low">
+<div class="w-7 h-7 rounded-full bg-status-success text-surface-container-lowest flex items-center justify-center shrink-0 text-[14px]">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<p class="font-label-md text-label-md text-primary">File Upload &amp; Integrity Check</p>
+<span class="font-telemetry-sm text-telemetry-sm text-status-success font-semibold">100% Complete</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline mt-0.5">
+                Transferred in 0.8s · Checksum verified · Color space sRGB
+              </p>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="flex items-start gap-3.5 p-3.5 rounded-lg bg-surface-container-low">
+<div class="w-7 h-7 rounded-full bg-primary-container text-surface-container-lowest flex items-center justify-center shrink-0 font-telemetry-sm text-telemetry-sm font-semibold">
+              2
+            </div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<p class="font-label-md text-label-md text-primary">Horizon &amp; Ridge Vector Extraction</p>
+<span class="font-telemetry-sm text-telemetry-sm text-secondary font-semibold">Ready to run</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline mt-0.5">
+                Canny edge detector with 35mm optical perspective correction
+              </p>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="flex items-start gap-3.5 p-3.5 rounded-lg bg-surface-container-low">
+<div class="w-7 h-7 rounded-full bg-surface-sage-container text-outline flex items-center justify-center shrink-0 font-telemetry-sm text-telemetry-sm">
+              3
+            </div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<p class="font-label-md text-label-md text-on-surface-variant">Digital Elevation Model (DEM) Match</p>
+<span class="font-telemetry-sm text-telemetry-sm text-outline">Pending execution</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline mt-0.5">
+                Synthetic render alignment against ALOS World 3D (30m mesh)
+              </p>
+</div>
+</div>
+</div>
+<!-- Explanatory note clarifying distinction between upload and analysis -->
+<div class="p-3 bg-surface-sage-wash/60 rounded-lg text-outline font-body-sm text-body-sm leading-relaxed">
+          Upload stores the image locally; analysis executes terrain and shadow triangulation upon clicking <strong class="text-primary font-medium">Identify place</strong>.
+        </div>
+</div>
+<!-- Candidate Elevation Quadrangle Preview (Inline Data Visualization) -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">grid_4x4</span>
+<h3 class="font-title-md text-title-md text-primary">Narrowed Terrain Quadrangles</h3>
+</div>
+<span class="font-telemetry-sm text-telemetry-sm text-outline">Eastern Himalaya</span>
+</div>
+<!-- Mini Visual Grid of Candidate Elevation Profiles -->
+<div class="grid grid-cols-2 gap-3">
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-primary font-semibold">Quad 27N088E</p>
+<p class="font-telemetry-sm text-telemetry-sm text-outline">Darjeeling / Singalila</p>
+</div>
+<div class="mt-3 flex items-end justify-between">
+<span class="font-telemetry-sm text-telemetry-sm text-status-success font-semibold">94.2% match</span>
+<span class="font-telemetry-sm text-telemetry-sm text-outline font-mono-num">6,812m peak</span>
+</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-primary font-semibold">Quad 27N089E</p>
+<p class="font-telemetry-sm text-telemetry-sm text-outline">West Sikkim / Yuksom</p>
+</div>
+<div class="mt-3 flex items-end justify-between">
+<span class="font-telemetry-sm text-telemetry-sm text-outline font-semibold">61.0% match</span>
+<span class="font-telemetry-sm text-telemetry-sm text-outline font-mono-num">5,980m peak</span>
+</div>
+</div>
+</div>
+<!-- Solar Elevation Ephemeris Gauge -->
+<div class="pt-2">
+<div class="flex items-center justify-between text-outline font-body-sm text-body-sm mb-1.5">
+<span>Estimated Morning Sun Azimuth:</span>
+<span class="font-telemetry-sm text-telemetry-sm text-primary font-semibold font-mono-num">112° ESE · Alt 28°</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-secondary h-1.5 rounded-full" style="width: 48%"></div>
+</div>
+</div>
+</div>
+<!-- Quick Tips Card -->
+<div class="bg-surface-sage-wash rounded-xl p-5 shadow-sm flex flex-col gap-2.5">
+<div class="flex items-center gap-2 text-primary font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-[18px] text-secondary">tips_and_updates</span>
+<span>For Highest Triangulation Accuracy</span>
+</div>
+<ul class="font-body-sm text-body-sm text-on-surface-variant space-y-1.5 list-disc list-inside">
+<li>Ensure the mountain crest or horizon is visible without heavy cloud clipping.</li>
+<li>Unaltered full-resolution camera originals preserve lens distortion parameters.</li>
+<li>Standard photographs give sharper matches than zoomed digital crops.</li>
+</ul>
+</div>
+</div>
+</div>
+<!-- Bottom Methodology & Disclosures (Standard SWENA Triad) -->
+<div class="w-full pt-4 mb-8">
+<div class="mb-4">
+<h2 class="font-headline-sm text-headline-sm text-primary">Physical Modeling Methodology</h2>
+<p class="font-body-sm text-body-sm text-outline">Deterministic spatial mechanics versus generative speculation</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-sage-wash text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">elevation</span>
+</div>
+<h3 class="font-title-md text-title-md text-primary">Terrain Profile Matching</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+          Compares visible ridge silhouettes against 30-meter Shuttle Radar Topography Mission (SRTM) and ALOS global elevation rasters, testing multiple vantage coordinates.
+        </p>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-sage-wash text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">sunny</span>
+</div>
+<h3 class="font-title-md text-title-md text-primary">Solar Shadow Ephemeris</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+          Estimates camera compass heading from shadow throw angles and known seasonal solar elevations if the approximate date or month is recorded in EXIF metadata.
+        </p>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-sage-wash text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">shield</span>
+</div>
+<h3 class="font-title-md text-title-md text-primary">No Social Guessing</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+          Does not scrape social media geotags or influencer hashtags. Identifications rest exclusively on optical geometry, verifiable topography, and solar geometry.
+        </p>
+</div>
+</div>
+</div>
+<!-- Standalone Desk Identification Sub-Footer -->
+<div class="w-full bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3 text-outline font-body-sm text-body-sm">
+<div class="flex items-center gap-2.5">
+<span class="w-2 h-2 rounded-full bg-status-success"></span>
+<span class="text-primary font-medium">SWENA TRAVEL INTELLIGENCE DESK</span>
+<span>·</span>
+<span>Standalone Media Location Analyzer</span>
+</div>
+<div class="flex items-center gap-4 font-telemetry-sm text-telemetry-sm">
+<span>v2.14.8-rc</span>
+<span>•</span>
+<span>Models Nominal</span>
+</div>
+</div>
+</div>
+<script>
+  function switchMediaState(state) {
+    const states = ['ready', 'dropzone', 'progress', 'unsupported', 'failed'];
+    states.forEach(s => {
+      const view = document.getElementById('view-state-' + s);
+      const btn = document.getElementById('btn-state-' + s);
+      if (view) {
+        if (s === state) {
+          view.classList.remove('hidden');
+        } else {
+          view.classList.add('hidden');
+        }
+      }
+      if (btn) {
+        if (s === state) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-label-sm font-label-sm bg-primary text-surface-container-lowest transition-all';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-label-sm font-label-sm bg-surface-sage-wash text-on-surface-variant hover:text-primary transition-all';
+        }
+      }
+    });
+  }
+
+  function openExifModal() {
+    const panel = document.getElementById('exif-panel');
+    if (panel) {
+      panel.classList.toggle('hidden');
+    }
+  }
+
+  function triggerIdentification() {
+    switchMediaState('progress');
+    setTimeout(() => {
+      switchMediaState('ready');
+    }, 1800);
+  }
+</script></main>
+<!-- Clean Standardized SWENA Footer -->
+<footer class="w-full bg-[#f0ede4] border-t border-[#e2ded5] mt-auto">
+<div class="max-w-7xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-muted">
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-[#237644]"></span>
+<span class="text-xs font-medium text-ink">All systems operational</span>
+</div>
+<span class="text-ink-subtle">•</span>
+<span>Local drafts saved automatically</span>
+</div>
+<div class="flex items-center gap-4 text-xs font-mono">
+<span class="text-ink-subtle">v2.14.8</span>
+<a class="hover:text-ink font-sans transition-colors" href="#">Field Protocols</a>
+<a class="hover:text-ink font-sans transition-colors" href="#">Privacy &amp; Terms</a>
+</div>
+</div>
+</footer>
+<!-- State Switcher Handler Script -->
+<script>
+    function showState(stateName) {
+      const states = ['populated', 'empty', 'loading', 'failed'];
+      states.forEach(s => {
+        const el = document.getElementById('state-' + s);
+        const btn = document.getElementById('btn-state-' + s);
+        if (el) {
+          if (s === stateName) {
+            el.classList.remove('hidden');
+            if (btn) btn.className = 'px-3 py-1 rounded-md text-xs font-semibold bg-evergreen text-white transition-all';
+          } else {
+            el.classList.add('hidden');
+            if (btn) btn.className = 'px-3 py-1 rounded-md text-xs font-medium text-ink-muted hover:text-ink transition-all';
+          }
+        }
+      });
+    }
+  </script>
+<!-- Travel Desk Popover Controller -->
+<script>
+  function isPopoverVisible() {
+    const popover = document.getElementById('profile-popover');
+    if (!popover) return false;
+    return popover.style.display !== 'none' && !popover.classList.contains('hidden');
+  }
+
+  function setProfilePopoverState(show) {
+    const btn = document.getElementById('profile-menu-button');
+    const popover = document.getElementById('profile-popover');
+    const chevron = document.getElementById('profile-chevron');
+    if (!popover) return;
+
+    if (show) {
+      popover.style.display = 'flex';
+      popover.classList.remove('hidden');
+      popover.classList.add('flex');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      if (chevron) chevron.textContent = 'expand_less';
+    } else {
+      popover.style.display = 'none';
+      popover.classList.remove('flex');
+      popover.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (chevron) chevron.textContent = 'expand_more';
+    }
+  }
+
+  function toggleProfilePopover(event) {
+    if (event) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+    const current = isPopoverVisible();
+    setProfilePopoverState(!current);
+  }
+
+  function closeProfilePopover(event) {
+    if (event) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+    setProfilePopoverState(false);
+  }
+
+  // Global listeners for outside click and escape key
+  document.addEventListener('click', function(e) {
+    const popover = document.getElementById('profile-popover');
+    const btn = document.getElementById('profile-menu-button');
+    if (!popover || !isPopoverVisible()) return;
+    if (!popover.contains(e.target) && !(btn && btn.contains(e.target))) {
+      setProfilePopoverState(false);
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      if (isPopoverVisible()) {
+        setProfilePopoverState(false);
+      }
+    }
+  });
+</script></body></html>

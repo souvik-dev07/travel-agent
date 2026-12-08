@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+
+<html class="" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_standard" name="shell-type"/>
+<title>Trip Brief · SWENA</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&amp;family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {darkMode: "class", theme: {extend: {colors: {"canvas-ivory": "#F7F5EF", "surface-white": "#FFFFFF", "surface-sage-wash": "#EEF1EA", "surface-sage-soft": "#DCE3D5", "surface-sage-container": "#C6CDBF", "evergreen-dark": "#102D25", "evergreen-deep": "#081612", "sage-accent": "#9CAF88", "sage-muted": "#788579", "tomato-action": "#E8412C", "tomato-hover": "#D33522", "border-subtle": "#D4D8D1", "border-card": "#E2E5DF", "amber-notice": "#8F6413", "amber-wash": "#FEF8EC", "amber-border": "#EED8A8", "on-primary-fixed-variant": "#304c43", "on-surface": "#141d1a", "on-secondary": "#ffffff", "surface-container-highest": "#dbe5df", "on-surface-variant": "#414845", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#920700", "secondary-fixed-dim": "#b9cda4", "surface-container-low": "#ecf6f0", "on-primary-container": "#77968b", "on-secondary-fixed-variant": "#3b4c2c", "inverse-on-surface": "#e9f3ee", tertiary: "#310100", "inverse-primary": "#aecdc1", "primary-fixed": "#c9eadd", "on-background": "#141d1a", "on-primary": "#ffffff", "on-error": "#ffffff", "secondary-container": "#d2e6bc", "surface-variant": "#dbe5df", "on-tertiary-container": "#ff513a", "surface-bright": "#f2fcf6", "tertiary-container": "#580200", "on-primary-fixed": "#022019", secondary: "#526442", background: "#f2fcf6", "outline-variant": "#c1c8c4", surface: "#f2fcf6", "surface-tint": "#47645a", "primary-fixed-dim": "#aecdc1", "inverse-surface": "#29322f", "surface-container": "#e6f0eb", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#400100", "tertiary-fixed-dim": "#ffb4a7", "secondary-fixed": "#d5e9bf", error: "#ba1a1a", "on-error-container": "#93000a", "primary-container": "#102d25", "surface-dim": "#d2dcd7", outline: "#727975", "on-secondary-container": "#576846", primary: "#001811", "surface-container-high": "#e0ebe5", "on-secondary-fixed": "#111f05", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#ffdad4"}, fontFamily: {headline: ["Plus Jakarta Sans"], body: ["Plus Jakarta Sans"], mono: ["IBM Plex Mono", "monospace"], display: ["Plus Jakarta Sans"], label: ["Space Mono"]}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, fontSize: {}}}}
+  </script>
+<style>
+    body {
+      background-color: #F7F5EF;
+      color: #102D25;
+      font-family: 'Instrument Sans', sans-serif;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      opacity: 0.6;
+      cursor: pointer;
+    }
+    .custom-switch:checked {
+      background-color: #102D25;
+    }
+    .custom-switch:checked ~ .switch-dot {
+      transform: translateX(100%);
+      background-color: #FFFFFF;
+    }
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-canvas-ivory text-evergreen-dark selection:bg-surface-sage-soft selection:text-evergreen-dark">
+<!-- 1. Top Navigation -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-[#F7F5EF]/90 backdrop-blur-md border-b border-border-subtle/70"><div class="max-w-[1360px] mx-auto px-6 lg:px-8 h-16 flex items-center justify-between">
+<!-- Left: SWENA Logo -->
+<a class="flex items-center gap-3 group" href="#">
+<div class="w-8 h-8 rounded-lg bg-evergreen-dark flex items-center justify-center text-white font-mono font-bold text-sm tracking-tight shadow-sm">
+  S
+</div>
+<span class="font-bold text-lg tracking-tight text-evergreen-dark font-headline">SWENA</span>
+</a>
+<!-- Center: Segmented Navigation Pill (IMAGE_5) -->
+<nav class="hidden md:flex items-center gap-1 bg-[#EEF1EA] p-1 rounded-xl border border-gray-200/50">
+<a class="px-4 py-1.5 rounded-lg text-sm font-medium text-evergreen-dark bg-white shadow-xs transition-all flex items-center gap-2" href="#">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+<span>Plan a Trip</span>
+</a>
+<a class="px-4 py-1.5 rounded-lg text-sm font-medium text-sage-muted hover:text-evergreen-dark hover:bg-white/70 transition-all" href="#">Route Optimizer</a>
+<a class="px-4 py-1.5 rounded-lg text-sm font-medium text-sage-muted hover:text-evergreen-dark hover:bg-white/70 transition-all" href="#">Media Analyzer</a>
+</nav>
+<!-- Right: Search (⌘K) & Travel Desk User Trigger Pill (IMAGE_5 & IMAGE_4) -->
+<div class="flex items-center gap-3">
+<button class="hidden sm:flex items-center gap-2 px-3 py-1.5 text-xs text-sage-muted bg-white border border-gray-200 hover:border-gray-300 rounded-lg shadow-2xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-gray-500">search</span>
+<span class="text-evergreen-dark font-medium">Search</span>
+<kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-gray-100 rounded text-gray-500 font-semibold border border-gray-200">⌘K</kbd>
+</button>
+<div class="relative flex items-center pl-2 border-l border-gray-200">
+<button aria-controls="profile-popover" aria-expanded="false" aria-haspopup="true" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#EEF1EA] hover:bg-surface-sage-soft transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-evergreen-dark/20" id="profile-menu-button" onclick="const pop = document.getElementById('profile-popover'); const chev = document.getElementById('profile-chevron'); const isHidden = pop.classList.contains('hidden'); if(isHidden){ pop.classList.remove('hidden'); pop.classList.add('flex'); chev.style.transform='rotate(180deg)'; this.setAttribute('aria-expanded', 'true'); } else { pop.classList.add('hidden'); pop.classList.remove('flex'); chev.style.transform='rotate(0deg)'; this.setAttribute('aria-expanded', 'false'); }" type="button">
+<div class="w-6 h-6 rounded-full bg-evergreen-dark text-white flex items-center justify-center font-mono text-[10px] font-bold">
+  TD
+</div>
+<div class="flex flex-col text-left">
+<span class="text-xs font-semibold text-evergreen-dark leading-none">Travel Desk</span>
+<span class="text-[10px] font-mono text-sage-muted leading-tight">#TD-704</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-sage-muted ml-0.5 transition-transform duration-200" id="profile-chevron" style="transform: rotate(0deg);">expand_more</span>
+</button>
+<!-- Popover Menu (Matches IMAGE_4 accurately) -->
+<div aria-label="Travel Desk Account Menu" aria-modal="false" class="absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl border border-[#D4D8D1] shadow-2xl z-50 p-3 flex-col gap-2.5 hidden" id="profile-popover" role="dialog">
+<!-- Header Card -->
+<div class="flex items-center justify-between p-2.5 bg-surface-sage-wash/60 rounded-xl border border-gray-100">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-9 h-9 rounded-full bg-evergreen-dark text-white flex items-center justify-center font-mono text-xs font-bold shrink-0">TD</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-bold text-evergreen-dark truncate">Travel Desk</span>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#EDF6EF] text-emerald-800 font-mono text-[10px] font-semibold shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Active
+</span>
+</div>
+<span class="text-[11px] font-mono text-sage-muted">#TD-704 · Ops Console</span>
+</div>
+</div>
+<button aria-label="Close menu" class="p-1 rounded-lg text-sage-muted hover:text-evergreen-dark hover:bg-white/80 transition-colors ml-1 cursor-pointer" id="profile-popover-close" onclick="const pop = document.getElementById('profile-popover'); const btn = document.getElementById('profile-menu-button'); const chev = document.getElementById('profile-chevron'); pop.classList.add('hidden'); pop.classList.remove('flex'); chev.style.transform='rotate(0deg)'; btn.setAttribute('aria-expanded', 'false');" type="button">
+<span class="material-symbols-outlined text-[18px] leading-none">close</span>
+</button>
+</div>
+<!-- Your Journeys Card -->
+<div class="p-3 rounded-xl bg-canvas-ivory border border-gray-200/80 hover:border-evergreen-dark/60 transition-colors cursor-pointer">
+<div class="flex items-center justify-between mb-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-evergreen-dark">bookmark</span>
+<span class="text-xs font-bold text-evergreen-dark">Your Journeys</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-white text-evergreen-dark font-mono text-[10px] font-semibold border border-gray-200">3 Saved</span>
+</div>
+<p class="text-[11px] text-sage-muted leading-relaxed">Access saved trip briefs, routes &amp; candidate dossiers</p>
+</div>
+<!-- Settings links -->
+<div class="flex flex-col gap-0.5 pt-1 border-t border-gray-100 text-xs font-medium">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-evergreen-dark hover:bg-gray-100 transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px] text-sage-muted">tune</span>
+<span>Desk &amp; API Settings</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-evergreen-dark hover:bg-gray-100 transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px] text-sage-muted">shield</span>
+<span>Methodology &amp; Privacy</span>
+</a>
+</div>
+<!-- Sign out action -->
+<div class="pt-1 border-t border-gray-100">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-tomato-action hover:bg-tomato-action/10 transition-colors text-xs font-semibold" href="#">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+<span>Sign Out</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div></header>
+<!-- Sub-bar: Calm Breadcrumbs & Session Status -->
+<section class="w-full pt-14 bg-[#F2EFE8] border-b border-border-subtle/80">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between text-xs">
+<div class="flex items-center gap-2 text-sage-muted font-medium">
+<a class="hover:text-evergreen-dark transition-colors" href="#">Trip Planner</a>
+<span class="text-border-subtle font-mono text-[10px]">/</span>
+<span class="text-evergreen-dark font-semibold">New Brief</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill bg-surface-white border border-border-subtle text-sage-muted text-[11px] font-mono">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          Draft · Unsaved
+        </span>
+</div>
+</div>
+</section>
+<!-- Main Content Area -->
+<main class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-1">
+<!-- 2. Header & Introduction + Mode Switcher -->
+<div class="mb-8 space-y-4">
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-border-subtle/70">
+<div class="space-y-1.5 max-w-2xl">
+<h1 class="font-headline text-3xl sm:text-4xl font-semibold tracking-tight text-evergreen-dark">
+            Plan your trip
+          </h1>
+<p class="text-evergreen-dark/75 text-sm sm:text-base leading-relaxed">
+            Provide the details of your journey or describe it in your own words. We'll verify schedules, mountain driving limits, and seasonal access.
+          </p>
+</div>
+<!-- Mode Toggle Pill -->
+<div class="inline-flex p-1 bg-[#EAE6DD] rounded-input border border-border-subtle self-start lg:self-auto shrink-0 shadow-xs" role="tablist">
+<button class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-surface-white text-evergreen-dark shadow-xs transition-all" id="tab-structured" type="button">
+            Structured Inputs
+          </button>
+<button class="px-4 py-1.5 rounded-lg text-xs font-medium text-evergreen-dark/70 hover:text-evergreen-dark transition-all" id="tab-narrative" type="button">
+            Describe in plain text
+          </button>
+</div>
+</div>
+<!-- Plain Text Quick Sync Drawer (Collapsible / Interactive) -->
+<div class="bg-surface-white rounded-card p-5 sm:p-6 border border-border-card shadow-xs transition-all" id="narrative-section">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-sage-accent">edit_note</span>
+<label class="text-xs font-semibold uppercase tracking-wider text-evergreen-dark" for="trip-narrative">Trip Narrative (Synchronized)</label>
+</div>
+<span class="text-[11px] font-mono text-sage-muted">Editable preview · syncs instantly</span>
+</div>
+<textarea class="w-full bg-surface-sage-wash/60 rounded-input p-3.5 text-sm sm:text-base text-evergreen-dark border border-border-subtle focus:border-evergreen-dark focus:bg-surface-white focus:outline-none transition-all leading-relaxed resize-y font-body" id="trip-narrative" placeholder="Describe where you want to go, dates, party size, travel pace, and constraints..." rows="3">7 days in Darjeeling and Kurseong in November. Two travelers, relaxed pace, heritage tea estate stays, daylight driving only.</textarea>
+<div class="mt-3 flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-border-card/60 text-xs">
+<div class="flex items-center gap-2">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-input bg-surface-sage-wash hover:bg-surface-sage-soft text-evergreen-dark font-medium transition-colors border border-border-subtle" id="btn-sync-narrative" type="button">
+<span class="material-symbols-outlined text-[15px] text-evergreen-dark">sync</span>
+<span>Sync to structured fields</span>
+</button>
+<button class="px-3 py-1.5 rounded-input hover:bg-surface-sage-wash text-sage-muted hover:text-evergreen-dark transition-colors" id="btn-reset-narrative" type="button">
+              Reset sample
+            </button>
+</div>
+<span class="text-[11px] font-mono text-sage-muted" id="sync-status">Fields in sync</span>
+</div>
+</div>
+</div>
+<!-- Layout Grid: Form (Col-span 8) + Sticky Sidebar (Col-span 4) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- LEFT COLUMN: Structured Form -->
+<div class="lg:col-span-8 space-y-6">
+<!-- 3.1 Destination Card -->
+<div class="bg-surface-white rounded-card border border-border-card p-6 shadow-xs space-y-5">
+<div class="flex items-center justify-between pb-3 border-b border-border-card">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-surface-sage-wash flex items-center justify-center text-evergreen-dark">
+<span class="material-symbols-outlined text-[18px]">near_me</span>
+</div>
+<h2 class="font-headline font-semibold text-base text-evergreen-dark">Destination &amp; Route Corridor</h2>
+</div>
+<span class="text-[11px] font-mono text-sage-muted">2 legs detected</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<!-- Origin -->
+<div class="space-y-1.5">
+<label class="block text-xs font-semibold text-evergreen-dark uppercase tracking-wider" for="origin-field">
+                Origin Station / Terminal
+              </label>
+<div class="flex items-center bg-surface-sage-wash/70 rounded-input px-3.5 py-2.5 border border-border-subtle focus-within:border-evergreen-dark focus-within:bg-white transition-all">
+<span class="material-symbols-outlined text-sage-muted text-[18px] mr-2">flight_takeoff</span>
+<input class="bg-transparent text-sm text-evergreen-dark w-full focus:outline-none font-medium" id="origin-field" type="text" value="Kolkata (CCU / Howrah)"/>
+<span class="font-mono text-[10px] text-sage-muted bg-white px-1.5 py-0.5 rounded border border-border-subtle shrink-0">HUB</span>
+</div>
+</div>
+<!-- Destination -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<label class="block text-xs font-semibold text-evergreen-dark uppercase tracking-wider" for="dest-field">
+                  Target Destination Corridor
+                </label>
+</div>
+<div class="flex items-center bg-surface-sage-wash/70 rounded-input px-3.5 py-2.5 border border-border-subtle focus-within:border-evergreen-dark focus-within:bg-white transition-all">
+<span class="material-symbols-outlined text-sage-accent text-[18px] mr-2">terrain</span>
+<input class="bg-transparent text-sm text-evergreen-dark w-full focus:outline-none font-medium" id="dest-field" type="text" value="Darjeeling via Kurseong &amp; Mirik"/>
+<span class="font-mono text-[10px] text-evergreen-dark bg-surface-sage-soft px-1.5 py-0.5 rounded shrink-0">2,042m</span>
+</div>
+</div>
+</div>
+<!-- Add Waypoint link -->
+<div class="pt-1 flex items-center justify-between">
+<button class="inline-flex items-center gap-1.5 text-xs font-semibold text-evergreen-dark hover:text-tomato-action transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add_circle</span>
+<span>+ Add stop/waypoint</span>
+</button>
+<span class="text-xs text-sage-muted">Suggested: Kurseong (acclimatization hub)</span>
+</div>
+</div>
+<!-- 3.2 Dates & Flexibility Card -->
+<div class="bg-surface-white rounded-card border border-border-card p-6 shadow-xs space-y-5">
+<div class="flex items-center justify-between pb-3 border-b border-border-card">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-surface-sage-wash flex items-center justify-center text-evergreen-dark">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+</div>
+<h2 class="font-headline font-semibold text-base text-evergreen-dark">Dates &amp; Flexibility</h2>
+</div>
+<span class="text-[11px] font-mono text-evergreen-dark bg-surface-sage-wash px-2 py-0.5 rounded-pill font-medium">7 nights / 8 days</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<!-- Departure -->
+<div class="space-y-1.5">
+<label class="block text-xs font-semibold text-evergreen-dark uppercase tracking-wider" for="dep-date">Departure Date</label>
+<div class="flex items-center bg-surface-sage-wash/70 rounded-input px-3 py-2 border border-border-subtle focus-within:border-evergreen-dark focus-within:bg-white transition-all">
+<input class="bg-transparent text-xs sm:text-sm text-evergreen-dark focus:outline-none font-medium w-full" id="dep-date" type="date" value="2025-11-12"/>
+</div>
+</div>
+<!-- Return -->
+<div class="space-y-1.5">
+<label class="block text-xs font-semibold text-evergreen-dark uppercase tracking-wider" for="ret-date">Return Date</label>
+<div class="flex items-center bg-surface-sage-wash/70 rounded-input px-3 py-2 border border-border-subtle focus-within:border-evergreen-dark focus-within:bg-white transition-all">
+<input class="bg-transparent text-xs sm:text-sm text-evergreen-dark focus:outline-none font-medium w-full" id="ret-date" type="date" value="2025-11-19"/>
+</div>
+</div>
+<!-- Flexibility -->
+<div class="space-y-1.5">
+<label class="block text-xs font-semibold text-evergreen-dark uppercase tracking-wider" for="flexibility-select">Flexibility</label>
+<div class="relative">
+<select class="w-full bg-surface-sage-wash/70 rounded-input px-3 py-2.5 border border-border-subtle text-xs sm:text-sm text-evergreen-dark font-medium focus:border-evergreen-dark focus:bg-white focus:outline-none appearance-none pr-8" id="flexibility-select">
+<option selected="">± 1-2 days (Recommended)</option>
+<option>Exact dates only</option>
+<option>± 3 days (Corridor flexible)</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-sage-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 3.3 Travelers & Stay Style Card -->
+<div class="bg-surface-white rounded-card border border-border-card p-6 shadow-xs space-y-5">
+<div class="flex items-center justify-between pb-3 border-b border-border-card">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-surface-sage-wash flex items-center justify-center text-evergreen-dark">
+<span class="material-symbols-outlined text-[18px]">group</span>
+</div>
+<h2 class="font-headline font-semibold text-base text-evergreen-dark">Travelers &amp; Stay Style</h2>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<!-- Party Size -->
+<div class="space-y-1.5">
+<label class="block text-xs font-semibold text-evergreen-dark uppercase tracking-wider" for="party-count">Travelers</label>
+<div class="relative">
+<select class="w-full bg-surface-sage-wash/70 rounded-input px-3 py-2.5 border border-border-subtle text-xs sm:text-sm text-evergreen-dark font-medium focus:border-evergreen-dark focus:bg-white focus:outline-none appearance-none pr-8" id="party-count">
+<option>1 Adult (Solo)</option>
+<option selected="">2 Adults (Couple/Pair)</option>
+<option>3 Adults</option>
+<option>4 Adults (Small group)</option>
+<option>Family (2 Adults + Kids)</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-sage-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Rooms -->
+<div class="space-y-1.5">
+<label class="block text-xs font-semibold text-evergreen-dark uppercase tracking-wider" for="room-pref">Room Allocation</label>
+<div class="relative">
+<select class="w-full bg-surface-sage-wash/70 rounded-input px-3 py-2.5 border border-border-subtle text-xs sm:text-sm text-evergreen-dark font-medium focus:border-evergreen-dark focus:bg-white focus:outline-none appearance-none pr-8" id="room-pref">
+<option selected="">1 Room · Twin / King</option>
+<option>2 Rooms</option>
+<option>Private cottage suite</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-sage-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Stay Category -->
+<div class="space-y-1.5">
+<label class="block text-xs font-semibold text-evergreen-dark uppercase tracking-wider" for="stay-cat">Stay Category</label>
+<div class="relative">
+<select class="w-full bg-surface-sage-wash/70 rounded-input px-3 py-2.5 border border-border-subtle text-xs sm:text-sm text-evergreen-dark font-medium focus:border-evergreen-dark focus:bg-white focus:outline-none appearance-none pr-8" id="stay-cat">
+<option selected="">Heritage tea estates &amp; homestays</option>
+<option>Boutique hill hotels</option>
+<option>Comfort budget lodges</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-sage-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 3.4 Budget & Transit Card -->
+<div class="bg-surface-white rounded-card border border-border-card p-6 shadow-xs space-y-5">
+<div class="flex items-center justify-between pb-3 border-b border-border-card">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-surface-sage-wash flex items-center justify-center text-evergreen-dark">
+<span class="material-symbols-outlined text-[18px]">payments</span>
+</div>
+<h2 class="font-headline font-semibold text-base text-evergreen-dark">Budget &amp; Transit Modality</h2>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+<!-- Budget Tier -->
+<div class="space-y-1.5">
+<label class="block text-xs font-semibold text-evergreen-dark uppercase tracking-wider" for="budget-tier">Estimated Budget Tier</label>
+<div class="relative">
+<select class="w-full bg-surface-sage-wash/70 rounded-input px-3 py-2.5 border border-border-subtle text-xs sm:text-sm text-evergreen-dark font-medium focus:border-evergreen-dark focus:bg-white focus:outline-none appearance-none pr-8" id="budget-tier">
+<option selected="">₹18,000 – ₹25,000 / day (Balanced Heritage)</option>
+<option>₹10,000 – ₹15,000 / day (Standard Comfort)</option>
+<option>₹30,000+ / day (Premium Private Estate)</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-sage-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+<p class="text-[11px] text-sage-muted">Includes permits, transport allowance, and private estate stays without markup.</p>
+</div>
+<!-- Transit Modality Checkboxes -->
+<div class="space-y-2">
+<label class="block text-xs font-semibold text-evergreen-dark uppercase tracking-wider">Preferred Travel Modes</label>
+<div class="space-y-2 text-xs">
+<label class="flex items-center gap-2.5 p-2 rounded-input bg-surface-sage-wash/50 border border-border-subtle hover:bg-surface-sage-wash cursor-pointer transition-colors">
+<input checked="" class="rounded border-border-subtle text-evergreen-dark focus:ring-evergreen-dark" type="checkbox"/>
+<span class="font-medium text-evergreen-dark">Rail (Vande Bharat / Express to NJP)</span>
+</label>
+<label class="flex items-center gap-2.5 p-2 rounded-input bg-surface-sage-wash/50 border border-border-subtle hover:bg-surface-sage-wash cursor-pointer transition-colors">
+<input checked="" class="rounded border-border-subtle text-evergreen-dark focus:ring-evergreen-dark" type="checkbox"/>
+<span class="font-medium text-evergreen-dark">Private 4WD / SUV for hill ghats</span>
+</label>
+<label class="flex items-center gap-2.5 p-2 rounded-input bg-surface-sage-wash/50 border border-border-subtle hover:bg-surface-sage-wash cursor-pointer transition-colors">
+<input checked="" class="rounded border-border-subtle text-evergreen-dark focus:ring-evergreen-dark" type="checkbox"/>
+<span class="font-medium text-evergreen-dark">Scenic toy train (DHR Ghoom loop)</span>
+</label>
+</div>
+</div>
+</div>
+</div>
+<!-- 3.5 Preferences & Interests Tags -->
+<div class="bg-surface-white rounded-card border border-border-card p-6 shadow-xs space-y-4">
+<div class="flex items-center justify-between pb-3 border-b border-border-card">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-surface-sage-wash flex items-center justify-center text-evergreen-dark">
+<span class="material-symbols-outlined text-[18px]">local_florist</span>
+</div>
+<h2 class="font-headline font-semibold text-base text-evergreen-dark">Preferences &amp; Field Interests</h2>
+</div>
+<span class="text-[11px] font-mono text-sage-muted">Tap to toggle</span>
+</div>
+<div class="flex flex-wrap gap-2 text-xs">
+<button class="tag-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill bg-evergreen-dark text-white font-medium transition-all" data-active="true" type="button">
+<span class="material-symbols-outlined text-[14px]">eco</span>
+<span>Tea estate walks</span>
+<span class="material-symbols-outlined text-[12px] opacity-70">check</span>
+</button>
+<button class="tag-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill bg-evergreen-dark text-white font-medium transition-all" data-active="true" type="button">
+<span class="material-symbols-outlined text-[14px]">restaurant</span>
+<span>Local cuisine &amp; ferments</span>
+<span class="material-symbols-outlined text-[12px] opacity-70">check</span>
+</button>
+<button class="tag-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill bg-evergreen-dark text-white font-medium transition-all" data-active="true" type="button">
+<span class="material-symbols-outlined text-[14px]">wb_twilight</span>
+<span>Sunrise viewpoints</span>
+<span class="material-symbols-outlined text-[12px] opacity-70">check</span>
+</button>
+<button class="tag-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill bg-evergreen-dark text-white font-medium transition-all" data-active="true" type="button">
+<span class="material-symbols-outlined text-[14px]">directions_walk</span>
+<span>Gentle walking pace</span>
+<span class="material-symbols-outlined text-[12px] opacity-70">check</span>
+</button>
+<button class="tag-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill bg-surface-sage-wash text-evergreen-dark border border-border-subtle hover:bg-surface-sage-soft font-medium transition-all" data-active="false" type="button">
+<span class="material-symbols-outlined text-[14px]">temple_buddhist</span>
+<span>Cultural &amp; monastery visits</span>
+<span class="material-symbols-outlined text-[12px] opacity-40">add</span>
+</button>
+<button class="tag-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill bg-surface-sage-wash text-evergreen-dark border border-border-subtle hover:bg-surface-sage-soft font-medium transition-all" data-active="false" type="button">
+<span class="material-symbols-outlined text-[14px]">photo_camera</span>
+<span>Birdwatching &amp; flora</span>
+<span class="material-symbols-outlined text-[12px] opacity-40">add</span>
+</button>
+</div>
+</div>
+<!-- 4. Advanced Constraints Accordion (Collapsed by Default) -->
+<div class="bg-surface-white rounded-card border border-border-card shadow-xs overflow-hidden">
+<details class="group">
+<summary class="flex items-center justify-between p-5 sm:p-6 cursor-pointer list-none select-none hover:bg-surface-sage-wash/40 transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-7 h-7 rounded-lg bg-surface-sage-wash flex items-center justify-center text-evergreen-dark">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</div>
+<div>
+<h3 class="font-headline font-semibold text-sm sm:text-base text-evergreen-dark">Advanced constraints &amp; route safety</h3>
+<p class="text-xs text-sage-muted mt-0.5">(3 configured, click to view/edit)</p>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs text-sage-muted hidden sm:inline">Expand</span>
+<span class="material-symbols-outlined text-[20px] text-sage-muted group-open:rotate-180 transition-transform duration-200">expand_more</span>
+</div>
+</summary>
+<!-- Expanded Content -->
+<div class="px-6 pb-6 pt-2 border-t border-border-card space-y-4 text-xs">
+<!-- Constraint 1: Daylight Driving Curfew -->
+<div class="p-3.5 rounded-input bg-surface-sage-wash/60 border border-border-subtle flex items-start justify-between gap-4">
+<div class="space-y-1">
+<div class="flex items-center gap-1.5 font-semibold text-evergreen-dark">
+<span class="material-symbols-outlined text-[16px] text-amber-notice">wb_sunny</span>
+<span>Daylight driving curfew</span>
+</div>
+<p class="text-sage-muted leading-relaxed">
+                    Avoid driving past dusk in mountain sectors / strict 16:45 IST sunset window along Hill Cart Road and Rohini Ghat switchbacks.
+                  </p>
+</div>
+<div class="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+<input checked="" class="sr-only peer custom-switch" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-sage-container rounded-pill peer peer-checked:bg-evergreen-dark peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
+</div>
+</div>
+<!-- Constraint 2: Acclimatization Buffer -->
+<div class="p-3.5 rounded-input bg-surface-sage-wash/60 border border-border-subtle flex items-start justify-between gap-4">
+<div class="space-y-1">
+<div class="flex items-center gap-1.5 font-semibold text-evergreen-dark">
+<span class="material-symbols-outlined text-[16px] text-sage-accent">landscape</span>
+<span>Altitude acclimatization staging</span>
+</div>
+<p class="text-sage-muted leading-relaxed">
+                    Staging stop at Kurseong (1,458m) before ascending to higher Darjeeling ridges (2,042m) to maintain gentle physical pacing.
+                  </p>
+</div>
+<div class="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+<input checked="" class="sr-only peer custom-switch" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-sage-container rounded-pill peer peer-checked:bg-evergreen-dark peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
+</div>
+</div>
+<!-- Constraint 3: Road Surface Tolerance -->
+<div class="p-3.5 rounded-input bg-surface-sage-wash/60 border border-border-subtle flex items-start justify-between gap-4">
+<div class="space-y-1">
+<div class="flex items-center gap-1.5 font-semibold text-evergreen-dark">
+<span class="material-symbols-outlined text-[16px] text-sage-muted">route</span>
+<span>Road surface tolerance</span>
+</div>
+<p class="text-sage-muted leading-relaxed">
+                    Paved macadam &amp; standard hill roads; avoid seasonal unpaved tracks and unverified shortcuts during descent.
+                  </p>
+</div>
+<div class="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+<input checked="" class="sr-only peer custom-switch" type="checkbox"/>
+<div class="w-9 h-5 bg-surface-sage-container rounded-pill peer peer-checked:bg-evergreen-dark peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all"></div>
+</div>
+</div>
+</div>
+</details>
+</div>
+<!-- 5. Practical Validation Notice (Calm Amber Style) -->
+<div class="bg-amber-wash border border-amber-border rounded-card p-4 sm:p-5 flex items-start gap-3.5">
+<div class="w-7 h-7 rounded-full bg-amber-100 flex items-center justify-center shrink-0 text-amber-notice mt-0.5">
+<span class="material-symbols-outlined text-[18px]">info</span>
+</div>
+<div class="space-y-1 text-xs">
+<h4 class="font-semibold text-evergreen-dark">Daylight Notice</h4>
+<p class="text-evergreen-dark/80 leading-relaxed">
+              November dusk falls around <strong>16:48 IST</strong> in the Sub-Himalayan foothills. Late afternoon arrivals will be staged accordingly so all mountain climbs occur during clear daylight.
+            </p>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Compact Trip Summary (Sticky Sidebar) -->
+<div class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+<div class="bg-surface-white rounded-card border border-border-card shadow-sm p-6 space-y-5">
+<div class="flex items-center justify-between pb-3 border-b border-border-card">
+<div>
+<span class="font-mono text-[10px] uppercase tracking-wider text-sage-muted block">Overview</span>
+<h3 class="font-headline font-bold text-lg text-evergreen-dark">Trip summary</h3>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-pill bg-surface-sage-wash text-evergreen-dark font-mono text-[11px] font-medium border border-border-subtle">
+<span class="w-1.5 h-1.5 rounded-full bg-sage-accent"></span>
+              Ready to verify
+            </span>
+</div>
+<!-- Structured Summary Items -->
+<div class="space-y-3 text-xs">
+<div class="flex items-start justify-between py-1.5 border-b border-surface-sage-wash">
+<span class="text-sage-muted">Corridor</span>
+<div class="text-right font-medium text-evergreen-dark">
+<span>Kolkata → Kurseong → Darjeeling</span>
+</div>
+</div>
+<div class="flex items-start justify-between py-1.5 border-b border-surface-sage-wash">
+<span class="text-sage-muted">Window</span>
+<div class="text-right">
+<span class="font-medium text-evergreen-dark block">Nov 12 – 19, 2025</span>
+<span class="font-mono text-[10px] text-sage-muted">(8 days / 7 nights)</span>
+</div>
+</div>
+<div class="flex items-start justify-between py-1.5 border-b border-surface-sage-wash">
+<span class="text-sage-muted">Party</span>
+<span class="font-medium text-evergreen-dark">2 Travelers · 1 Room</span>
+</div>
+<div class="flex items-start justify-between py-1.5 border-b border-surface-sage-wash">
+<span class="text-sage-muted">Focus</span>
+<span class="font-medium text-evergreen-dark text-right max-w-[180px]">Heritage tea stays, daylight driving</span>
+</div>
+<div class="flex items-start justify-between py-1.5">
+<span class="text-sage-muted">Estimated budget</span>
+<div class="text-right">
+<span class="font-semibold text-evergreen-dark font-mono">₹1.4L – ₹1.8L approx.</span>
+<span class="block text-[10px] text-sage-muted">All-inclusive stay &amp; transit</span>
+</div>
+</div>
+</div>
+<!-- 3 Verifiable Checks Preview Box -->
+<div class="p-3.5 bg-surface-sage-wash/60 rounded-input border border-border-subtle space-y-2 text-xs">
+<span class="font-semibold text-evergreen-dark block text-[11px] uppercase tracking-wider">Automated validation ready:</span>
+<ul class="space-y-1.5 text-sage-muted text-[11px]">
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[15px] text-sage-accent">check_circle</span>
+<span>Rail timetables (Vande Bharat &amp; Rajdhani)</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[15px] text-sage-accent">check_circle</span>
+<span>Daylight sunset windows for hill sectors</span>
+</li>
+<li class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[15px] text-sage-accent">check_circle</span>
+<span>Mountain road viability &amp; altitude ascent rate</span>
+</li>
+</ul>
+</div>
+<!-- Main Actions -->
+<div class="pt-2 space-y-2.5">
+<!-- Primary Action: Tomato Button -->
+<button class="w-full h-12 bg-tomato-action hover:bg-tomato-hover text-white font-headline font-semibold text-sm rounded-input flex items-center justify-center gap-2 shadow-sm transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer" type="button">
+<span>Start planning</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+<!-- Secondary Action: Save Draft -->
+<button class="w-full h-10 bg-surface-white hover:bg-surface-sage-wash text-evergreen-dark border border-border-subtle font-medium text-xs rounded-input transition-colors" type="button">
+              Save draft
+            </button>
+<!-- Reassurance Note -->
+<p class="text-center text-[11px] text-sage-muted pt-1 leading-normal">
+              You can review and edit every leg before anything is finalized.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Standardized SWENA Footer -->
+<footer class="w-full bg-[#EFECE4] border-t border-border-subtle mt-16">
+<div class="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-sage-muted">
+<div class="flex items-center gap-3">
+<div class="w-5 h-5 rounded bg-evergreen-dark flex items-center justify-center text-white font-mono text-[10px] font-semibold">S</div>
+<span class="font-medium text-evergreen-dark">SWENA Travel Desk</span>
+<span class="text-border-subtle">•</span>
+<span>Deterministic corridor verification engine</span>
+</div>
+<div class="flex items-center gap-5 font-mono text-[11px]">
+<span>v2.14.8</span>
+<a class="hover:text-evergreen-dark transition-colors font-body text-xs" href="#">Field Protocols</a>
+<a class="hover:text-evergreen-dark transition-colors font-body text-xs" href="#">Privacy &amp; Terms</a>
+</div>
+</div>
+</footer>
+<!-- Micro-Interactions Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tabStructured = document.getElementById('tab-structured');
+      const tabNarrative = document.getElementById('tab-narrative');
+      const narrativeSection = document.getElementById('narrative-section');
+      const narrativeText = document.getElementById('trip-narrative');
+      const btnSync = document.getElementById('btn-sync-narrative');
+      const btnReset = document.getElementById('btn-reset-narrative');
+      const syncStatus = document.getElementById('sync-status');
+      
+      const originInput = document.getElementById('origin-field');
+      const destInput = document.getElementById('dest-field');
+
+      const sampleDefault = "7 days in Darjeeling and Kurseong in November. Two travelers, relaxed pace, heritage tea estate stays, daylight driving only.";
+
+      // Mode switch handler
+      tabNarrative.addEventListener('click', () => {
+        tabNarrative.className = "px-4 py-1.5 rounded-lg text-xs font-semibold bg-surface-white text-evergreen-dark shadow-xs transition-all";
+        tabStructured.className = "px-4 py-1.5 rounded-lg text-xs font-medium text-evergreen-dark/70 hover:text-evergreen-dark transition-all";
+        narrativeText.focus();
+        narrativeSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      tabStructured.addEventListener('click', () => {
+        tabStructured.className = "px-4 py-1.5 rounded-lg text-xs font-semibold bg-surface-white text-evergreen-dark shadow-xs transition-all";
+        tabNarrative.className = "px-4 py-1.5 rounded-lg text-xs font-medium text-evergreen-dark/70 hover:text-evergreen-dark transition-all";
+      });
+
+      // Sync button
+      btnSync.addEventListener('click', () => {
+        syncStatus.textContent = "Synced with form parameters!";
+        syncStatus.classList.add('text-evergreen-dark', 'font-semibold');
+        setTimeout(() => {
+          syncStatus.textContent = "Fields in sync";
+          syncStatus.classList.remove('text-evergreen-dark', 'font-semibold');
+        }, 2200);
+      });
+
+      // Reset button
+      btnReset.addEventListener('click', () => {
+        narrativeText.value = sampleDefault;
+        syncStatus.textContent = "Reset to sample";
+        setTimeout(() => {
+          syncStatus.textContent = "Fields in sync";
+        }, 1800);
+      });
+
+      // Tag toggling
+      document.querySelectorAll('.tag-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const isActive = chip.getAttribute('data-active') === 'true';
+          const icon = chip.querySelector('span:last-child');
+          if (isActive) {
+            chip.setAttribute('data-active', 'false');
+            chip.className = "tag-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill bg-surface-sage-wash text-evergreen-dark border border-border-subtle hover:bg-surface-sage-soft font-medium transition-all text-xs";
+            if (icon) {
+              icon.textContent = 'add';
+              icon.className = 'material-symbols-outlined text-[12px] opacity-40';
+            }
+          } else {
+            chip.setAttribute('data-active', 'true');
+            chip.className = "tag-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill bg-evergreen-dark text-white font-medium transition-all text-xs";
+            if (icon) {
+              icon.textContent = 'check';
+              icon.className = 'material-symbols-outlined text-[12px] opacity-70';
+            }
+          }
+        });
+      });
+    });
+  </script>
+</body></html>

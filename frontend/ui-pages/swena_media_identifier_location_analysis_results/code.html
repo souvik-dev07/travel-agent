@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SWENA — Media Location Results</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {theme: {extend: {colors: {"canvas-ivory": "#F7F5EF", evergreen: "#102D25", tomato: "#E8412C", "sage-wash": "#EEF1EA", "sage-soft": "#DCE3D5", "sage-border": "#E5E7EB", "card-border": "#E2E8F0", "primary-green": "#237644", "warning-amber": "#765723", "warning-bg": "#FBF3E3", "muted-gray": "#5F6B66", "on-primary-fixed-variant": "#304c43", "on-surface": "#141d1a", "on-secondary": "#ffffff", "surface-container-highest": "#dbe5df", "on-surface-variant": "#414845", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#920700", "secondary-fixed-dim": "#b9cda4", "surface-container-low": "#ecf6f0", "on-primary-container": "#77968b", "on-secondary-fixed-variant": "#3b4c2c", "inverse-on-surface": "#e9f3ee", tertiary: "#310100", "inverse-primary": "#aecdc1", "primary-fixed": "#c9eadd", "on-background": "#141d1a", "on-primary": "#ffffff", "on-error": "#ffffff", "secondary-container": "#d2e6bc", "surface-variant": "#dbe5df", "on-tertiary-container": "#ff513a", "surface-bright": "#f2fcf6", "tertiary-container": "#580200", "on-primary-fixed": "#022019", secondary: "#526442", background: "#f2fcf6", "outline-variant": "#c1c8c4", surface: "#f2fcf6", "surface-tint": "#47645a", "primary-fixed-dim": "#aecdc1", "inverse-surface": "#29322f", "surface-container": "#e6f0eb", "on-tertiary": "#ffffff", "on-tertiary-fixed": "#400100", "tertiary-fixed-dim": "#ffb4a7", "secondary-fixed": "#d5e9bf", error: "#ba1a1a", "on-error-container": "#93000a", "primary-container": "#102d25", "surface-dim": "#d2dcd7", outline: "#727975", "on-secondary-container": "#576846", primary: "#001811", "surface-container-high": "#e0ebe5", "on-secondary-fixed": "#111f05", "surface-container-lowest": "#ffffff", "tertiary-fixed": "#ffdad4"}, fontFamily: {sans: ["\"Plus Jakarta Sans\"", "system-ui", "-apple-system", "sans-serif"], mono: ["\"Space Mono\"", "monospace"], headline: ["Plus Jakarta Sans"], display: ["Plus Jakarta Sans"], body: ["Plus Jakarta Sans"], label: ["Space Mono"]}, fontSize: {}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}}}};
+  </script>
+<style>
+    body {
+      background-color: #F7F5EF;
+      color: #102D25;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-full flex flex-col bg-canvas-ivory text-evergreen">
+<!-- TOP NAVBAR (Screen 8 / Screen 6 style) -->
+<header class="sticky top-0 z-50 w-full bg-white border-b border-gray-200">
+<div class="max-w-[1360px] mx-auto px-6 lg:px-8 h-16 flex items-center justify-between">
+<!-- Left: SWENA Logo -->
+<a class="flex items-center gap-2.5 group" href="#">
+<div class="w-8 h-8 rounded-lg bg-evergreen flex items-center justify-center text-white font-mono font-bold text-sm tracking-tight shadow-sm">
+          S
+        </div>
+<div class="flex items-baseline gap-1.5">
+<span class="font-bold text-lg tracking-tight text-evergreen">SWENA</span>
+<span class="hidden sm:inline-block text-[11px] font-mono uppercase tracking-wider text-muted-gray"><br/></span>
+</div>
+</a>
+<!-- Center: Navigation Pill Links -->
+<nav class="hidden md:flex items-center gap-1 bg-[#F2F4F0] p-1 rounded-xl"><a class="px-4 py-1.5 rounded-lg text-sm font-medium text-muted-gray hover:text-evergreen hover:bg-white/70 transition-all" href="#">Plan a Trip</a>
+<a class="px-4 py-1.5 rounded-lg text-sm font-medium text-muted-gray hover:text-evergreen hover:bg-white/70 transition-all" href="#">Route Optimizer</a>
+<a class="px-4 py-1.5 rounded-lg text-sm font-semibold text-evergreen bg-white shadow-2xs transition-all flex items-center gap-1.5" href="#">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-green"></span>
+<span>Media Analyzer</span>
+</a></nav>
+<!-- Right: Search (⌘K) & Travel Desk User Pill -->
+<div class="flex items-center gap-3">
+<button class="hidden sm:flex items-center gap-2 px-3 py-1.5 text-xs text-muted-gray bg-white border border-gray-200 hover:border-gray-300 rounded-lg shadow-2xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-gray-500">search</span>
+<span>Search</span>
+<kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-gray-100 rounded text-gray-500 font-semibold border border-gray-200">⌘K</kbd>
+</button>
+<div class="flex items-center gap-2 pl-2 border-l border-gray-200 relative">
+<button aria-controls="profile-popover" aria-expanded="false" aria-haspopup="true" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-sage-wash hover:bg-sage-soft transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-evergreen/20" id="profile-menu-button" type="button">
+<div class="w-6 h-6 rounded-full bg-evergreen text-white flex items-center justify-center font-mono text-[10px] font-bold">
+              TD
+            </div>
+<div class="flex flex-col text-left">
+<span class="text-xs font-semibold text-evergreen leading-none">Travel Desk</span>
+<span class="text-[10px] font-mono text-muted-gray leading-tight">#TD-704</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-muted-gray ml-0.5 transition-transform" id="profile-chevron" style="transform: rotate(0deg);">expand_more</span>
+</button>
+<!-- Popover Menu (hidden by default) -->
+<div aria-label="Travel Desk Account Menu" aria-modal="false" class="absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl border border-[#D4D8D1] shadow-2xl z-50 p-3 flex-col gap-2.5 hidden" id="profile-popover" role="dialog">
+<div class="flex items-center justify-between p-2 bg-sage-wash/60 rounded-xl border border-gray-100">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-9 h-9 rounded-full bg-evergreen text-white flex items-center justify-center font-mono text-xs font-bold shrink-0">TD</div>
+<div class="flex flex-col flex-1 min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-bold text-evergreen truncate">Travel Desk</span>
+<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#EDF6EF] text-primary-green font-mono text-[10px] font-semibold shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-green"></span>Active
+</span>
+</div>
+<span class="text-[11px] font-mono text-muted-gray">#TD-704 · Ops Console</span>
+</div>
+</div>
+<button aria-label="Close menu" class="p-1 rounded-lg text-muted-gray hover:text-evergreen hover:bg-white/80 transition-colors ml-1" id="profile-popover-close" type="button">
+<span class="material-symbols-outlined text-[18px] leading-none">close</span>
+</button>
+</div>
+<div class="p-2.5 rounded-xl bg-canvas-ivory border border-gray-200/80 hover:border-evergreen/60 transition-colors cursor-pointer">
+<div class="flex items-center justify-between mb-1">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-evergreen">bookmarks</span>
+<span class="text-xs font-bold text-evergreen">Your Journeys</span>
+</div>
+<span class="px-2 py-0.5 rounded-full bg-white text-evergreen font-mono text-[10px] font-semibold border border-gray-200">3 Saved</span>
+</div>
+<p class="text-[11px] text-muted-gray leading-relaxed">Access saved trip briefs, routes &amp; candidate dossiers</p>
+</div>
+<div class="flex flex-col gap-0.5 pt-1 border-t border-gray-100 text-xs font-medium">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-evergreen hover:bg-gray-100 transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px] text-muted-gray">tune</span>
+<span>Desk &amp; API Settings</span>
+</a>
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-evergreen hover:bg-gray-100 transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px] text-muted-gray">security</span>
+<span>Methodology &amp; Privacy</span>
+</a>
+</div>
+<div class="pt-1 border-t border-gray-100">
+<a class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-tomato hover:bg-tomato/10 transition-colors text-xs font-semibold" href="#">
+<span class="material-symbols-outlined text-[16px]">logout</span>
+<span>Sign Out</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- SUB-HEADER / CONTEXT BAR -->
+<section class="w-full bg-canvas-ivory border-b border-gray-200/80">
+<div class="max-w-[1360px] mx-auto px-6 lg:px-8 py-6">
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+<div>
+<div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-gray mb-1.5">
+<span class="w-2 h-2 rounded-full bg-primary-green"></span>
+<span>Media Identifier Result Vector</span>
+</div>
+<h1 class="text-2xl lg:text-[26px] font-bold text-evergreen tracking-tight">
+            Candidate Locations Ledger
+          </h1>
+<p class="text-sm text-muted-gray mt-1 max-w-2xl leading-relaxed">
+            Matched uploaded specimen against digital elevation models and solar ephemeris. Inspect candidate locations before adding to your journey.
+          </p>
+</div>
+<!-- State tabs pill group -->
+<div class="flex items-center gap-1 p-1 bg-white border border-gray-200 rounded-xl shadow-2xs self-start lg:self-auto overflow-x-auto max-w-full">
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-evergreen text-white flex items-center gap-2 shadow-sm whitespace-nowrap" type="button">
+<span>3 Candidates Found</span>
+<span class="w-4 h-4 rounded-full bg-white/20 text-white font-mono text-[10px] flex items-center justify-center">3</span>
+</button>
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-muted-gray hover:text-evergreen hover:bg-gray-100 transition-colors whitespace-nowrap" type="button">
+            Single Match
+          </button>
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-muted-gray hover:text-evergreen hover:bg-gray-100 transition-colors whitespace-nowrap" type="button">
+            No Match
+          </button>
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-muted-gray hover:text-evergreen hover:bg-gray-100 transition-colors whitespace-nowrap" type="button">
+            Low Resolution
+          </button>
+</div>
+</div>
+</div>
+</section>
+<!-- MAIN WORKSPACE LAYOUT (2-COLUMN GRID, MAX 1360px, PADDING 32px) -->
+<main class="w-full flex-1 max-w-[1360px] mx-auto px-6 lg:px-8 py-8">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- LEFT COLUMN: Media & Visual Triangulation (lg:col-span-6, ~48%) -->
+<div class="lg:col-span-6 flex flex-col gap-6">
+<!-- Card 1: Uploaded Specimen Card -->
+<div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-2xs">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-evergreen">image_search</span>
+<div class="flex flex-col">
+<span class="font-semibold text-sm text-evergreen">Kanchenjunga_Morning_Ridge.jpg</span>
+<span class="font-mono text-[11px] text-muted-gray">Raw Sensor Frame · 24.2 MP</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-semibold border border-emerald-200/60 font-mono">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+              DEM Calibrated
+            </span>
+</div>
+<!-- Photograph Frame with Horizon Graphic -->
+<div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-gray-900 border border-gray-200 shadow-inner">
+<img alt="Early morning Kanchenjunga Himalayan mountain range from a forested tea-garden hill in Kurseong" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAaWETxzVIKA5QuBevvbh5VBVCu1KImvDL-lwJUiDm_6MZOfrleccsP9gbY6bU2lUCBhaCAI9ci-ch5BsSq6DITqRchSWmzeeSWh8TZpIQBUw88_1298_Xi6GYbkq2Pix7BzqCNGsEtXyorZuOGj2dU_B3JQIBubSHPivf4DoMuUfuMf_oQ4JVsS38xQH8RMYiU54MNmbe4Xu8ACDQFK_FAIiUMYNGGnT0G6rBqxQw"/>
+<!-- Mountain Crest Overlay Vector -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" fill="none" preserveaspectratio="none" viewbox="0 0 600 375">
+<path d="M 0 160 Q 60 155 110 142 T 210 120 T 320 95 T 395 108 T 480 135 T 600 150" opacity="0.95" stroke="#E8412C" stroke-dasharray="4 3" stroke-width="2"></path>
+<circle cx="320" cy="95" fill="#E8412C" r="3.5"></circle>
+<text fill="#FFFFFF" font-family="'Space Mono', monospace" font-size="9" font-weight="700" x="326" y="90">MT. KANCHENJUNGA (8,586m)</text>
+<circle cx="210" cy="120" fill="#E8412C" r="2.5"></circle>
+<text fill="#FFFFFF" font-family="'Space Mono', monospace" font-size="8" x="180" y="112">KABRU DOME</text>
+<circle cx="395" cy="108" fill="#E8412C" r="2.5"></circle>
+<text fill="#FFFFFF" font-family="'Space Mono', monospace" font-size="8" x="402" y="105">PANDIM</text>
+</svg>
+<!-- Pill Status Overlay -->
+<div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-black/75 backdrop-blur-md text-white text-xs">
+<div class="flex items-center gap-2 truncate">
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+<span class="font-mono text-[11px] truncate">Horizon Profile (4,280 Pts) · Azimuth: 350°–035° N</span>
+</div>
+<span class="font-mono text-[11px] text-emerald-300 font-medium">99.4% Fit</span>
+</div>
+</div>
+<!-- Metadata Spec Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 pt-3 border-t border-gray-100">
+<div class="bg-gray-50/80 p-2.5 rounded-lg border border-gray-100">
+<div class="text-[10px] font-mono uppercase text-muted-gray">Focal Length</div>
+<div class="text-xs font-semibold font-mono text-evergreen mt-0.5">35mm eq.</div>
+</div>
+<div class="bg-gray-50/80 p-2.5 rounded-lg border border-gray-100">
+<div class="text-[10px] font-mono uppercase text-muted-gray">Aperture / Exp</div>
+<div class="text-xs font-semibold font-mono text-evergreen mt-0.5">f/8.0 · 1/320s</div>
+</div>
+<div class="bg-gray-50/80 p-2.5 rounded-lg border border-gray-100">
+<div class="text-[10px] font-mono uppercase text-muted-gray">ISO Sensor</div>
+<div class="text-xs font-semibold font-mono text-evergreen mt-0.5">ISO 100</div>
+</div>
+<div class="bg-gray-50/80 p-2.5 rounded-lg border border-gray-100">
+<div class="text-[10px] font-mono uppercase text-muted-gray">Solar Timing</div>
+<div class="text-xs font-semibold font-mono text-evergreen mt-0.5">~06:45 IST · 112°</div>
+</div>
+</div>
+</div>
+<!-- Card 2: Topographic Triangulation Map Card -->
+<div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-2xs">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-evergreen">map</span>
+<span class="font-semibold text-sm text-evergreen">Topographic Triangulation Map</span>
+</div>
+<span class="text-[11px] font-mono text-muted-gray">Quadrangle 78-A/8 · WGS84 Datum</span>
+</div>
+<!-- Map Surface -->
+<div class="relative w-full h-[360px] rounded-xl overflow-hidden border border-gray-200">
+<div class="w-full h-full bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBVfia29-4vWJrJNaF1kn1TlJ2GTz1Z1Xt85LLxYdAwo5s1l1SNriZjKCHAgh43gvt9cZ0y1aBgm6RsOP4ukV4OCZW3EE3vmco5OlqPJ0J3zvC2ey1zR4-SoeeeD2-zvauJcSAn7nnNIgYX9Let11jJT26aDbyWPCkb6lU2hzGPK604hW-YSDD763nVLrP8LfK27JLe9c0iy1ziQDK2al9QDDb9Srj6YgGr7yDXzhc')"></div>
+<!-- Geometric Vectors & Labeled Pins -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" fill="none" viewbox="0 0 600 360">
+<!-- Azimuth Sightline Fan -->
+<path d="M 270 270 L 220 40 L 330 40 Z" fill="rgba(16, 45, 37, 0.08)" stroke="#102D25" stroke-dasharray="3 3" stroke-width="1.2"></path>
+<!-- Primary Line to Kanchenjunga -->
+<line stroke="#E8412C" stroke-width="1.8" x1="270" x2="275" y1="270" y2="44"></line>
+<!-- Sun Azimuth Vector -->
+<line stroke="#765723" stroke-dasharray="2 2" stroke-width="1.4" x1="270" x2="410" y1="270" y2="330"></line>
+<text fill="#765723" font-family="'Space Mono', monospace" font-size="9" font-weight="700" x="350" y="320">SUN AZIMUTH 112° ESE</text>
+<!-- Node A: Eagle's Crag (Selected) -->
+<g transform="translate(270, 270)">
+<circle fill="#102D25" opacity="0.18" r="14"></circle>
+<circle fill="#E8412C" r="6"></circle>
+<circle fill="#FFFFFF" r="2.5"></circle>
+<rect fill="#102D25" height="20" rx="4" width="136" x="12" y="-10"></rect>
+<text fill="#FFFFFF" font-family="'Space Mono', monospace" font-size="9" font-weight="700" x="18" y="4">A: EAGLE'S CRAG (SEL)</text>
+</g>
+<!-- Node B: Senchal Ridge -->
+<g transform="translate(300, 190)">
+<circle fill="#526442" r="5"></circle>
+<circle fill="#FFFFFF" r="2"></circle>
+<rect fill="#FFFFFF" height="18" opacity="0.95" rx="3" stroke="#CBD5E1" stroke-width="1" width="124" x="10" y="-9"></rect>
+<text fill="#102D25" font-family="'Space Mono', monospace" font-size="9" font-weight="600" x="16" y="4">B: SENCHAL RIDGE</text>
+</g>
+<!-- Node C: Tonglu / Singalila -->
+<g transform="translate(140, 170)">
+<circle fill="#64748B" r="5"></circle>
+<circle fill="#FFFFFF" r="2"></circle>
+<rect fill="#FFFFFF" height="18" opacity="0.95" rx="3" stroke="#CBD5E1" stroke-width="1" width="118" x="10" y="-9"></rect>
+<text fill="#102D25" font-family="'Space Mono', monospace" font-size="9" x="16" y="4">C: TONGLU SPUR</text>
+</g>
+<!-- Target Mountain Apex -->
+<g transform="translate(275, 44)">
+<polygon fill="#102D25" points="0,-7 6,5 -6,5"></polygon>
+<rect fill="#102D25" height="18" rx="3" width="126" x="-63" y="-26"></rect>
+<text fill="#FFFFFF" font-family="'Space Mono', monospace" font-size="9" font-weight="700" x="-56" y="-13">KANCHENJUNGA 8,586m</text>
+</g>
+</svg>
+<!-- Floating Controls -->
+<div class="absolute top-3 left-3 flex items-center gap-1.5 p-1 rounded-xl bg-white/90 backdrop-blur-md border border-gray-200/80 shadow-xs">
+<button class="px-2.5 py-1 text-xs font-medium rounded-lg bg-gray-100 text-evergreen flex items-center gap-1.5 hover:bg-gray-200 transition-colors" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-green"></span>
+<span>Contours</span>
+</button>
+<button class="px-2.5 py-1 text-xs font-medium rounded-lg text-muted-gray hover:text-evergreen hover:bg-gray-100 transition-colors flex items-center gap-1.5" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+<span>Sun Vector</span>
+</button>
+</div>
+<!-- Zoom Controls -->
+<div class="absolute bottom-3 right-3 flex flex-col gap-1 bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+<button aria-label="Zoom in" class="w-7 h-7 flex items-center justify-center text-evergreen hover:bg-gray-100 border-b border-gray-200" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+<button aria-label="Zoom out" class="w-7 h-7 flex items-center justify-center text-evergreen hover:bg-gray-100" type="button">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Candidate Places Ledger (lg:col-span-6, ~52%) -->
+<div class="lg:col-span-6 flex flex-col gap-5">
+<!-- Header -->
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-2.5">
+<h2 class="text-lg font-bold text-evergreen tracking-tight">Candidate Places</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-sage-wash text-evergreen font-mono text-xs font-semibold border border-sage-soft">
+              3 Potential Solves
+            </span>
+</div>
+<span class="text-xs font-mono text-muted-gray">Ranked by Geodetic Consistency</span>
+</div>
+<!-- CANDIDATE CARD A (SELECTED) -->
+<article class="bg-white rounded-2xl p-6 border-2 border-evergreen shadow-sm relative transition-all">
+<!-- Top Row: Radio & Title & Status Badge -->
+<div class="flex items-start justify-between gap-4 pb-4 border-b border-gray-100">
+<div class="flex items-start gap-3">
+<input checked="" class="mt-1 w-4 h-4 text-evergreen focus:ring-evergreen border-gray-300 cursor-pointer" id="cand_a" name="candidate_radio" type="radio"/>
+<div>
+<label class="font-bold text-base text-evergreen cursor-pointer hover:underline" for="cand_a">
+                  Candidate A: Eagle’s Crag Ridge Viewpoint
+                </label>
+<div class="text-xs text-muted-gray mt-0.5">
+                  Kurseong, Darjeeling District, West Bengal, India
+                </div>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EDF6EF] text-primary-green text-xs font-bold font-mono shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-green"></span>
+              Strong Corroboration
+            </span>
+</div>
+<!-- Key Coordinates & Elevation Strip -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 py-3 px-3.5 my-4 bg-sage-wash/60 rounded-xl font-mono text-xs text-evergreen">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-muted-gray">explore</span>
+<span class="font-bold tabular-nums">26.8812° N, 88.2778° E</span>
+</div>
+<div class="flex items-center gap-1.5 text-muted-gray">
+<span>ELEV:</span>
+<span class="font-bold text-evergreen tabular-nums">1,458 m mSL</span>
+</div>
+<div class="flex items-center gap-1.5 text-muted-gray">
+<span>DELTA:</span>
+<span class="font-bold text-primary-green tabular-nums">0.4° Azimuth</span>
+</div>
+</div>
+<!-- Analysis points -->
+<div class="flex flex-col gap-2.5 text-xs text-evergreen/90 leading-relaxed">
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary-green shrink-0 mt-0.5">check_circle</span>
+<p><strong class="text-evergreen font-semibold">Ridge Profile Alignment:</strong> Wireframe matches 4 distinct ridgeline crests of Kanchenjunga South face.</p>
+</div>
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary-green shrink-0 mt-0.5">check_circle</span>
+<p><strong class="text-evergreen font-semibold">Sun Ephemeris &amp; Shadows:</strong> 06:45 IST calculated shadow falls align with 112° ESE solar vector.</p>
+</div>
+</div>
+<!-- Explicit Uncertainty Note -->
+<div class="mt-3.5 p-3 rounded-xl bg-warning-bg border border-amber-200/60 flex items-start gap-2.5 text-xs text-warning-amber">
+<span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5 text-amber-700">warning</span>
+<div>
+<strong class="font-semibold text-amber-900">Explicit Uncertainty:</strong> Vantage terrace (public lookout vs private tea estate boundary 120m south) requires on-site confirmation.
+            </div>
+</div>
+<!-- Expandable Evidence Dossier -->
+<details class="group mt-4 pt-3 border-t border-gray-100">
+<summary class="flex items-center justify-between text-xs font-semibold text-evergreen cursor-pointer list-none select-none hover:text-evergreen/80">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-muted-gray">folder_open</span>
+<span>Inspect Full Evidence Dossier (Claim EVD-8042-M)</span>
+</span>
+<span class="material-symbols-outlined text-[16px] text-muted-gray group-open:rotate-180 transition-transform">expand_more</span>
+</summary>
+<div class="pt-3 text-xs text-muted-gray leading-relaxed flex flex-col gap-2 font-mono">
+<div class="grid grid-cols-2 gap-2 p-2.5 bg-gray-50 rounded-lg text-[11px]">
+<div><span class="text-gray-400">PITCH / ROLL:</span> <strong class="text-evergreen">+3.2° / -0.4°</strong></div>
+<div><span class="text-gray-400">OCCLUSION:</span> <strong class="text-evergreen">Senchal -2.1° Clear</strong></div>
+</div>
+<p class="font-sans text-xs">Line-of-sight ray casting confirms intermediate Senchal ridge does not occlude Kabru or Kanchenjunga Main from this 1,458m contour point.</p>
+</div>
+</details>
+<!-- Primary Action Bar -->
+<div class="mt-5 pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+<div class="flex flex-wrap items-center gap-2">
+<button class="px-5 py-2.5 rounded-lg bg-tomato hover:bg-tomato/90 text-white font-semibold text-xs tracking-wide shadow-xs transition-colors flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">add_location_alt</span>
+<span>Add to Trip Brief</span>
+</button>
+<button class="px-4 py-2.5 rounded-lg bg-evergreen hover:bg-evergreen/90 text-white font-semibold text-xs transition-colors flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">alt_route</span>
+<span>Use in Route Optimizer</span>
+</button>
+</div>
+<button class="px-3 py-2.5 rounded-lg bg-white border border-[#D4D8D1] hover:bg-gray-50 text-evergreen font-mono text-xs font-medium transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">content_copy</span>
+<span>Copy WGS84</span>
+</button>
+</div>
+</article>
+<!-- CANDIDATE CARD B (MODERATE) -->
+<article class="bg-white rounded-2xl p-5 border border-gray-200 shadow-2xs hover:border-gray-300 transition-all">
+<div class="flex items-start justify-between gap-4 pb-2">
+<div class="flex items-start gap-3">
+<input class="mt-1 w-4 h-4 text-evergreen focus:ring-evergreen border-gray-300 cursor-pointer" id="cand_b" name="candidate_radio" type="radio"/>
+<div>
+<label class="font-bold text-sm text-evergreen cursor-pointer hover:underline" for="cand_b">
+                  Candidate B: Senchal Lake South Ridge (near Tiger Hill)
+                </label>
+<div class="text-xs text-muted-gray mt-0.5">
+                  Jorebungalow, Darjeeling District · 2,250 m mSL (27.0012° N, 88.2610° E)
+                </div>
+</div>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-gray-100 text-muted-gray text-xs font-semibold font-mono shrink-0">
+              Moderate Candidate
+            </span>
+</div>
+<p class="text-xs text-muted-gray mt-2 leading-relaxed">
+            Ridge profile matches secondary crest, but camera optical depression angle indicates vantage was at lower altitude (+792m discrepancy).
+          </p>
+<div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
+<span class="text-[11px] font-mono text-muted-gray">CLAIM ID: EVD-8043-M</span>
+<button class="px-3.5 py-1.5 rounded-lg border border-gray-200 hover:border-evergreen text-evergreen text-xs font-semibold transition-colors" type="button">
+              Select this candidate
+            </button>
+</div>
+</article>
+<!-- CANDIDATE CARD C (WEAK) -->
+<article class="bg-white rounded-2xl p-5 border border-gray-200 shadow-2xs hover:border-gray-300 transition-all opacity-85 hover:opacity-100">
+<div class="flex items-start justify-between gap-4 pb-2">
+<div class="flex items-start gap-3">
+<input class="mt-1 w-4 h-4 text-evergreen focus:ring-evergreen border-gray-300 cursor-pointer" id="cand_c" name="candidate_radio" type="radio"/>
+<div>
+<label class="font-bold text-sm text-evergreen cursor-pointer hover:underline" for="cand_c">
+                  Candidate C: Singalila Ridge / Tonglu Foothill
+                </label>
+<div class="text-xs text-muted-gray mt-0.5">
+                  Sukhia Pokhari block · 2,100 m mSL (27.0289° N, 88.1145° E)
+                </div>
+</div>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-500 text-xs font-semibold font-mono shrink-0">
+              Weak Candidate
+            </span>
+</div>
+<p class="text-xs text-muted-gray mt-2 leading-relaxed">
+            Foreground pine canopy density and azimuth angle contradict western Singalila slope foliage patterns.
+          </p>
+<div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
+<span class="text-[11px] font-mono text-muted-gray">CLAIM ID: EVD-8044-M</span>
+<button class="px-3.5 py-1.5 rounded-lg border border-gray-200 hover:border-evergreen text-evergreen text-xs font-semibold transition-colors" type="button">
+              Select this candidate
+            </button>
+</div>
+</article>
+</div>
+</div>
+</main>
+<!-- LOWER SECTION / METHODOLOGY NOTE -->
+<section class="w-full bg-[#F2F0E6] border-t border-gray-200/80 py-12 mt-12">
+<div class="max-w-[1360px] mx-auto px-6 lg:px-8">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+<div>
+<span class="text-xs font-mono font-bold uppercase tracking-wider text-muted-gray">Methodology Protocol</span>
+<h3 class="text-xl font-bold text-evergreen mt-1">Verifiable Intelligence Standards</h3>
+</div>
+<p class="text-xs text-muted-gray max-w-md leading-relaxed">
+          SWENA Media Identifier strictly repudiates generative place hallucination. Every candidate point is anchored directly to geometric sightlines and orbital terrain rasters.
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Standard 1 -->
+<div class="bg-white rounded-2xl p-6 border border-gray-200/70 shadow-2xs flex flex-col justify-between gap-4">
+<div>
+<div class="w-9 h-9 rounded-xl bg-sage-wash text-evergreen flex items-center justify-center mb-3">
+<span class="material-symbols-outlined text-[20px]">architecture</span>
+</div>
+<h4 class="font-bold text-sm text-evergreen">Verifiable Sightlines</h4>
+<p class="text-xs text-muted-gray mt-1.5 leading-relaxed">
+              Identifications derive strictly from geometric intersections of ALOS-30m DEM and ephemeris tables—never scraped geotags or unverified social metadata.
+            </p>
+</div>
+<span class="text-[10px] font-mono font-semibold text-emerald-800">ISO-19115 GEOSPATIAL COMPLIANT</span>
+</div>
+<!-- Standard 2 -->
+<div class="bg-white rounded-2xl p-6 border border-gray-200/70 shadow-2xs flex flex-col justify-between gap-4">
+<div>
+<div class="w-9 h-9 rounded-xl bg-sage-wash text-evergreen flex items-center justify-center mb-3">
+<span class="material-symbols-outlined text-[20px]">visibility_lock</span>
+</div>
+<h4 class="font-bold text-sm text-evergreen">Explicit Unknowns Retained</h4>
+<p class="text-xs text-muted-gray mt-1.5 leading-relaxed">
+              Ambiguous boundaries (such as private tea estate borders) are carried straight into the briefing ledger rather than guessed or smoothed over.
+            </p>
+</div>
+<span class="text-[10px] font-mono font-semibold text-emerald-800">AUDITABLE UNCERTAINTY LOG</span>
+</div>
+<!-- Standard 3 -->
+<div class="bg-white rounded-2xl p-6 border border-gray-200/70 shadow-2xs flex flex-col justify-between gap-4">
+<div>
+<div class="w-9 h-9 rounded-xl bg-sage-wash text-evergreen flex items-center justify-center mb-3">
+<span class="material-symbols-outlined text-[20px]">shield_person</span>
+</div>
+<h4 class="font-bold text-sm text-evergreen">Non-Custodial Processing</h4>
+<p class="text-xs text-muted-gray mt-1.5 leading-relaxed">
+              Client-side photo processing with zero image retention. Raw frames are immediately purged once horizon vectors transcribe into your sovereign session.
+            </p>
+</div>
+<span class="text-[10px] font-mono font-semibold text-emerald-800">ZERO-RETENTION ENCLAVE</span>
+</div>
+</div>
+</div>
+</section>
+<!-- QUIET FOOTER -->
+<footer class="w-full bg-white border-t border-gray-200 py-8">
+<div class="max-w-[1360px] mx-auto px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-gray">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-evergreen">SWENA Sovereign Travel Intelligence Desk</span>
+<span>·</span>
+<span>Standalone Media Location Analyzer (v2.4)</span>
+</div>
+<div class="flex items-center gap-5">
+<a class="hover:text-evergreen transition-colors" href="#">Field Protocols</a>
+<a class="hover:text-evergreen transition-colors" href="#">Privacy &amp; Security</a>
+<a class="hover:text-evergreen transition-colors" href="#">Terms of Service</a>
+</div>
+</div>
+</footer>
+<script>
+    // Radio selection synchronization
+    document.addEventListener('DOMContentLoaded', () => {
+      const radios = document.querySelectorAll('input[name="candidate_radio"]');
+      radios.forEach(radio => {
+        radio.addEventListener('change', () => {
+          document.querySelectorAll('article').forEach(card => {
+            card.classList.remove('border-2', 'border-evergreen');
+            card.classList.add('border', 'border-gray-200');
+          });
+          const selectedCard = radio.closest('article');
+          if (selectedCard) {
+            selectedCard.classList.remove('border', 'border-gray-200');
+            selectedCard.classList.add('border-2', 'border-evergreen');
+          }
+        });
+      });
+
+      // Travel Desk Profile Popover controller
+      const profileButton = document.getElementById('profile-menu-button');
+      const profilePopover = document.getElementById('profile-popover');
+      const closePopoverButton = document.getElementById('profile-popover-close');
+      const chevronIcon = document.getElementById('profile-chevron');
+
+      function openPopover() {
+        if (!profilePopover) return;
+        profilePopover.classList.remove('hidden');
+        profilePopover.classList.add('flex');
+        if (profileButton) profileButton.setAttribute('aria-expanded', 'true');
+        if (chevronIcon) chevronIcon.style.transform = 'rotate(180deg)';
+      }
+
+      function closePopover() {
+        if (!profilePopover) return;
+        profilePopover.classList.add('hidden');
+        profilePopover.classList.remove('flex');
+        if (profileButton) profileButton.setAttribute('aria-expanded', 'false');
+        if (chevronIcon) chevronIcon.style.transform = 'rotate(0deg)';
+      }
+
+      function togglePopover() {
+        if (!profilePopover) return;
+        const isHidden = profilePopover.classList.contains('hidden');
+        if (isHidden) {
+          openPopover();
+        } else {
+          closePopover();
+        }
+      }
+
+      if (profileButton) {
+        profileButton.addEventListener('click', (e) => {
+          e.stopPropagation();
+          togglePopover();
+        });
+      }
+
+      if (closePopoverButton) {
+        closePopoverButton.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closePopover();
+        });
+      }
+
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (!profilePopover || profilePopover.classList.contains('hidden')) return;
+        if (!profilePopover.contains(e.target) && !profileButton.contains(e.target)) {
+          closePopover();
+        }
+      });
+
+      // Close on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' || e.key === 'Esc') {
+          if (profilePopover && !profilePopover.classList.contains('hidden')) {
+            closePopover();
+            profileButton?.focus();
+          }
+        }
+      });
+    });
+  </script>
+</body></html>
