@@ -11,7 +11,7 @@ import {
   Search,
   Upload,
 } from "lucide-react";
-import { listTrips, type TripResponse } from "@/lib/api";
+import { listTrips, type TripListItem } from "@/lib/api";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +19,7 @@ type FilterType = "all" | "trips" | "routes" | "drafts";
 
 export default function JourneysPage() {
   const { user, loading: authLoading, getToken } = useAuth();
-  const [trips, setTrips] = useState<TripResponse[]>([]);
+  const [trips, setTrips] = useState<TripListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -40,13 +40,10 @@ export default function JourneysPage() {
   }, [authLoading, user, getToken]);
 
   const filtered = trips.filter((t) => {
-    const label = (
-      t.display_label ??
-      `${t.brief?.origin ?? ""} ${t.brief?.destination ?? ""}`
-    ).toLowerCase();
+    const label = t.display_label.toLowerCase();
     if (searchQuery && !label.includes(searchQuery.toLowerCase())) return false;
     if (typeFilter === "trips" && !t.has_published_itinerary) return false;
-    if (typeFilter === "routes" && !t.route_id) return false;
+    if (typeFilter === "routes" && t.state !== "routed") return false;
     if (typeFilter === "drafts" && t.has_published_itinerary) return false;
     if (
       statusFilter !== "all" &&
@@ -147,7 +144,7 @@ export default function JourneysPage() {
                 "trips",
                 `Trip Itineraries (${trips.filter((t) => t.has_published_itinerary).length})`,
               ],
-              ["routes", `Routes (${trips.filter((t) => t.route_id).length})`],
+              ["routes", `Routes (${trips.filter((t) => t.state === "routed").length})`],
               [
                 "drafts",
                 `Drafts (${trips.filter((t) => !t.has_published_itinerary).length})`,
@@ -208,10 +205,10 @@ export default function JourneysPage() {
         <div className="space-y-3">
           {filtered.map((t) => {
             const href = t.has_published_itinerary
-              ? `/trips/${t.id}`
+              ? `/trips/${t.trip_id}`
               : t.resumable_job_id
-                ? `/dashboard?tripId=${t.id}&jobId=${t.resumable_job_id}`
-                : `/dashboard?tripId=${t.id}`;
+                ? `/dashboard/trip-planner?tripId=${t.trip_id}&jobId=${t.resumable_job_id}`
+                : `/dashboard/trip-planner?tripId=${t.trip_id}`;
 
             const status =
               t.resumable_job_status ??
@@ -228,7 +225,7 @@ export default function JourneysPage() {
 
             return (
               <article
-                key={t.id}
+                key={t.trip_id}
                 className="flex flex-col justify-between gap-4 rounded-[16px] border border-border-card bg-surface-card p-5 shadow-xs sm:flex-row sm:items-center"
               >
                 <div className="space-y-1.5">
@@ -248,22 +245,16 @@ export default function JourneysPage() {
                       {status}
                     </span>
                     <span className="font-mono text-[11px] text-text-muted">
-                      · v{t.version}
+                      · v{t.current_version}
                     </span>
                   </div>
 
                   <h2 className="text-lg font-semibold text-evergreen">
-                    {t.display_label ??
-                      (t.brief
-                        ? `${t.brief.origin} to ${t.brief.destination}`
-                        : `Trip ${t.id.slice(0, 8)}`)}
+                    {t.display_label}
                   </h2>
 
                   <p className="font-mono text-xs text-text-muted">
-                    {t.brief?.travelers ?? 2} Travelers ·{" "}
-                    {t.brief?.budget_inr != null
-                      ? `₹${Number(t.brief.budget_inr).toLocaleString()} est.`
-                      : "Budget open"}
+                    State: {t.state}
                   </p>
                 </div>
 

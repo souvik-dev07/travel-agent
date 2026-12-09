@@ -54,11 +54,11 @@ function RouteOptimizerContent() {
     getTrip(token, tripId)
       .then(async (t) => {
         setTrip(t);
-        if (t.route_id) {
+        if (t.current_route_id) {
           const [r, m, v] = await Promise.all([
-            getRoute(token, t.route_id),
-            getRouteMap(token, t.route_id).catch(() => null),
-            getRouteVersions(token, t.route_id).catch(() => ({
+            getRoute(token, t.current_route_id),
+            getRouteMap(token, t.current_route_id).catch(() => null),
+            getRouteVersions(token, t.current_route_id).catch(() => ({
               versions: [],
             })),
           ]);
@@ -97,14 +97,14 @@ function RouteOptimizerContent() {
 
   const handleReplan = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!trip?.route_id) return;
+    if (!trip?.current_route_id) return;
     setError(null);
     setStatusMessage(null);
     setSubmitting(true);
     try {
       const res = await replanRoute(
         getToken(),
-        trip.route_id,
+        trip.current_route_id,
         {
           current_location: currentLocation.trim() || "Current corridor",
           replan_at: new Date().toISOString(),
@@ -156,7 +156,7 @@ function RouteOptimizerContent() {
                 </span>
                 <h1 className="mt-0.5 text-xl font-semibold text-evergreen">
                   {trip?.brief
-                    ? `${trip.brief.origin} → ${trip.brief.destination}`
+                    ? `${trip.brief.origin_name} → ${trip.brief.destinations?.[0]?.name ?? ""}`
                     : `Trip ${tripId.slice(0, 8)}`}
                 </h1>
               </div>
@@ -283,7 +283,7 @@ function RouteOptimizerContent() {
 
             <button
               type="submit"
-              disabled={submitting || !trip?.route_id}
+              disabled={submitting || !trip?.current_route_id}
               className="h-10 w-full rounded-[10px] bg-evergreen text-xs font-semibold text-on-evergreen hover:opacity-90 disabled:opacity-50"
             >
               Replan from completed stops

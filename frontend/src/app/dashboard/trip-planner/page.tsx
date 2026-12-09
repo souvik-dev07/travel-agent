@@ -96,33 +96,27 @@ function TripBriefContent() {
 
   useEffect(() => {
     const qTripId = searchParams.get("tripId");
-    const qJobId = searchParams.get("jobId");
 
     if (qTripId && !authLoading) {
       getTrip(getToken(), qTripId)
         .then((t) => {
           setTrip(t);
-          if (t.resumable_job_id && !qJobId) {
-            setActiveJobId(t.resumable_job_id);
-          }
           if (t.brief) {
-            setOrigin(t.brief.origin ?? "");
-            setDestination(t.brief.destination ?? "");
+            setOrigin(t.brief.origin_name ?? "");
+            setDestination(t.brief.destinations?.[0]?.name ?? "");
             setStartDate(t.brief.start_date ?? "");
             setEndDate(t.brief.end_date ?? "");
-            setTravelers(t.brief.travelers ?? 2);
+            setTravelers(t.brief.adults ?? 2);
             setBudgetInr(
-              t.brief.budget_inr != null ? String(t.brief.budget_inr) : ""
+              t.brief.target_budget?.amount != null
+                ? String(t.brief.target_budget.amount)
+                : ""
             );
-            setMustVisits((t.brief.must_visits ?? []).join(", "));
-            setDietary((t.brief.dietary_restrictions ?? []).join(", "));
-            setAccessibility((t.brief.accessibility_needs ?? []).join(", "));
-            if (t.brief.interests?.length) {
-              setSelectedInterests(t.brief.interests);
-            }
-            if (t.brief.notes) {
-              setNarrative(t.brief.notes);
-            }
+            setMustVisits((t.brief.must_visit_places ?? []).join(", "));
+            setDietary((t.brief.dietary_preferences ?? []).join(", "));
+            setAccessibility(
+              (t.brief.accessibility_requirements ?? []).join(", ")
+            );
           }
         })
         .catch((err) => {
@@ -138,27 +132,42 @@ function TripBriefContent() {
   };
 
   const buildBrief = (): TripBrief => ({
-    origin: origin.trim(),
-    destination: destination.trim(),
+    origin_name: origin.trim(),
+    origin_lat: 22.5726,
+    origin_lng: 88.3639,
+    destinations: [
+      {
+        name: destination.trim(),
+        latitude: 27.041,
+        longitude: 88.2636,
+        stay_days: 3,
+        is_must_visit: true,
+      },
+    ],
     start_date: startDate.trim() || null,
     end_date: endDate.trim() || null,
-    travelers: Number(travelers) || 1,
-    budget_inr: budgetInr.trim() ? Number(budgetInr) : null,
-    pace: "relaxed",
-    must_visits: mustVisits
+    timezone: "Asia/Kolkata",
+    adults: Number(travelers) || 1,
+    rooms: 1,
+    target_budget: budgetInr.trim()
+      ? { amount: Number(budgetInr), currency: "INR" }
+      : null,
+    must_visit_places: mustVisits
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean),
-    dietary_restrictions: dietary
+    dietary_preferences: dietary
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean),
-    accessibility_needs: accessibility
+    accessibility_requirements: accessibility
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean),
-    interests: selectedInterests,
-    notes: narrative.trim() || null,
+    traveler_preferences: {
+      interests: selectedInterests,
+      notes: narrative.trim() || null,
+    },
   });
 
   const handleSaveDraft = async (): Promise<TripResponse | null> => {
@@ -180,12 +189,12 @@ function TripBriefContent() {
           getToken(),
           trip.id,
           brief,
-          trip.version,
+          trip.current_version,
           crypto.randomUUID()
         );
       }
       setTrip(saved);
-      setStatusMessage(`Draft saved (v${saved.version}).`);
+      setStatusMessage(`Draft saved (v${saved.current_version}).`);
       return saved;
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
@@ -257,7 +266,7 @@ function TripBriefContent() {
                   trip ? "bg-success" : "bg-amber-500"
                 )}
               />
-              {trip ? `Saved · v${trip.version}` : "Draft · Unsaved"}
+              {trip ? `Saved · v${trip.current_version}` : "Draft · Unsaved"}
             </span>
           </div>
         </div>

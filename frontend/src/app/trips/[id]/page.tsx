@@ -148,7 +148,11 @@ function TripItineraryContent() {
               SESSION: {tripId.slice(0, 12)}
             </span>
             <span>·</span>
-            <span>{trip?.display_label ?? "Corridor Proposal"}</span>
+            <span>
+              {trip?.brief
+                ? `${trip.brief.origin_name} → ${trip.brief.destinations?.[0]?.name ?? ""}`
+                : "Corridor Proposal"}
+            </span>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-card px-2.5 py-0.5 font-mono text-[11px] text-evergreen">
             <span className="h-1.5 w-1.5 rounded-full bg-success" />
@@ -167,11 +171,11 @@ function TripItineraryContent() {
             <h1 className="mt-1 text-3xl font-semibold tracking-tight text-evergreen sm:text-4xl">
               Itinerary Proposal:{" "}
               {trip?.brief
-                ? `${trip.brief.origin} to ${trip.brief.destination}`
+                ? `${trip.brief.origin_name} to ${trip.brief.destinations?.[0]?.name ?? ""}`
                 : tripId}
             </h1>
             <p className="mt-2 font-mono text-xs text-text-muted">
-              Travelers: {trip?.brief?.travelers ?? 2} · Days: {days.length}
+              Travelers: {trip?.brief?.adults ?? 2} · Days: {days.length}
             </p>
           </div>
 

@@ -16,19 +16,36 @@ export class ApiError extends Error {
   }
 }
 
+export const DestinationPointSchema = z.object({
+  name: z.string().min(1),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  stay_days: z.number().int().min(1).optional(),
+  is_must_visit: z.boolean().optional(),
+});
+
+export const MoneySchema = z.object({
+  amount: z.union([z.number(), z.string()]),
+  currency: z.string().default("INR"),
+});
+
 export const TripBriefSchema = z.object({
-  origin: z.string().min(1),
-  destination: z.string().min(1),
+  origin_name: z.string().min(1),
+  origin_lat: z.number().min(-90).max(90),
+  origin_lng: z.number().min(-180).max(180),
+  destinations: z.array(DestinationPointSchema).min(1),
   start_date: z.string().nullable().optional(),
   end_date: z.string().nullable().optional(),
-  travelers: z.number().int().min(1).default(1),
-  budget_inr: z.number().nullable().optional(),
-  pace: z.string().optional(),
-  interests: z.array(z.string()).default([]),
-  must_visits: z.array(z.string()).default([]),
-  dietary_restrictions: z.array(z.string()).default([]),
-  accessibility_needs: z.array(z.string()).default([]),
-  notes: z.string().nullable().optional(),
+  timezone: z.string().default("Asia/Kolkata"),
+  adults: z.number().int().min(1).default(1),
+  rooms: z.number().int().min(1).default(1),
+  target_budget: MoneySchema.nullable().optional(),
+  preferred_modes: z.array(z.string()).optional(),
+  traveler_preferences: z.record(z.string(), z.unknown()).optional(),
+  must_visit_places: z.array(z.string()).optional(),
+  dietary_preferences: z.array(z.string()).optional(),
+  accessibility_requirements: z.array(z.string()).optional(),
+  hard_constraints: z.array(z.string()).optional(),
 });
 
 export type TripBrief = z.infer<typeof TripBriefSchema>;
@@ -36,32 +53,43 @@ export type TripBrief = z.infer<typeof TripBriefSchema>;
 export const TripResponseSchema = z.object({
   id: z.string(),
   owner_id: z.string().optional(),
-  version: z.number().int().default(1),
-  display_label: z.string().optional(),
-  brief: TripBriefSchema.passthrough().optional(),
-  route_id: z.string().nullable().optional(),
-  resumable_job_id: z.string().nullable().optional(),
-  resumable_job_status: z.string().nullable().optional(),
-  latest_job_status: z.string().nullable().optional(),
-  has_published_itinerary: z.boolean().optional(),
-  updated_at: z.string().optional(),
+  current_version: z.number().int().default(1),
+  state: z.string().optional(),
+  status: z.string().nullable().optional(),
+  brief: TripBriefSchema.passthrough().nullable().optional(),
+  current_route_id: z.string().nullable().optional(),
 });
 
 export type TripResponse = z.infer<typeof TripResponseSchema>;
 
+export const TripListItemSchema = z.object({
+  trip_id: z.string(),
+  display_label: z.string(),
+  updated_at: z.string(),
+  current_version: z.number().int(),
+  state: z.string(),
+  resumable_job_id: z.string().nullable().optional(),
+  resumable_job_status: z.string().nullable().optional(),
+  latest_job_status: z.string().nullable().optional(),
+  has_published_itinerary: z.boolean().default(false),
+});
+
+export type TripListItem = z.infer<typeof TripListItemSchema>;
+
 export const TripListResponseSchema = z.object({
-  items: z.array(TripResponseSchema),
+  items: z.array(TripListItemSchema),
   total: z.number().int().optional(),
   limit: z.number().int().optional(),
   offset: z.number().int().optional(),
+  has_more: z.boolean().optional(),
 });
 
 export type TripListResponse = z.infer<typeof TripListResponseSchema>;
 
 export const AcceptedPlanResponseSchema = z.object({
   job_id: z.string(),
-  trip_id: z.string(),
   status: z.string(),
+  status_url: z.string().optional(),
 });
 
 export type AcceptedPlanResponse = z.infer<typeof AcceptedPlanResponseSchema>;
@@ -89,6 +117,7 @@ export type JobEvent = z.infer<typeof JobEventSchema>;
 
 export const JobStatusResponseSchema = z.object({
   job_id: z.string(),
+  trip_id: z.string().nullable().optional(),
   status: z.string(),
   stage: z.string().nullable().optional(),
   retry_after_seconds: z.number().optional(),
@@ -328,7 +357,8 @@ export async function replanRoute(
 export async function submitContactInquiry(body: {
   name: string;
   email: string;
-  topic: string;
+  inquiry_type: string;
+  corridor?: string | null;
   message: string;
 }): Promise<{ id?: string; status?: string; message?: string }> {
   return requestJson("/api/v1/support/inquiries", {

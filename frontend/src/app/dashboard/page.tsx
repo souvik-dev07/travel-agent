@@ -11,7 +11,7 @@ import {
   GitBranch,
   Map as MapIcon,
 } from "lucide-react";
-import { listTrips, type TripResponse } from "@/lib/api";
+import { listTrips, type TripListItem } from "@/lib/api";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +35,7 @@ export default function DashboardHomePage() {
   const { user, loading: authLoading, getToken } = useAuth();
   const [briefMode, setBriefMode] = useState<"quick" | "structured">("quick");
   const [narrative, setNarrative] = useState("");
-  const [trips, setTrips] = useState<TripResponse[]>([]);
+  const [trips, setTrips] = useState<TripListItem[]>([]);
   const [loadingTrips, setLoadingTrips] = useState(true);
 
   useEffect(() => {
@@ -253,14 +253,14 @@ export default function DashboardHomePage() {
           <div className="space-y-3">
             {trips.map((t) => {
               const href = t.has_published_itinerary
-                ? `/trips/${t.id}`
+                ? `/trips/${t.trip_id}`
                 : t.resumable_job_id
-                  ? `/dashboard/trip-planner?tripId=${t.id}&jobId=${t.resumable_job_id}`
-                  : `/dashboard/trip-planner?tripId=${t.id}`;
+                  ? `/dashboard/trip-planner?tripId=${t.trip_id}&jobId=${t.resumable_job_id}`
+                  : `/dashboard/trip-planner?tripId=${t.trip_id}`;
 
               return (
                 <div
-                  key={t.id}
+                  key={t.trip_id}
                   className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-border-card bg-surface-card p-4 shadow-xs"
                 >
                   <div className="flex items-center gap-3.5">
@@ -270,10 +270,7 @@ export default function DashboardHomePage() {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-evergreen">
-                          {t.display_label ??
-                            (t.brief
-                              ? `${t.brief.origin} to ${t.brief.destination}`
-                              : `Trip ${t.id.slice(0, 8)}`)}
+                          {t.display_label}
                         </span>
                         <span className="rounded-full bg-success/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-success">
                           {t.resumable_job_status ??
@@ -284,7 +281,7 @@ export default function DashboardHomePage() {
                         </span>
                       </div>
                       <p className="mt-0.5 font-mono text-xs text-text-muted">
-                        v{t.version} · {t.brief?.travelers ?? 2} Travelers
+                        v{t.current_version} · {t.state}
                       </p>
                     </div>
                   </div>

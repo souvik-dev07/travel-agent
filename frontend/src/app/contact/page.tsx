@@ -26,7 +26,12 @@ export default function ContactPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await submitContactInquiry({ name, email, topic, message });
+      await submitContactInquiry({
+        name,
+        email,
+        inquiry_type: topic,
+        message,
+      });
       setSubmitted(true);
       setName("");
       setEmail("");
